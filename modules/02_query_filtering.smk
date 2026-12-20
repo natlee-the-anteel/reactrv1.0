@@ -3,52 +3,67 @@
 # Purpose: Query filtering and BLAST analysis
 # ============================================================================
 
-rule extract_filtered_target_hits: 
+rule extract_filtered_target_hits:
     input:
         query=config["true_query"],
         db=config["target_proteome"],
     output:
-        filtered=config["secondary_query"]
+        filtered=config["secondary_query"],
+        target_blast=config["target_blast"]
     params:
         db_prefix=config["target_prot_prefix"],
         tmp_blast=lambda wc: config["target_tmp"].format(query=wc.query),
         evalue_thresh=1e-10,
         min_identity=15,   # percent identity threshold
-        max_hits=5,           # max hits per Arabidopsis query
+        max_hits=5,        # max hits per submitted query
     run:
         import os
+        import sys
         from Bio import SeqIO
         from collections import defaultdict
 
-        os.makedirs(os.path.dirname(params.tmp_blast), exist_ok=True)
+        sys.path.insert(0, os.path.abspath("bin"))
+        from blast_tabular import validate_blast_tabular
 
-        # Build BLAST DB if needed
+        os.makedirs(os.path.dirname(params.tmp_blast), exist_ok=True)
+        os.makedirs(os.path.dirname(output.target_blast), exist_ok=True)
+
+        # Build BLAST DB if needed.
         if not os.path.exists(f"{params.db_prefix}.pin"):
             shell(f"makeblastdb -in {input.db} -dbtype prot -out {params.db_prefix}")
 
-        # Run BLASTP
-        shell(f"blastp -query {input.query} -db {params.db_prefix} "
-              f"-out {params.tmp_blast} -outfmt 6 -evalue {params.evalue_thresh} -max_target_seqs 1000")
+        # Run the genuine submitted-query vs target-proteome BLASTP search.
+        shell(
+            f"blastp -query {input.query} -db {params.db_prefix} "
+            f"-out {params.tmp_blast} -outfmt 6 "
+            f"-evalue {params.evalue_thresh} -max_target_seqs 1000"
+        )
 
-        # Parse and filter
+        query_ids = {record.id for record in SeqIO.parse(input.query, "fasta")}
+        subject_ids = {record.id for record in SeqIO.parse(input.db, "fasta")}
+        with open(params.tmp_blast) as blast_out:
+            validate_blast_tabular(blast_out, query_ids, subject_ids)
+
+        # Keep genuine BLAST rows that pass the existing identity/E-value filters.
         hits_by_query = defaultdict(list)
         with open(params.tmp_blast) as f:
             for line in f:
-                cols = line.strip().split("\t")
-                if len(cols) < 12:
+                if not line.strip():
                     continue
+                cols = line.rstrip("\\r\\n").split("\\t")
                 qid, sid = cols[0], cols[1]
                 identity = float(cols[2])
                 evalue = float(cols[10])
                 if evalue <= float(params.evalue_thresh) and identity >= float(params.min_identity):
-                    hits_by_query[qid].append((sid, evalue, identity))
+                    hits_by_query[qid].append((sid, evalue, identity, cols))
 
-        # Limit to top N hits per query
         selected_ids = set()
+        selected_rows = []
         for qid, hit_list in hits_by_query.items():
-            sorted_hits = sorted(hit_list, key=lambda x: x[1])  # sort by evalue
+            sorted_hits = sorted(hit_list, key=lambda hit: hit[1])
             for hit in sorted_hits[:params.max_hits]:
                 selected_ids.add(hit[0])
+                selected_rows.append(hit[3])
 
         def normalize_header(header):
             if "." in header:
@@ -57,7 +72,7 @@ rule extract_filtered_target_hits:
                     return base
             return header
 
-        # Extract protein sequences while collapsing versioned duplicate loci
+        # Extract selected target proteins while collapsing versioned duplicate loci.
         matching_records = [
             rec for rec in SeqIO.parse(input.db, "fasta")
             if rec.id in selected_ids
@@ -89,9 +104,14 @@ rule extract_filtered_target_hits:
                         break
                 selected_by_locus[locus] = rec
 
-        os.makedirs(os.path.dirname(output.filtered), exist_ok=True)
         with open(output.filtered, "w") as out_f:
             SeqIO.write(records, out_f, "fasta")
+
+        # Preserve the genuine BLAST rows (not synthesized rows) for downstream hit-ID extraction.
+        with open(output.target_blast, "w") as out_tsv:
+            for columns in selected_rows:
+                out_tsv.write("\\t".join(columns) + "\\n")
+
 
 rule blastp_base:
     input:
@@ -109,45 +129,6 @@ rule blastp_base:
         blastp -query {input.query} -db {params.db_name} -out {output.out} -outfmt 6 -evalue 1e-5 -max_target_seqs 5
         """
 
-rule convert_query_to_tsv:
-    input:
-        query=config["secondary_query"],
-        db=config["target_proteome"]
-    output:
-        out=config["target_blast"]
-    params:
-        db_prefix=config["target_prot_prefix"],
-        evalue_thresh=1e-5,
-        max_hits=5
-    run:
-        import os
-        import sys
-        from Bio import SeqIO
-
-        sys.path.insert(0, os.path.abspath("bin"))
-        from blast_tabular import validate_blast_tabular
-
-        os.makedirs(os.path.dirname(output.out), exist_ok=True)
-
-        # Build the target-proteome BLAST database when it is not present.
-        if not os.path.exists(f"{params.db_prefix}.pin"):
-            shell(
-                f"makeblastdb -in {input.db} -dbtype prot "
-                f"-out {params.db_prefix}"
-            )
-
-        # Search the selected target proteins against the target proteome.
-        shell(
-            f"blastp -query {input.query} -db {params.db_prefix} "
-            f"-out {output.out} -outfmt 6 -evalue {params.evalue_thresh} "
-            f"-max_target_seqs {params.max_hits}"
-        )
-
-        query_ids = {record.id for record in SeqIO.parse(input.query, "fasta")}
-        subject_ids = {record.id for record in SeqIO.parse(input.db, "fasta")}
-        with open(output.out) as blast_out:
-            hit_count = validate_blast_tabular(blast_out, query_ids, subject_ids)
-        print(f"Validated {hit_count} genuine target-proteome BLASTP hits.")
 
 rule extract_hit_ids:
     input:
