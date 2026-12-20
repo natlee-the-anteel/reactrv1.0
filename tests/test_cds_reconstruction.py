@@ -1,0 +1,133 @@
+from __future__ import annotations
+
+import pytest
+from Bio.Seq import Seq
+
+from scripts.cds_reconstruction import (
+    read_fasta,
+    reconstruct_cds_records,
+    reverse_complement,
+    write_fasta,
+)
+
+
+def write_gff(path, rows):
+    path.write_text("##gff-version 3\n" + "\n".join(rows) + "\n", encoding="utf-8")
+
+
+def cds(seqid, start, end, strand, phase, attrs):
+    return "\t".join(
+        [seqid, "test", "CDS", str(start), str(end), ".", strand, str(phase), attrs]
+    )
+
+
+def test_plus_strand_multi_exon_order_and_phase(tmp_path):
+    genome = {"chr1": "ATGA" + "NNNN" + "CCTAA"}
+    gff = tmp_path / "plus.gff3"
+    write_gff(gff, [
+        cds("chr1", 1, 4, "+", 0, "ID=cds-p;Parent=rna-p;protein_id=prot-p"),
+        cds("chr1", 9, 13, "+", 2, "ID=cds-p;Parent=rna-p;protein_id=prot-p"),
+    ])
+    record = reconstruct_cds_records(genome, gff)[0]
+    assert record.sequence == "ATGACCTAA"
+    assert str(Seq(record.sequence).translate()) == "MT*"
+    assert record.phase_warnings == ()
+
+
+def test_minus_strand_multi_exon_order_and_reverse_complement(tmp_path):
+    genome = {"chr1": "AAANNNCCCGGG"}
+    gff = tmp_path / "minus.gff3"
+    write_gff(gff, [
+        cds("chr1", 1, 3, "-", 0, "Parent=rna-m;protein_id=prot-m"),
+        cds("chr1", 10, 12, "-", 0, "Parent=rna-m;protein_id=prot-m"),
+    ])
+    record = reconstruct_cds_records(genome, gff)[0]
+    assert record.sequence == "CCCTTT"
+    assert str(Seq(record.sequence).translate()) == "PF"
+
+
+def test_initial_phase_trims_only_leading_partial_codon(tmp_path):
+    genome = {"chr1": "AATG" + "NNNNN" + "CCC"}
+    gff = tmp_path / "initial-phase.gff3"
+    write_gff(gff, [
+        cds("chr1", 1, 4, "+", 1, "Parent=rna;protein_id=prot"),
+        cds("chr1", 10, 12, "+", 0, "Parent=rna;protein_id=prot"),
+    ])
+    record = reconstruct_cds_records(genome, gff)[0]
+    assert record.sequence == "ATGCCC"
+    assert str(Seq(record.sequence).translate()) == "MP"
+    assert record.initial_phase == 1
+
+
+def test_internal_phase_keeps_split_codon_bases(tmp_path):
+    genome = {"chr1": "ATGA" + "NNNNN" + "CCTAA"}
+    gff = tmp_path / "split-codon.gff3"
+    write_gff(gff, [
+        cds("chr1", 1, 4, "+", 0, "Parent=rna;protein_id=prot"),
+        cds("chr1", 10, 14, "+", 2, "Parent=rna;protein_id=prot"),
+    ])
+    record = reconstruct_cds_records(genome, gff)[0]
+    assert record.sequence == "ATGACCTAA"
+
+
+def test_multiple_proteins_and_multi_parent_fallback(tmp_path):
+    genome = {"chr1": "ATGAAATTT"}
+    gff = tmp_path / "ids.gff3"
+    write_gff(gff, [
+        cds("chr1", 1, 3, "+", 0, "Parent=rna1;protein_id=prot1"),
+        cds("chr1", 4, 6, "+", 0, "Parent=rna2;protein_id=prot2"),
+        cds("chr1", 7, 9, "+", 0, "Parent=rna3,rna4"),
+    ])
+    records = {r.identifier: r.sequence for r in reconstruct_cds_records(genome, gff)}
+    assert records == {"prot1": "ATG", "prot2": "AAA", "rna3": "TTT", "rna4": "TTT"}
+
+
+def test_missing_genome_seqid_is_explicit_error(tmp_path):
+    gff = tmp_path / "missing-seqid.gff3"
+    write_gff(gff, [cds("missing", 1, 3, "+", 0, "Parent=rna;protein_id=prot")])
+    with pytest.raises(ValueError, match="absent from FASTA"):
+        reconstruct_cds_records({"chr1": "ATG"}, gff)
+
+
+def test_phase_disagreement_warns_but_retains_annotated_bases(tmp_path):
+    genome = {"chr1": "ATGAAACCC"}
+    gff = tmp_path / "bad-phase.gff3"
+    write_gff(gff, [
+        cds("chr1", 1, 4, "+", 0, "Parent=rna;protein_id=prot"),
+        cds("chr1", 7, 9, "+", 0, "Parent=rna;protein_id=prot"),
+    ])
+    with pytest.warns(RuntimeWarning, match="phase 0 disagrees with expected phase 2"):
+        record = reconstruct_cds_records(genome, gff)[0]
+    assert record.sequence == "ATGACCC"
+    assert len(record.phase_warnings) == 1
+
+
+def test_invalid_phase_is_rejected(tmp_path):
+    gff = tmp_path / "invalid-phase.gff3"
+    write_gff(gff, [cds("chr1", 1, 3, "+", ".", "Parent=rna;protein_id=prot")])
+    with pytest.raises(ValueError, match="phase must be 0, 1, or 2"):
+        reconstruct_cds_records({"chr1": "ATG"}, gff)
+
+
+def test_multiseqid_cds_fails_instead_of_inventing_trans_splice_order(tmp_path):
+    gff = tmp_path / "multi-seqid.gff3"
+    write_gff(gff, [
+        cds("chr1", 1, 3, "+", 0, "Parent=rna;protein_id=prot"),
+        cds("chr2", 1, 3, "+", 0, "Parent=rna;protein_id=prot"),
+    ])
+    with pytest.raises(ValueError, match="spans multiple genomic seqids"):
+        reconstruct_cds_records({"chr1": "ATG", "chr2": "CCC"}, gff)
+
+
+def test_reverse_complement_supports_iupac_bases():
+    assert reverse_complement("ACGTRYSWKMBDHVN") == "NBDHVKMWSRYACGT"
+
+
+def test_fasta_writer_preserves_id_and_phase_metadata(tmp_path):
+    gff = tmp_path / "writer.gff3"
+    write_gff(gff, [cds("chr1", 1, 3, "+", 0, "Parent=rna;protein_id=prot")])
+    record = reconstruct_cds_records({"chr1": "ATG"}, gff)[0]
+    output = tmp_path / "out" / "cds.fasta"
+    write_fasta([record], output)
+    assert read_fasta(output) == {"prot": "ATG"}
+    assert "initial_phase=0" in output.read_text()

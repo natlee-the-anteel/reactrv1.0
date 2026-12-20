@@ -45,7 +45,7 @@ rule all:
         expand(config["genome_group"], group=groups),
         expand(config["proteome_group"], group=groups),
         expand(config["annotation_group"], group=groups),
-        expand(config["mrna_group"], group=groups),
+        expand(config["cds_group"], group=groups),
 
         expand(config["filtered_group"], group=groups),
         expand(config["bed_group"], group=groups),

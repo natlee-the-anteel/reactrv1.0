@@ -24,4 +24,4 @@ Pytest discovers tests under `tests/` using the repository-root `pytest.ini`.
 
 ## Current baseline
 
-The initial smoke test checks only that core workflow entry points and configuration files are present. It is an infrastructure check, not evidence that biological algorithms are correct. Scientific tests will be added with the issues that fix each behavior.
+The repository smoke test checks that core workflow entry points and configuration files are present. The CDS reconstruction tests additionally use synthetic FASTA/GFF3 records to cover plus/minus multi-exon ordering, translation, initial and internal phase behavior, multiple IDs/parents, missing sequence IDs, malformed phase, and FASTA output. These tests do not replace validation against representative real NCBI annotations or a full Snakemake integration run.
