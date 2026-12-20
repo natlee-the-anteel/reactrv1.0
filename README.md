@@ -11,6 +11,10 @@ REACTR is a modular bioinformatics pipeline that automates exploration and analy
 **List of current sequential modules:** MCSCANX (synteny, collinear blocks); pair duplication type identification; Ka/Ks calculations when applicable; double BLAST calculation to retrieve orthologs of base species in target species and rescue additional homologs of base species; DIAMOND of target and base proteomes; conserved domain identification and sorting; protein motif detection among protein families; multiple sequence alignment and phylogenetic tree generation of gene families of target and base proteomes; gene annotation extraction; spliced CDS extraction; gene structure visualization, such as exons and introns; chromosomal localization and visualization; protein physiochemical property calculation, such as Pi/Mw; protein promoter detection and motif analysis of promoter; DeepLoc subcellular localization; PCR primer generation for qPCR, validation, and cloning; Primer Search off-target PCR scanning; FlashFry CRISPR gRNA generation and off-target scanning.
 
 
+### Target-side BLASTP validation
+
+The target-side homolog search runs BLASTP against the target proteome and validates every tabular hit against its input FASTA identifiers. Empty result sets are valid; fabricated hits are never generated. See [target-side BLAST documentation](docs/target_blast.md) for the command thresholds and validation behavior.
+
 ### CDS sequence semantics
 
 The sequence files produced by REACTR are spliced coding DNA (CDS), not full-length mRNA: UTRs and non-coding transcript exons are not included. Dataset-level outputs are written to `data/genome/{group}/cds_sequences.fasta`; domain-selected outputs are written to `output/{query}/domain_sorted/cds/{domain}/cds.fasta`. See [CDS reconstruction semantics](docs/cds_reconstruction.md) for strand order, GFF3 phase handling, and migration notes.
@@ -170,8 +174,3 @@ See the REACTR Validation Summary Table (a pdf in the repo root) for a summary w
 Acknowledgements
 --------------------------------------------------------------
 The author conducted consultation calls with Prof. Zhiyong Wang, Dr. Jeffrey Groh, Shane Brubaker, and Dr. Lindy Jensen for advice on infrastructure changes, though this release does not necessarily reflect their views, nor does their inclusion constitute an endorsement of this code's content. The author would also like to thank Prof. Morton Nielson at the Technical University of Denmark for granting access to Deeploc (subcellular localization prediction). 
-
-
-### Target-side BLASTP validation
-
-The target-side homolog search runs BLASTP against the target proteome and validates every tabular hit against its input FASTA identifiers. Empty result sets are valid; fabricated hits are never generated. See [target-side BLAST documentation](docs/target_blast.md) for the command thresholds and validation behavior.
