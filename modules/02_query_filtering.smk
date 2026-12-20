@@ -112,20 +112,42 @@ rule blastp_base:
 rule convert_query_to_tsv:
     input:
         query=config["secondary_query"],
-        pairs=config["filtered_pairs"]
+        db=config["target_proteome"]
     output:
         out=config["target_blast"]
+    params:
+        db_prefix=config["target_prot_prefix"],
+        evalue_thresh=1e-5,
+        max_hits=5
     run:
         import os
+        import sys
         from Bio import SeqIO
+
+        sys.path.insert(0, os.path.abspath("bin"))
+        from blast_tabular import validate_blast_tabular
 
         os.makedirs(os.path.dirname(output.out), exist_ok=True)
 
-        with open(output.out, "w") as out_tsv:
-            for record in SeqIO.parse(input.query, "fasta"):
-                # Dummy TSV format matching BLAST outfmt 6:
-                # qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore
-                out_tsv.write(f"{record.id}\tMockTarget\t100.00\t{len(record.seq)}\t0\t0\t1\t{len(record.seq)}\t1\t{len(record.seq)}\t0.0\t200\n")
+        # Build the target-proteome BLAST database when it is not present.
+        if not os.path.exists(f"{params.db_prefix}.pin"):
+            shell(
+                f"makeblastdb -in {input.db} -dbtype prot "
+                f"-out {params.db_prefix}"
+            )
+
+        # Search the selected target proteins against the target proteome.
+        shell(
+            f"blastp -query {input.query} -db {params.db_prefix} "
+            f"-out {output.out} -outfmt 6 -evalue {params.evalue_thresh} "
+            f"-max_target_seqs {params.max_hits}"
+        )
+
+        query_ids = {record.id for record in SeqIO.parse(input.query, "fasta")}
+        subject_ids = {record.id for record in SeqIO.parse(input.db, "fasta")}
+        with open(output.out) as blast_out:
+            hit_count = validate_blast_tabular(blast_out, query_ids, subject_ids)
+        print(f"Validated {hit_count} genuine target-proteome BLASTP hits.")
 
 rule extract_hit_ids:
     input:
