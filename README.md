@@ -170,3 +170,8 @@ See the REACTR Validation Summary Table (a pdf in the repo root) for a summary w
 Acknowledgements
 --------------------------------------------------------------
 The author conducted consultation calls with Prof. Zhiyong Wang, Dr. Jeffrey Groh, Shane Brubaker, and Dr. Lindy Jensen for advice on infrastructure changes, though this release does not necessarily reflect their views, nor does their inclusion constitute an endorsement of this code's content. The author would also like to thank Prof. Morton Nielson at the Technical University of Denmark for granting access to Deeploc (subcellular localization prediction). 
+
+
+### Target-side BLASTP validation
+
+The target-side homolog search runs BLASTP against the target proteome and validates every tabular hit against its input FASTA identifiers. Empty result sets are valid; fabricated hits are never generated. See [target-side BLAST documentation](docs/target_blast.md) for the command thresholds and validation behavior.
