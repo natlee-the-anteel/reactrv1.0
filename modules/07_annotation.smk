@@ -1,46 +1,35 @@
 # ============================================================================
 # MODULE: 07_annotation.smk
-# Purpose: Genomic annotation, mRNA extraction, and gene selection
+# Purpose: Select CDS-derived sequences for each domain and extract annotations
 # ============================================================================
 
-rule extract_mrna_for_domain:
+rule extract_cds_for_domain:
     input:
         domain_fasta=config["domain_fasta"],
-        mrna_fasta=config["target_mrna"],
-        gff_db=config["target_annotation"]
+        cds_fasta=config["target_cds_sequences"]
     output:
-        mrna=config["mrna"]
+        cds=config["domain_cds"]
     run:
         import os
-        import gffutils
         from Bio import SeqIO
 
-        os.makedirs(os.path.dirname(output.mrna), exist_ok=True)
-        db = gffutils.FeatureDB(input.gff_db)
+        os.makedirs(os.path.dirname(output.cds), exist_ok=True)
 
-        # 1. Get Protein IDs from HMMER (e.g., XXG55436.1)
+        # HMMER records use protein accessions; the dataset loader writes the
+        # matching spliced, phase-aware CDS records under those identifiers.
         target_ids = {rec.id.split()[0] for rec in SeqIO.parse(input.domain_fasta, "fasta")}
-        
-        print(f"[INFO] {wildcards.domain}: Searching for {len(target_ids)} target IDs.")
+        print(f"[INFO] {wildcards.domain}: Searching for {len(target_ids)} target protein IDs.")
 
-        # 2. Extract mRNA sequences from FASTA
-        mrna_records = []
-        for rec in SeqIO.parse(input.mrna_fasta, "fasta"):
-            clean_id = rec.id.split()[0]
-            if clean_id in target_ids:
-                mrna_records.append(rec)
-        
-        # 3. Validation and Writing
-        if not mrna_records:
-            print(f"[WARNING] No matches found for {wildcards.domain}!")
-            if target_ids:
-                sample_target = list(target_ids)[0]
-                sample_fasta = next(SeqIO.parse(input.mrna_fasta, "fasta")).id
-                print(f"[DEBUG] Sample Target ID: {sample_target}")
-                print(f"[DEBUG] Sample mRNA FASTA ID: {sample_fasta}")
-        
-        SeqIO.write(mrna_records, output.mrna, "fasta")
-        print(f"[SUCCESS] Wrote {len(mrna_records)} sequences to {output.mrna}")
+        cds_records = []
+        for record in SeqIO.parse(input.cds_fasta, "fasta"):
+            if record.id.split()[0] in target_ids:
+                cds_records.append(record)
+
+        if not cds_records:
+            print(f"[WARNING] No matching CDS records found for {wildcards.domain}!")
+
+        SeqIO.write(cds_records, output.cds, "fasta")
+        print(f"[SUCCESS] Wrote {len(cds_records)} CDS-derived sequences to {output.cds}")
 
 rule extract_annotations_by_domain:
     input:
