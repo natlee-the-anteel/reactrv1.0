@@ -1,16 +1,22 @@
 # LoadDatasets_modules/07_synteny.smk
 # Purpose: Identify syntenic blocks and classify gene duplicates
 
+import os
+import sys
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(workflow.snakefile), "..", "bin")))
+from mcscanx_config import mcscanx_option_args, validate_mcscanx_config
+
+# Fail before scheduling jobs if user-supplied MCScanX options are invalid.
+validate_mcscanx_config(config.get("mcscanx", {}))
+
 rule mcscanx:
-    """Run MCScanX to identify syntenic blocks.
-    
-    Parameters:
-    - s=2: Number of sequences (always 2 for target vs base)
-    - g=500: Gap penalty (larger = allow more distant genes in block)
-    - m=10: Minimum genes per block
-    - e=0.01: E-value threshold
-    
-    Output: collinearity file describing block structure and gene pairs.
+    """Run pinned MCScanX v1.0.0 with explicit, validated parameters.
+
+    -s: minimum genes required to call a collinear block (default 5)
+    -g: gap penalty (default -1)
+    -m: maximum gaps allowed (default 25)
+    -e: alignment significance E-value (default 1e-5)
     """
     input:
         gff=config["group_filtered_gff"],
@@ -18,17 +24,12 @@ rule mcscanx:
     output:
         collinearity=config["group_collin"]
     params:
-        s=2,
-        g=500,
-        m=10,
-        e=0.01
+        options=" ".join(mcscanx_option_args(config["mcscanx"]))
     threads: 8
     shell:
         """
-        preset/MCScanX data/mcscanx/{wildcards.genome} \
-            -s {params.s} -g {params.g} -m {params.m} -e {params.e}
+        preset/MCScanX data/mcscanx/{wildcards.genome} {params.options}
         """
-
 rule duplicate_gene_classifier:
     """Classify genes as duplicated or singleton based on MCScanX output."""
     input:
