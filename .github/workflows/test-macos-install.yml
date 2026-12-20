@@ -9,7 +9,7 @@ on:
 
 jobs:
   test-setup:
-    runs-on: macos-14   # Apple Silicon (arm64) hosted runner
+    runs-on: macos-15   # Apple Silicon (arm64) hosted runner
     timeout-minutes: 90
     defaults:
       run:
@@ -25,10 +25,12 @@ jobs:
       - name: Verify key binaries are on PATH
         run: |
           export PATH="$GITHUB_WORKSPACE/bin:$GITHUB_WORKSPACE/preset:$PATH"
+          CONDA_BASE="$(conda info --base)"
           source "$CONDA_BASE/etc/profile.d/conda.sh"
           conda activate reactr
-          which snakemake
-          which diamond
-          which iqtree
-          which meme
-          which preset/MCScanX || echo "MCScanX check path may need adjustment"
+          command -v snakemake
+          command -v diamond
+          command -v iqtree
+          command -v meme
+          test -x "$GITHUB_WORKSPACE/preset/MCScanX"
+          test -x "$GITHUB_WORKSPACE/preset/duplicate_gene_classifier"
