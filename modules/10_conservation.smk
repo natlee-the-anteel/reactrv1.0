@@ -100,6 +100,7 @@ rule codon_align_pair:
         from Bio.SeqRecord import SeqRecord
         import tempfile
         import os
+        import subprocess
 
         # Create output directory
         os.makedirs(os.path.dirname(output.prot_fasta), exist_ok=True)
@@ -110,23 +111,36 @@ rule codon_align_pair:
             prot_rec = SeqRecord(rec.seq.translate(to_stop=True), id=rec.id, description="")
             records.append(prot_rec)
 
-        # Write temporary protein FASTA for alignment
-        tmp_prot = tempfile.NamedTemporaryFile(delete=False, mode="w", suffix=".fasta")
-        SeqIO.write(records, tmp_prot.name, "fasta")
-        tmp_prot.close()
-
-        # Save protein FASTA as final output
+        # Save protein FASTA as final output.
         SeqIO.write(records, output.prot_fasta, "fasta")
 
-        # Run MUSCLE 5 (pairwise alignment)
-        shell(f"muscle -align {tmp_prot.name} -output {output.prot_aln} > /dev/null 2>&1")
+        # Use argv-based subprocess calls so paths are never interpreted by a shell.
+        # Always remove the private temporary FASTA, including on tool failure.
+        tmp_prot_path = None
+        try:
+            with tempfile.NamedTemporaryFile(mode="w", suffix=".fasta", delete=False) as tmp_prot:
+                tmp_prot_path = tmp_prot.name
+                SeqIO.write(records, tmp_prot, "fasta")
 
-        # Check alignment produced
-        if not os.path.exists(output.prot_aln) or os.path.getsize(output.prot_aln) == 0:
-            raise RuntimeError(f"MUSCLE failed to produce alignment for {input.cds_fasta}")
+            subprocess.run(
+                ["muscle", "-align", tmp_prot_path, "-output", output.prot_aln],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
 
-        # Codon alignment with Pal2Nal
-        shell(f"pal2nal.pl {output.prot_aln} {input.cds_fasta} -output fasta > {output.codon_aln}")
+            if not os.path.exists(output.prot_aln) or os.path.getsize(output.prot_aln) == 0:
+                raise RuntimeError(f"MUSCLE failed to produce alignment for {input.cds_fasta}")
+
+            with open(output.codon_aln, "w") as codon_out:
+                subprocess.run(
+                    ["pal2nal.pl", output.prot_aln, input.cds_fasta, "-output", "fasta"],
+                    check=True,
+                    stdout=codon_out,
+                )
+        finally:
+            if tmp_prot_path and os.path.exists(tmp_prot_path):
+                os.remove(tmp_prot_path)
 
 rule codon_to_axt:
     input:
