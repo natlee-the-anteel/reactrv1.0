@@ -18,6 +18,9 @@ rule download_and_extract_data:
     threads: 1
     run:
         import os, shutil, subprocess, time
+        import sys
+        sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(workflow.snakefile), "bin")))
+        from safe_archive import validate_zip_archive, safe_extract_zip
 
         g = wildcards.group
         taxon = params.taxon_id
@@ -53,11 +56,11 @@ rule download_and_extract_data:
         for attempt in range(5):
             try:
                 subprocess.run(download_cmd, check=True)
-                os.rename(zip_tmp, zip_final)
-                subprocess.run(["unzip", "-tq", zip_final], check=True)
+                validate_zip_archive(zip_tmp)
+                os.replace(zip_tmp, zip_final)
                 success = True
                 break
-            except subprocess.CalledProcessError:
+            except (subprocess.CalledProcessError, ValueError):
                 print(f"[{g}] Download failed (attempt {attempt+1}), retrying...")
                 if os.path.exists(zip_tmp): os.remove(zip_tmp)
                 time.sleep(10)
@@ -66,7 +69,7 @@ rule download_and_extract_data:
             raise RuntimeError(f"[{g}] Failed to download taxid {taxon}")
 
         # Extract
-        subprocess.run(["unzip", "-oq", zip_final, "-d", gdir], check=True)
+        safe_extract_zip(zip_final, gdir)
 
         # Helper to find files
         def find_one(pattern):

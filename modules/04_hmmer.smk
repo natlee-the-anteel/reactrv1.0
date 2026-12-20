@@ -16,6 +16,7 @@ rule run_hmmer_on_query:
     run:
         import os
         import subprocess
+        import tempfile
         from Bio import SeqIO
 
         os.makedirs(os.path.dirname(output.tbl), exist_ok=True)
@@ -44,20 +45,26 @@ rule run_hmmer_on_query:
             skip("no valid protein sequences after filtering")
             return
 
-        # Rewrite cleaned FASTA (important)
-        SeqIO.write(valid, input.fasta, "fasta")
+        # Keep the declared input immutable: write filtered records to a private temp file.
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".fasta", delete=False) as temp_fasta:
+            filtered_fasta = temp_fasta.name
+            SeqIO.write(valid, temp_fasta, "fasta")
 
-        subprocess.run(
-            [
-                "hmmscan",
-                "--cpu", str(threads),
-                "--tblout", output.tbl,
-                "--domtblout", output.domtbl,
-                input.pfam,
-                input.fasta,
-            ],
-            check=True
-        )
+        try:
+            subprocess.run(
+                [
+                    "hmmscan",
+                    "--cpu", str(threads),
+                    "--tblout", output.tbl,
+                    "--domtblout", output.domtbl,
+                    input.pfam,
+                    filtered_fasta,
+                ],
+                check=True
+            )
+        finally:
+            if os.path.exists(filtered_fasta):
+                os.remove(filtered_fasta)
 
         # Extract hit sequences (safe even if no hits)
         hit_ids = set()
