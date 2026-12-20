@@ -5,7 +5,7 @@
 
 rule discover_and_score_grna:
     input:
-        mrna = config["mrna"],
+        cds_fasta = config["domain_cds"],
         idx = config["flash_fry_index"],
         header = config["header"]
     output:
@@ -15,10 +15,10 @@ rule discover_and_score_grna:
         db_prefix = config["flash_fry_index"]
     shell:
         """
-        # Step A: Discover candidates in the mRNA sequences
+        # Step A: Discover candidates within the CDS-derived DNA sequences
         java -Xmx4g -jar preset/FlashFry.jar discover \
             --database {params.db_prefix} \
-            --fasta {input.mrna} \
+            --fasta {input.cds_fasta} \
             --output {output.discovery}
 
         # Step B: Score candidates (Doench for efficiency, Hsu for off-targets)
