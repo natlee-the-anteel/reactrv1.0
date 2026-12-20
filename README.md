@@ -13,7 +13,7 @@ REACTR is a modular bioinformatics pipeline that automates exploration and analy
 
 ### Target-side BLASTP validation
 
-The target-side homolog search runs BLASTP against the target proteome and validates every tabular hit against its input FASTA identifiers. Empty result sets are valid; fabricated hits are never generated. See [target-side BLAST documentation](docs/target_blast.md) for the command thresholds and validation behavior.
+The submitted query proteins are searched against the target proteome. Filtered, genuine BLAST rows are retained for downstream processing; empty result sets are valid and fabricated hits are never generated. See [target-side BLAST documentation](docs/target_blast.md) for the thresholds and validation behavior.
 
 ### CDS sequence semantics
 
