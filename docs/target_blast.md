@@ -1,20 +1,19 @@
 # Target-side BLAST search
 
-The query-filtering stage first searches the submitted query proteins against the
-target proteome and writes the selected target-protein records to
-`output/{query}/query.fasta`. The target-side comparison then runs BLASTP with
-those selected records as queries against the target proteome database. This is
-a genuine target-proteome search; it is not synthetic evidence or a substitute
-for a search result.
+The query-filtering stage runs BLASTP with the submitted query proteins against
+the target proteome. The raw BLAST+ outfmt-6 output is retained as an intermediate
+file. The pipeline validates the 12 standard columns, numeric fields, and
+query/subject identifiers against the corresponding input FASTA files before
+using the results.
 
-The target-side BLASTP run uses BLAST+ tabular output format 6, an E-value
-threshold of `1e-5`, and at most five target sequences per query. Every
-non-empty output row is checked for the 12 standard outfmt-6 columns, numeric
-fields, and query/subject identifiers present in the corresponding input FASTA
-files. An empty result file is valid and means that no significant hits were
-reported. Malformed rows and unknown identifiers stop the workflow with a
-line-specific error.
+The target-hit filter retains rows at or below E-value `1e-10` and at or above
+15% identity, then selects up to five best (lowest E-value) hits per submitted
+query. These selected rows are copied verbatim from BLAST's output into
+`output/{query}/blast/target_blastp.tsv`; no synthetic BLAST records are
+generated. The selected target-protein sequences are written to
+`output/{query}/query.fasta` for downstream base-proteome searches.
 
-This validation checks data integrity, not biological correctness. The pipeline
-does not claim that a biological search was executed unless the BLASTP command
-actually ran successfully.
+An empty BLAST result is valid and yields an empty target-hit TSV and FASTA.
+Malformed rows and unknown query or subject IDs stop the workflow with a
+line-specific error. This validation checks result integrity, not biological
+correctness; no biological search is claimed unless BLASTP actually ran.
