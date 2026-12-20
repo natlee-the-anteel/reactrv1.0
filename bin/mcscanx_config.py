@@ -26,8 +26,8 @@ def validate_mcscanx_config(parameters: Mapping) -> None:
         raise ValueError("config.yaml: mcscanx.g must be a non-positive integer gap penalty.")
     if isinstance(m, bool) or not isinstance(m, int) or m < 0:
         raise ValueError("config.yaml: mcscanx.m must be a non-negative integer maximum gap count.")
-    if isinstance(e, bool) or not isinstance(e, (int, float)) or not math.isfinite(e) or not 0 < e <= 1:
-        raise ValueError("config.yaml: mcscanx.e must be a finite E-value greater than 0 and at most 1.")
+    if isinstance(e, bool) or not isinstance(e, (int, float)) or not math.isfinite(e) or e <= 0:
+        raise ValueError("config.yaml: mcscanx.e must be a finite positive E-value.")
 
 
 def mcscanx_option_args(parameters: Mapping) -> list[str]:
