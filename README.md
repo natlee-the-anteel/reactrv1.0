@@ -96,7 +96,7 @@ Next, you will need to edit two parts of config.yaml if you want to modify your 
 
 `scripts/LoadDatasets.smk` must be run before `scripts/MainPipeline.smk` or Snakefile, because it downloads and prepares the data required by the main analysis pipeline:
 
-The loader reconstructs **spliced CDS DNA sequences** from GFF3 CDS features; these are not full-length mRNA transcripts and do not contain UTRs. They are written to `data/genome/{group}/cds.fasta` and selected per domain under `output/{query}/domain_sorted/cds/`. Existing `mrna.fasta` artifacts from older runs are legacy outputs; rerun the loader and affected main-workflow rules after upgrading.
+The loader reconstructs **spliced CDS DNA sequences** from GFF3 CDS features; these are not full-length mRNA transcripts and do not contain UTRs. They are written to `data/genome/{group}/cds_sequences.fasta` and selected per domain under `output/{query}/domain_sorted/cds/`. Existing `mrna.fasta` artifacts from older runs are legacy outputs; rerun the loader and affected main-workflow rules after upgrading.
 
 
     snakemake -s scripts/LoadDatasets.smk --cores 8 
