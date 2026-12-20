@@ -11,7 +11,7 @@ This intentionally changes the old `mrna.fasta` artifact names. Existing generat
 
 ## Reconstruction rules
 
-The shared implementation is `scripts/cds_reconstruction.py`. Both the NCBI dataset download rule and the target/base CDS extraction rules call this implementation.
+The shared implementation is `scripts/cds_reconstruction.py`. The dataset-level `extract_group_cds` rule and the target/base CDS extraction rules call this implementation. Dataset-level CDS reconstruction is a separate rule that depends on the downloaded genome and GFF3, so regenerating a missing CDS FASTA does not trigger a new NCBI download.
 
 1. GFF3 coordinates are interpreted as 1-based inclusive.
 2. CDS features are ordered in transcript 5′→3′ direction: increasing coordinates on the positive strand and decreasing coordinates on the negative strand.
