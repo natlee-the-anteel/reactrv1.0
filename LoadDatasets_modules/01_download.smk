@@ -7,19 +7,17 @@ rule download_and_extract_data:
     Includes robust retry logic (5 attempts) and post-processing:
     - GFF3 sorting by chromosome/start/type/length
     - Collapsing multi-part (trans-spliced) gene entries
-    - mRNA extraction from CDS annotations
+    - CDS extraction is handled by a separate dependent rule
     """
     output:
         genome=config["genome_group"],
         proteins=config["proteome_group"],
         annotation=config["annotation_group"],
-        mrna=config["mrna_group"]
     params:
         taxon_id=lambda wc: config["taxon_ids"][wc.group]
     threads: 1
     run:
         import os, shutil, subprocess, time
-        from Bio import SeqIO
 
         g = wildcards.group
         taxon = params.taxon_id
@@ -175,43 +173,3 @@ rule download_and_extract_data:
         shutil.rmtree(f"{gdir}/ncbi_dataset", ignore_errors=True)
         os.remove(zip_final)
 
-        # --- mRNA extraction ---
-        genome_dict = SeqIO.to_dict(SeqIO.parse(output.genome, "fasta"))
-        protein_cds_seqs = {}
-
-        print(f"[{g}] Genome contains {len(genome_dict)} sequences: {list(genome_dict.keys())[:5]}...")
-
-        with open(output.annotation) as gff_file:
-            for line in gff_file:
-                if line.startswith("#"): continue
-                parts = line.strip().split("\t")
-                if len(parts) < 9: continue
-                chrom, source, ftype, start, end, score, strand, phase, attr = parts
-                if ftype != "CDS": continue
-                
-                # Skip if chromosome not found in genome
-                if chrom not in genome_dict:
-                    continue
-                    
-                attrs = {kv.split("=")[0]: kv.split("=")[1] for kv in attr.split(";") if "=" in kv}
-                if "protein_id" not in attrs: continue
-                pid = attrs["protein_id"]
-                seq = genome_dict[chrom].seq[int(start)-1:int(end)]
-                if strand == "-":
-                    seq = seq.reverse_complement()
-                protein_cds_seqs.setdefault(pid, []).append(str(seq))
-
-        for pid in protein_cds_seqs:
-            protein_cds_seqs[pid] = "".join(protein_cds_seqs[pid]).upper()
-
-        with open(output.mrna, "w") as out_f:
-            for pid, seq in protein_cds_seqs.items():
-                out_f.write(f">{pid}\n")
-                for i in range(0, len(seq), 80):
-                    out_f.write(seq[i:i+80] + "\n")
-
-        # Create empty file if no CDS found (prevents hard failure)
-        if not os.path.exists(output.mrna) or os.path.getsize(output.mrna) == 0:
-            print(f"[{g}] Warning: No CDS sequences found, creating empty mRNA file")
-            with open(output.mrna, "w") as f:
-                f.write("")

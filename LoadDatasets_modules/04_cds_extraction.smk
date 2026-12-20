@@ -1,92 +1,59 @@
 # LoadDatasets_modules/04_cds_extraction.smk
-# Purpose: Extract CDS sequences from genome and GFF annotations
+# Purpose: Reconstruct strand-aware CDS sequences for all dataset groups and the target/base comparisons.
+
+
+def _write_reconstructed_cds(genome_fasta, gff_path, output_path):
+    """Shared rule adapter; the same implementation is used for every dataset."""
+    import os
+    import sys
+    from pathlib import Path
+
+    # Snakemake is normally invoked from the repository root. Also account for
+    # standalone invocation of scripts/LoadDatasets.smk from another directory.
+    candidates = [Path.cwd(), Path(workflow.basedir), Path(workflow.basedir).parent]
+    for candidate in candidates:
+        if (candidate / "scripts" / "cds_reconstruction.py").is_file():
+            sys.path.insert(0, str(candidate))
+            break
+    else:
+        raise RuntimeError("Could not locate scripts/cds_reconstruction.py from this workflow")
+
+    from scripts.cds_reconstruction import read_fasta, reconstruct_cds_records, write_fasta
+
+    genome = read_fasta(genome_fasta)
+    records = reconstruct_cds_records(genome, gff_path)
+    write_fasta(records, output_path)
+    print(f"Reconstructed {len(records)} CDS records into {output_path}")
+
+
+rule extract_group_cds:
+    """Create the reusable CDS FASTA for one downloaded species/group."""
+    input:
+        genome=config["genome_group"],
+        annotation=config["annotation_group"]
+    output:
+        cds=config["cds_group"]
+    run:
+        _write_reconstructed_cds(input.genome, input.annotation, output.cds)
+
 
 rule extract_all_cds:
-    """Extract all CDS sequences from target genome.
-    
-    Parses GFF3 CDS features, reconstructs full coding sequences
-    from exon fragments, and handles reverse-complement for - strand.
-    """
+    """Extract all target CDS records from the filtered target annotation."""
     input:
-        genome_fasta = config["target_genome"],
-        gff_file = config["filtered_target"]
+        genome_fasta=config["target_genome"],
+        gff_file=config["filtered_target"]
     output:
         config["target_cds"]
     run:
-        from Bio import SeqIO
-        from Bio.Seq import Seq
-        from Bio.SeqRecord import SeqRecord
-        import re
+        _write_reconstructed_cds(input.genome_fasta, input.gff_file, output[0])
 
-        # Load genome
-        genome = SeqIO.to_dict(SeqIO.parse(input.genome_fasta, "fasta"))
-
-        # Parse GFF for CDS features
-        cds_dict = {}
-        with open(input.gff_file) as gff:
-            for line in gff:
-                if line.startswith("#"):
-                    continue
-                parts = line.strip().split("\t")
-                if len(parts) < 9 or parts[2] != "CDS":
-                    continue
-                chrom, _, _, start, end, _, strand, phase, attr = parts
-                m_prot = re.search(r'protein_id=([^;]+)', attr)
-                gene_id = m_prot.group(1) if m_prot else re.search(r'Parent=([^;]+)', attr).group(1).split(",")[0]
-                cds_dict.setdefault(gene_id, []).append((chrom, int(start), int(end), strand))
-
-        # Collect all CDS sequences
-        all_records = []
-        for gene_id, features in cds_dict.items():
-            features_sorted = sorted(features, key=lambda x: x[1])
-            seq_fragments = [genome[f[0]].seq[f[1]-1:f[2]] for f in features_sorted]
-            full_seq = Seq("").join(seq_fragments)
-            if features_sorted[0][3] == "-":
-                full_seq = full_seq.reverse_complement()
-            all_records.append(SeqRecord(full_seq, id=gene_id, description="CDS"))
-
-        # Write all CDS sequences to a single FASTA
-        SeqIO.write(all_records, output[0], "fasta")
 
 rule extract_all_base_cds:
-    """Extract all CDS sequences from base/reference genome."""
+    """Extract all base/reference CDS records from the filtered annotation."""
     input:
-        genome_fasta = config["base_genome"],
-        gff_file = config["filtered_based"]
+        genome_fasta=config["base_genome"],
+        gff_file=config["filtered_based"]
     output:
         config["base_cds"]
     run:
-        from Bio import SeqIO
-        from Bio.Seq import Seq
-        from Bio.SeqRecord import SeqRecord
-        import re
-
-        # Load genome
-        genome = SeqIO.to_dict(SeqIO.parse(input.genome_fasta, "fasta"))
-
-        # Parse GFF for CDS features
-        cds_dict = {}
-        with open(input.gff_file) as gff:
-            for line in gff:
-                if line.startswith("#"):
-                    continue
-                parts = line.strip().split("\t")
-                if len(parts) < 9 or parts[2] != "CDS":
-                    continue
-                chrom, _, _, start, end, _, strand, phase, attr = parts
-                m_prot = re.search(r'protein_id=([^;]+)', attr)
-                gene_id = m_prot.group(1) if m_prot else re.search(r'Parent=([^;]+)', attr).group(1).split(",")[0]
-                cds_dict.setdefault(gene_id, []).append((chrom, int(start), int(end), strand))
-
-        # Collect all CDS sequences
-        all_records = []
-        for gene_id, features in cds_dict.items():
-            features_sorted = sorted(features, key=lambda x: x[1])
-            seq_fragments = [genome[f[0]].seq[f[1]-1:f[2]] for f in features_sorted]
-            full_seq = Seq("").join(seq_fragments)
-            if features_sorted[0][3] == "-":
-                full_seq = full_seq.reverse_complement()
-            all_records.append(SeqRecord(full_seq, id=gene_id, description="CDS"))
-
-        # Write all CDS sequences to a single FASTA
-        SeqIO.write(all_records, output[0], "fasta")
+        _write_reconstructed_cds(input.genome_fasta, input.gff_file, output[0])

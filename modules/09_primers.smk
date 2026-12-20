@@ -5,7 +5,7 @@
 
 rule design_primers_per_domain:
     input:
-        mrna_fasta=lambda wildcards: config["mrna"].format(query=wildcards.query, domain=wildcards.domain)
+        cds_fasta=lambda wildcards: config["domain_cds"].format(query=wildcards.query, domain=wildcards.domain)
     output:
         primer_file=config["primers"]
     wildcard_constraints:
@@ -25,9 +25,9 @@ rule design_primers_per_domain:
         os.makedirs(os.path.dirname(output.primer_file), exist_ok=True)
         product_range = params.product_ranges[wildcards.ptype]
 
-        seqs = list(SeqIO.parse(input.mrna_fasta, "fasta"))
+        seqs = list(SeqIO.parse(input.cds_fasta, "fasta"))
         if not seqs:
-            print(f"Warning: no mRNA sequences for domain {wildcards.domain} → primers will not be designed")
+            print(f"Warning: no CDS sequences for domain {wildcards.domain} → primers will not be designed")
             open(output.primer_file, "w").close()
             return
 
