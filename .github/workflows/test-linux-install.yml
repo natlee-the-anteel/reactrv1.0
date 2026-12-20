@@ -3,11 +3,27 @@ name: Test Linux Install
 on:
   push:
     branches: [main]
+    paths:
+      - setup.sh
+      - environment.yaml
+      - .github/workflows/test-linux-install.yml
   pull_request:
     branches: [main]
+    paths:
+      - setup.sh
+      - environment.yaml
+      - .github/workflows/test-linux-install.yml
+  schedule:
+    - cron: "17 6 * * 1"
   workflow_dispatch:
 
-    
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test-setup:
     runs-on: ubuntu-latest
@@ -15,7 +31,26 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Cache Conda packages
+        uses: actions/cache@v6
+        with:
+          path: ~/miniforge3/pkgs
+          key: reactr-conda-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('environment.yaml') }}
+          restore-keys: |
+            reactr-conda-${{ runner.os }}-${{ runner.arch }}-
+
+      # Bump the v1 epoch when the upstream tool/database sources in setup.sh change.
+      - name: Cache external bioinformatics assets
+        uses: actions/cache@v6
+        with:
+          path: |
+            preset/FlashFry.jar
+            preset/MCScanX
+            preset/duplicate_gene_classifier
+            preset/pfam
+          key: reactr-assets-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('environment.yaml', 'setup.sh') }}
 
       - name: Run setup.sh
         run: bash setup.sh

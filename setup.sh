@@ -93,7 +93,7 @@ else
 fi
 
 # MCScanX (built from source — needs a C++ compiler, handled above)
-if [[ ! -f "$REACTR_DIR/preset/MCScanX" ]]; then
+if [[ ! -x "$REACTR_DIR/preset/MCScanX" || ! -x "$REACTR_DIR/preset/duplicate_gene_classifier" ]]; then
     echo ""
     echo "Building MCScanX..."
     wget -q https://github.com/wyp1125/MCScanX/archive/refs/heads/master.zip -O MCScanX.zip
@@ -116,7 +116,26 @@ if [[ ! -f "pfam/Pfam-A.hmm" ]]; then
 else
     echo "Pfam-A.hmm already present, skipping download."
 fi
-hmmpress -f pfam/Pfam-A.hmm
+PFAM_HMM="$REACTR_DIR/preset/pfam/Pfam-A.hmm"
+PFAM_INDEXES=(
+    "$PFAM_HMM.h3f"
+    "$PFAM_HMM.h3i"
+    "$PFAM_HMM.h3m"
+    "$PFAM_HMM.h3p"
+)
+PFAM_INDEXES_STALE=0
+for index in "${PFAM_INDEXES[@]}"; do
+    if [[ ! -s "$index" || "$PFAM_HMM" -nt "$index" ]]; then
+        PFAM_INDEXES_STALE=1
+    fi
+done
+
+if [[ "$PFAM_INDEXES_STALE" == "1" ]]; then
+    echo "Building or refreshing Pfam-A indexes..."
+    hmmpress -f "$PFAM_HMM"
+else
+    echo "Pfam-A indexes already exist and are newer than the HMM database; skipping hmmpress."
+fi
 
 cd "$REACTR_DIR"
 
