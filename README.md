@@ -11,6 +11,10 @@ REACTR is a modular bioinformatics pipeline that automates exploration and analy
 **List of current sequential modules:** MCSCANX (synteny, collinear blocks); pair duplication type identification; Ka/Ks calculations when applicable; double BLAST calculation to retrieve orthologs of base species in target species and rescue additional homologs of base species; DIAMOND of target and base proteomes; conserved domain identification and sorting; protein motif detection among protein families; multiple sequence alignment and phylogenetic tree generation of gene families of target and base proteomes; gene annotation extraction; spliced CDS extraction; gene structure visualization, such as exons and introns; chromosomal localization and visualization; protein physiochemical property calculation, such as Pi/Mw; protein promoter detection and motif analysis of promoter; DeepLoc subcellular localization; PCR primer generation for qPCR, validation, and cloning; Primer Search off-target PCR scanning; FlashFry CRISPR gRNA generation and off-target scanning.
 
 
+### Target-side BLASTP validation
+
+The submitted query proteins are searched against the target proteome. Filtered, genuine BLAST rows are retained for downstream processing; empty result sets are valid and fabricated hits are never generated. See [target-side BLAST documentation](docs/target_blast.md) for the thresholds and validation behavior.
+
 ### CDS sequence semantics
 
 The sequence files produced by REACTR are spliced coding DNA (CDS), not full-length mRNA: UTRs and non-coding transcript exons are not included. Dataset-level outputs are written to `data/genome/{group}/cds_sequences.fasta`; domain-selected outputs are written to `output/{query}/domain_sorted/cds/{domain}/cds.fasta`. See [CDS reconstruction semantics](docs/cds_reconstruction.md) for strand order, GFF3 phase handling, and migration notes.
