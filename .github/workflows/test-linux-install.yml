@@ -17,10 +17,5 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Fix conda environment
-        run: |
-          conda init bash
-          conda config --set auto_activate_base false
-
       - name: Run setup.sh
         run: bash setup.sh
