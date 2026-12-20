@@ -22,8 +22,8 @@ def validate_mcscanx_config(parameters: Mapping) -> None:
     s, g, m, e = (parameters[key] for key in REQUIRED_PARAMETERS)
     if isinstance(s, bool) or not isinstance(s, int) or s < 1:
         raise ValueError("config.yaml: mcscanx.s must be a positive integer (minimum genes per collinear block).")
-    if isinstance(g, bool) or not isinstance(g, int):
-        raise ValueError("config.yaml: mcscanx.g must be an integer gap penalty.")
+    if isinstance(g, bool) or not isinstance(g, int) or g > 0:
+        raise ValueError("config.yaml: mcscanx.g must be a non-positive integer gap penalty.")
     if isinstance(m, bool) or not isinstance(m, int) or m < 0:
         raise ValueError("config.yaml: mcscanx.m must be a non-negative integer maximum gap count.")
     if isinstance(e, bool) or not isinstance(e, (int, float)) or not math.isfinite(e) or not 0 < e <= 1:
