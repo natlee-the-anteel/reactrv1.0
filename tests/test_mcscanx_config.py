@@ -23,7 +23,8 @@ def test_upstream_v1_defaults_are_valid_and_build_expected_arguments():
     [
         ("s", 0, "positive integer"),
         ("s", True, "positive integer"),
-        ("g", "negative", "integer gap penalty"),
+        ("g", "negative", "non-positive integer gap penalty"),
+        ("g", 1, "non-positive integer gap penalty"),
         ("m", -1, "non-negative integer"),
         ("e", 0, "E-value"),
         ("e", 1.1, "E-value"),
