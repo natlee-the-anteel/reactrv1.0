@@ -319,7 +319,7 @@
 <g id="node19" class="node">
 <title>18</title>
 <path fill="none" stroke="#70d856" stroke-width="2" d="M1014.25,-396C1014.25,-396 912,-396 912,-396 906,-396 900,-390 900,-384 900,-384 900,-372 900,-372 900,-366 906,-360 912,-360 912,-360 1014.25,-360 1014.25,-360 1020.25,-360 1026.25,-366 1026.25,-372 1026.25,-372 1026.25,-384 1026.25,-384 1026.25,-390 1020.25,-396 1014.25,-396"/>
-<text xml:space="preserve" text-anchor="middle" x="963.12" y="-374.12" font-family="sans" font-size="10.00">extract_mrna_for_domain</text>
+<text xml:space="preserve" text-anchor="middle" x="963.12" y="-374.12" font-family="sans" font-size="10.00">extract_cds_for_domain</text>
 </g>
 <!-- 18&#45;&gt;0 -->
 <g id="edge26" class="edge">
