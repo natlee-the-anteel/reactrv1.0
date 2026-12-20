@@ -43,7 +43,8 @@ if ! command -v conda &> /dev/null; then
     echo ""
     echo "Installing Miniforge..."
     curl -L "$MINIFORGE_URL" -o /tmp/miniforge.sh
-    bash /tmp/miniforge.sh -b -p "$HOME/miniforge3"
+    # The CI package cache can create the prefix directory before Miniforge is installed.
+    bash /tmp/miniforge.sh -b -u -p "$HOME/miniforge3"
     rm /tmp/miniforge.sh
     source "$HOME/miniforge3/etc/profile.d/conda.sh"
 else
@@ -96,11 +97,14 @@ fi
 if [[ ! -x "$REACTR_DIR/preset/MCScanX" || ! -x "$REACTR_DIR/preset/duplicate_gene_classifier" ]]; then
     echo ""
     echo "Building MCScanX..."
-    wget -q https://github.com/wyp1125/MCScanX/archive/refs/heads/master.zip -O MCScanX.zip
+    # Pin to upstream v1.0.0 commit 80282092163088f1315e5bc9d45707771f30287d.
+    MCScanX_COMMIT="80282092163088f1315e5bc9d45707771f30287d"
+    MCScanX_SOURCE_DIR="MCScanX-$MCScanX_COMMIT"
+    wget -q "https://github.com/wyp1125/MCScanX/archive/$MCScanX_COMMIT.zip" -O MCScanX.zip
     unzip -q MCScanX.zip
-    (cd MCScanX-master && make)
-    mv MCScanX-master/MCScanX MCScanX-master/duplicate_gene_classifier "$REACTR_DIR/preset/"
-    rm -rf MCScanX-master MCScanX.zip
+    (cd "$MCScanX_SOURCE_DIR" && make)
+    mv "$MCScanX_SOURCE_DIR/MCScanX" "$MCScanX_SOURCE_DIR/duplicate_gene_classifier" "$REACTR_DIR/preset/"
+    rm -rf "$MCScanX_SOURCE_DIR" MCScanX.zip
 else
     echo "MCScanX already built, skipping."
 fi
