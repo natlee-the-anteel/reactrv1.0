@@ -1,3 +1,4 @@
 # Development and test dependencies.
 # Install with: python -m pip install -r requirements-dev.txt
 pytest==9.0.2
+biopython==1.85
