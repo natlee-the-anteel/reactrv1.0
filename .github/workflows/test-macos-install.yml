@@ -9,7 +9,7 @@ on:
 
 jobs:
   test-setup:
-    runs-on: macos-14   # Apple Silicon (arm64) hosted runner
+    runs-on: macos-15   # Apple Silicon (arm64) hosted runner
     timeout-minutes: 90
     defaults:
       run:
