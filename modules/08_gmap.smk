@@ -19,7 +19,7 @@ rule gmap_per_domain:
         if [ -s {input.cds_fasta} ]; then
             # We call 'gmap' directly now, relying on the Conda environment
             gmap -D {params.db_dir} -d {params.db_name} \
-                 -f gff3_match_cdna -n 0 -t 4 {input.mrna} > {output.gff}
+                 -f gff3_match_cdna -n 0 -t 4 {input.cds_fasta} > {output.gff}
         else
             # Create a dummy/empty GFF if there are no inputs to prevent errors
             echo "## No CDS sequences to map for domain" > {output.gff}
