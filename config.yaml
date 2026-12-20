@@ -172,3 +172,10 @@ base_vs_target: "data/blast/base_vs_target.tsv"
 combo_blast: "data/mcscanx/target_base.blast"
 combo_collin: "data/mcscanx/target_base.collinearity"
 all_pair: "data/mcscanx/all_pairs.tsv"
+
+# MCScanX v1.0.0 options (see docs/mcscanx_parameters.md)
+mcscanx:
+  s: 5       # -s: minimum genes required to call a collinear block
+  g: -1      # -g: gap penalty
+  m: 25      # -m: maximum gaps allowed
+  e: 1.0e-5  # -e: alignment significance E-value
