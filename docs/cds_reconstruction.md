@@ -4,7 +4,7 @@
 
 REACTR's genome/GFF3 loader emits **spliced CDS DNA sequences**, not full-length mRNA transcripts. The FASTA records contain the coding segments annotated by GFF3 and do not include untranslated regions (UTRs). The files and workflow rules are named accordingly:
 
-- Dataset-level sequences: `data/genome/{group}/cds.fasta`.
+- Dataset-level sequences: `data/genome/{group}/cds_sequences.fasta`.
 - Domain-selected sequences: `output/{query}/domain_sorted/cds/{domain}/cds.fasta`.
 
 This intentionally changes the old `mrna.fasta` artifact names. Existing generated files are not renamed or migrated automatically; rerun `scripts/LoadDatasets.smk` and the affected main-workflow rules after updating.
