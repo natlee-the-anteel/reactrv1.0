@@ -16,7 +16,12 @@ def validate_zip_archive(archive_path: str | Path) -> None:
         for info in archive.infolist():
             name = info.filename
             member = PurePosixPath(name)
-            if not name or "\\\\" in name or member.is_absolute() or any(part in ("..", "") for part in member.parts):
+            if (
+                not name
+                or "\\" in name
+                or member.is_absolute()
+                or any(part in ("..", "") for part in member.parts)
+            ):
                 raise ValueError(f"Unsafe ZIP member path: {name!r}")
             if member.parts and ":" in member.parts[0]:
                 raise ValueError(f"Unsafe ZIP member path: {name!r}")
@@ -36,5 +41,7 @@ def safe_extract_zip(archive_path: str | Path, destination: str | Path) -> None:
             try:
                 target.relative_to(root)
             except ValueError as exc:
-                raise ValueError(f"ZIP member escapes extraction directory: {info.filename!r}") from exc
+                raise ValueError(
+                    f"ZIP member escapes extraction directory: {info.filename!r}"
+                ) from exc
         archive.extractall(root)
