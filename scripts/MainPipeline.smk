@@ -48,7 +48,7 @@ rule all:
         *[expand(config["meme_xml"], query=q, domain=get_domains(q)) for q in QUERIES],
         *[expand(config["msa_aligned"], query=q, domain=get_domains(q)) for q in QUERIES],
         *[expand(config["tree"], query=q, domain=get_domains(q)) for q in QUERIES],
-        *[expand(config["mrna"], query=q, domain=get_domains(q)) for q in QUERIES],
+        *[expand(config["domain_cds"], query=q, domain=get_domains(q)) for q in QUERIES],
         *[expand(config["first_property"], query=q, domain=get_domains(q)) for q in QUERIES],
         *[expand(config["gmap_annotation"], query=q, domain=get_domains(q)) for q in QUERIES],
         *[expand(config["primers"], query=q, domain=get_domains(q), ptype=["cloning", "validation", "qpcr"]) for q in QUERIES],
