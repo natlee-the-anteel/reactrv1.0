@@ -7,24 +7,17 @@ rule download_and_extract_data:
     Includes robust retry logic (5 attempts) and post-processing:
     - GFF3 sorting by chromosome/start/type/length
     - Collapsing multi-part (trans-spliced) gene entries
-    - phase-aware spliced CDS extraction from GFF3 annotations
+    - sorted GFF3 annotation for downstream CDS reconstruction
     """
     output:
         genome=config["genome_group"],
         proteins=config["proteome_group"],
-        annotation=config["annotation_group"],
-        cds=config["cds_group"]
+        annotation=config["annotation_group"]
     params:
         taxon_id=lambda wc: config["taxon_ids"][wc.group]
     threads: 1
     run:
         import os, shutil, subprocess, time
-        from scripts.cds_reconstruction import (
-            read_fasta_sequences,
-            reconstruct_cds_sequences,
-            write_cds_fasta,
-        )
-
         g = wildcards.group
         taxon = params.taxon_id
 
@@ -179,12 +172,4 @@ rule download_and_extract_data:
         shutil.rmtree(f"{gdir}/ncbi_dataset", ignore_errors=True)
         os.remove(zip_final)
 
-        # --- Phase-aware, transcript-oriented CDS reconstruction ---
-        genome_sequences = read_fasta_sequences(output.genome)
-        cds_records = reconstruct_cds_sequences(genome_sequences, output.annotation)
-        write_cds_fasta(cds_records, output.cds)
 
-        if not cds_records:
-            print(f"[{g}] Warning: No CDS features with usable identifiers were found")
-        else:
-            print(f"[{g}] Wrote {len(cds_records)} reconstructed CDS sequences to {output.cds}")
