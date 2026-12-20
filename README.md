@@ -66,9 +66,9 @@ The download is mildy heavy and the speed of the download will depend heavily on
         wget https://github.com/mckennalab/FlashFry/releases/download/1.15/FlashFry-assembly-1.15.jar
         mv FlashFry-assembly-1.15.jar FlashFry.jar
 
-        wget https://github.com/wyp1125/MCScanX/archive/refs/heads/master.zip -O MCScanX.zip
+        wget https://github.com/wyp1125/MCScanX/archive/80282092163088f1315e5bc9d45707771f30287d.zip -O MCScanX.zip
         unzip MCScanX.zip
-        cd MCScanX-master
+        cd MCScanX-80282092163088f1315e5bc9d45707771f30287d
         make
         mv MCScanX ../
         mv duplicate_gene_classifier ../
@@ -170,3 +170,8 @@ See the REACTR Validation Summary Table (a pdf in the repo root) for a summary w
 Acknowledgements
 --------------------------------------------------------------
 The author conducted consultation calls with Prof. Zhiyong Wang, Dr. Jeffrey Groh, Shane Brubaker, and Dr. Lindy Jensen for advice on infrastructure changes, though this release does not necessarily reflect their views, nor does their inclusion constitute an endorsement of this code's content. The author would also like to thank Prof. Morton Nielson at the Technical University of Denmark for granting access to Deeploc (subcellular localization prediction). 
+
+
+### MCScanX parameters
+
+MCScanX is pinned to upstream v1.0.0. Its synteny parameters (`s`, `g`, `m`, and `e`) are configurable and validated at startup; see [MCScanX parameter semantics and verified defaults](docs/mcscanx_parameters.md).
