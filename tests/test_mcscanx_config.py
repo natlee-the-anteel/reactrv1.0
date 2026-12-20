@@ -1,3 +1,8 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bin"))
+
 import pytest
 
 from mcscanx_config import mcscanx_option_args, validate_mcscanx_config
