@@ -11,13 +11,16 @@ from safe_archive import safe_extract_zip, validate_zip_archive
 def test_safe_archive_extracts_normal_members(tmp_path):
     archive = tmp_path / "valid.zip"
     with zipfile.ZipFile(archive, "w") as zf:
-        zf.writestr("ncbi_dataset/data/genome.fna", ">seq\\nACGT\\n")
+        zf.writestr("ncbi_dataset/data/genome.fna", ">seq\nACGT\n")
     destination = tmp_path / "out"
     safe_extract_zip(archive, destination)
-    assert (destination / "ncbi_dataset/data/genome.fna").read_text() == ">seq\\nACGT\\n"
+    assert (destination / "ncbi_dataset/data/genome.fna").read_text() == ">seq\nACGT\n"
 
 
-@pytest.mark.parametrize("member", ["../escape.txt", "/absolute.txt", "C:/drive.txt", "folder\\\\..\\\\escape.txt"])
+@pytest.mark.parametrize(
+    "member",
+    ["../escape.txt", "/absolute.txt", "C:/drive.txt", "folder\\..\\escape.txt"],
+)
 def test_archive_rejects_unsafe_member_paths(tmp_path, member):
     archive = tmp_path / "unsafe.zip"
     with zipfile.ZipFile(archive, "w") as zf:
