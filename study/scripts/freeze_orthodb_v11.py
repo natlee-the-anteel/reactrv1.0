@@ -146,32 +146,48 @@ def group_id(item: Any) -> str:
 
 
 def taxon_members(payload: dict[str, Any]) -> dict[int, list[str]]:
-    """Read the v11 /orthologs dictionary of taxon IDs to OrthoDB gene IDs."""
+    """Parse live OrthoDB v11 organism records into taxid -> stable gene IDs.
+
+    Each data item contains organism.id (for example, 3702_0) and a genes list.
+    The OrthoDB member identifier is gene_id.param (for example,
+    3702_0:003d67); gene_id.id is often a public locus identifier and is not
+    the stable OrthoDB member key.
+    """
     data = payload.get("data")
-    if not isinstance(data, dict):
-        raise ValueError("Unexpected OrthoDB /orthologs data; expected a taxon-keyed object")
+    if not isinstance(data, list):
+        raise ValueError("Unexpected OrthoDB v11 /orthologs data; expected an array of organism records")
     result: dict[int, list[str]] = {}
-    for taxon, values in data.items():
-        try:
-            taxid = int(taxon)
-        except (TypeError, ValueError):
-            continue
-        if isinstance(values, dict):
-            values = values.get("genes", values.get("data", []))
-        if isinstance(values, str):
-            values = [values]
-        if not isinstance(values, list):
-            raise ValueError(f"Unexpected /orthologs member list for taxid {taxon}: {type(values).__name__}")
-        ids = []
-        for value in values:
-            if isinstance(value, dict):
-                member_id = value.get("id", value.get("gene_id"))
-            else:
-                member_id = value
-            if member_id is None or not str(member_id).strip():
-                raise ValueError(f"Missing OrthoDB member ID in /orthologs response for taxid {taxon}")
-            ids.append(str(member_id).strip())
-        result[taxid] = ids
+    for index, organism_record in enumerate(data):
+        if not isinstance(organism_record, dict):
+            raise ValueError(f"Malformed /orthologs organism record at index {index}")
+        organism = organism_record.get("organism")
+        if not isinstance(organism, dict):
+            raise ValueError(f"Missing organism metadata in /orthologs record {index}")
+        organism_id = str(organism.get("id", "")).strip()
+        match = re.fullmatch(r"(\\d+)_\\d+", organism_id)
+        if not match:
+            raise ValueError(f"Invalid OrthoDB organism ID in /orthologs record {index}: {organism_id!r}")
+        taxid = int(match.group(1))
+        genes = organism_record.get("genes")
+        if not isinstance(genes, list):
+            raise ValueError(f"Missing gene list for OrthoDB organism {organism_id}")
+        member_ids: list[str] = []
+        for gene_index, gene in enumerate(genes):
+            if not isinstance(gene, dict):
+                raise ValueError(f"Malformed gene record for {organism_id} at index {gene_index}")
+            gene_id = gene.get("gene_id")
+            if not isinstance(gene_id, dict):
+                raise ValueError(f"Missing gene_id object for {organism_id} at index {gene_index}")
+            member_id = str(gene_id.get("param", "")).strip()
+            expected_prefix = organism_id + ":"
+            if not member_id.startswith(expected_prefix):
+                raise ValueError(f"OrthoDB member ID {member_id!r} does not match organism {organism_id!r}")
+            member_ids.append(member_id)
+        if taxid in result:
+            raise ValueError(f"Duplicate organism record for OrthoDB taxid {taxid}")
+        result[taxid] = member_ids
+    if not result:
+        raise ValueError("OrthoDB v11 /orthologs response contained no organism records")
     return result
 
 
