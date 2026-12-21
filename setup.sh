@@ -98,8 +98,20 @@ if [[ "${REACTR_INSTALL_ASSETS:-1}" == "1" ]]; then
         TMP_GZ="$PFAM_DIR/Pfam-A.hmm.gz.tmp"
         TMP_SUM="$PFAM_DIR/md5_checksums.tmp"
         log "Downloading Pfam $PFAM_VERSION (large file)"
-        curl --fail --location --retry 3 "$PFAM_BASE/md5_checksums" --output "$TMP_SUM"
-        curl --fail --location --retry 3 "$PFAM_BASE/Pfam-A.hmm.gz" --output "$TMP_GZ"
+        PFAM_MIRROR_BASE="https://www.ftp.funet.fi/pub/mirrors/ftp.sanger.ac.uk/pub/databases/Pfam/releases/Pfam$PFAM_VERSION"
+        download_pfam_file() {
+            local filename="$1"
+            local destination="$2"
+            if curl --fail --location --retry 2 --retry-all-errors \
+                "$PFAM_BASE/$filename" --output "$destination"; then
+                return 0
+            fi
+            log "EBI download unavailable; retrying Pfam $PFAM_VERSION from the FUNET mirror"
+            curl --fail --location --retry 3 --retry-all-errors \
+                "$PFAM_MIRROR_BASE/$filename" --output "$destination"
+        }
+        download_pfam_file "md5_checksums" "$TMP_SUM"
+        download_pfam_file "Pfam-A.hmm.gz" "$TMP_GZ"
         EXPECTED="$(awk '$2 == "Pfam-A.hmm.gz" || $2 == "*Pfam-A.hmm.gz" {print $1; exit}' "$TMP_SUM")"
         [[ -n "$EXPECTED" ]] || fail "Pfam checksum manifest has no Pfam-A.hmm.gz entry."
         if command -v md5sum >/dev/null 2>&1; then
