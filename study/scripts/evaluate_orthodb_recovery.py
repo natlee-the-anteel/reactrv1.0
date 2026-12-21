@@ -64,11 +64,16 @@ def scores(tp: int, fp: int, fn: int) -> dict[str, float | int | None]:
 
 
 def evaluate(predictions_path: Path, mapping_path: Path, reference_map_path: Path,
-             groups_path: Path) -> dict[str, Any]:
+             groups_path: Path, query_reference_path: Path) -> dict[str, Any]:
     predictions = read_tsv(predictions_path, PREDICTION_COLUMNS)
     mapping_rows = read_tsv(mapping_path, MAPPING_COLUMNS)
     reference_rows = read_tsv(reference_map_path, REFERENCE_COLUMNS)
     group_rows = read_tsv(groups_path, GROUP_COLUMNS)
+    query_rows = read_tsv(query_reference_path, {"gene_id", "family_id"})
+    query_by_family: dict[str, set[str]] = defaultdict(set)
+    for row in query_rows:
+        if row["family_id"] and row["gene_id"]:
+            query_by_family[row["family_id"]].add(row["gene_id"])
 
     # Only one audited, explicitly unique mapping per prediction ID is usable.
     by_prediction: dict[str, list[dict[str, str]]] = defaultdict(list)
@@ -108,6 +113,9 @@ def evaluate(predictions_path: Path, mapping_path: Path, reference_map_path: Pat
             prediction_exceptions.append({"category": "missing_prediction_provenance",
                 "family_id": family, "identifier": pid,
                 "detail": "one or more required prediction/provenance fields are empty"})
+            continue
+        if family not in query_by_family or row["source_query"] not in query_by_family[family]:
+            prediction_exceptions.append({"category": "query_family_mismatch", "family_id": family, "identifier": pid, "detail": "source_query is not the frozen Arabidopsis representative for this family"})
             continue
         if seen_prediction_rows[pid] > 1 or pid in ambiguous_mapping_ids:
             prediction_exceptions.append({"category": "duplicate_or_ambiguous_prediction_mapping",
@@ -184,7 +192,7 @@ def evaluate(predictions_path: Path, mapping_path: Path, reference_map_path: Pat
         "unmatched_prediction_families": sorted(set(prediction_sets) - set(group_info)),
         "excluded_group_ids": [r["family_id"] for r in excluded_groups],
         "input_checksums": {str(p): {"bytes": p.stat().st_size, "sha256": digest(p)}
-                            for p in (predictions_path, mapping_path, reference_map_path, groups_path)},
+                            for p in (predictions_path, mapping_path, reference_map_path, groups_path, query_reference_path)},
     }
     return {"summary": summary, "per_group": per_group,
             "excluded_groups": excluded_groups,
@@ -199,9 +207,10 @@ def main() -> int:
     parser.add_argument("--prediction-map", type=Path, required=True)
     parser.add_argument("--orthodb-gene-map", type=Path, required=True)
     parser.add_argument("--orthodb-groups", type=Path, required=True)
+    parser.add_argument("--orthodb-reference", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, default=Path("study/results/orthology"))
     args = parser.parse_args()
-    paths = [args.predictions, args.prediction_map, args.orthodb_gene_map, args.orthodb_groups]
+    paths = [args.predictions, args.prediction_map, args.orthodb_gene_map, args.orthodb_groups, args.orthodb_reference]
     missing = [str(p) for p in paths if not p.is_file()]
     if missing:
         parser.error("required frozen/workflow inputs are missing: " + ", ".join(missing))
