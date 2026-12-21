@@ -1,3 +1,4 @@
+import csv
 import json
 import subprocess
 import sys
@@ -28,10 +29,11 @@ def test_builder_preserves_actual_validation_metadata(tmp_path):
         sys.executable, str(BUILDER), "--validation", str(validation),
         "--output-dir", str(output),
     ], check=True)
-    report = (output / "evidence_inventory.csv").read_text()
-    assert "PASS" in report
-    assert "abc123" in report
-    assert '"PASS": 4' in report
+    with (output / "evidence_inventory.csv").open(newline="") as handle:
+        row = next(csv.DictReader(handle))
+    assert row["status"] == "PASS"
+    assert row["commit"] == "abc123"
+    assert json.loads(row["details"]) == {"FAIL": 0, "PASS": 4, "SKIP": 1}
 
 
 def test_builder_rejects_missing_input(tmp_path):
