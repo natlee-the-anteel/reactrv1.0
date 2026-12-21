@@ -39,5 +39,6 @@ Use this index to find the user guide and technical references.
 
 ## Visual references
 
-- [Workflow diagrams](diagrams/) — data-preparation and main-pipeline rule graphs.
-- [Validation materials](validation/) — archived validation summary and associated notes.
+- [Main pipeline diagram](diagrams/MainPipelineRuleGraph.svg) — analysis stages and dependencies.
+- [Dataset preparation diagram](diagrams/LoadDatasetsRuleGraph.svg) — assembly and preprocessing stages.
+- [Validation summary](validation/REACTR-Validation-Summary-Table.pdf) — archived project validation report; review its methods and limitations before citing results.
