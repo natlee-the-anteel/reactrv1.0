@@ -22,7 +22,6 @@ rule msa_per_domain:
         """
 
 rule iqtree_per_domain:
-    conda: "../workflow/envs/phylogeny.yaml"
     input:
         aln=config["msa_aligned"]
     output:
