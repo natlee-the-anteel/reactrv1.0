@@ -302,7 +302,7 @@ def main(argv: list[str] | None = None) -> int:
             "exact_sequence_matches","sequence_mismatches","prediction_records_unmapped",
             "reference_cds_records_unmapped","frame_failures_among_mapped",
             "internal_stop_records_among_mapped","translation_protein_mismatches","rna_missing",
-            "gene_missing_from_gff3","transcript_gene_relationship_mismatches","exception_count")
+            "gene_missing_from_gff3","transcript_gene_relationship_mismatches","duplicate_or_ambiguous_alias_rows","exception_count")
         aggregate = {key:sum(item.get(key,0) for item in species_summaries) for key in additive}
         aggregate.update({
             "schema_version":"1.0.0",
