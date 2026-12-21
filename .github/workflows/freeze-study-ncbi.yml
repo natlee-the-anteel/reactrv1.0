@@ -1,0 +1,120 @@
+name: Freeze NCBI study reference inputs
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+    paths:
+      - "study/scripts/freeze_ncbi_assemblies.py"
+      - "tests/test_study_freeze.py"
+      - "study/README.md"
+      - ".github/workflows/freeze-study-ncbi.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: freeze-study-ncbi-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  freeze:
+    if: github.event_name == 'pull_request' && startsWith(github.event.pull_request.head.ref, 'study/issue-84-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Check out the issue branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install manifest dependency
+        run: python -m pip install --disable-pip-version-check PyYAML
+
+      - name: Install NCBI Datasets CLI v2
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ncbi-datasets"
+          curl --fail --location --retry 5 --retry-all-errors \
+            "https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets" \
+            --output "$RUNNER_TEMP/ncbi-datasets/datasets"
+          chmod +x "$RUNNER_TEMP/ncbi-datasets/datasets"
+          "$RUNNER_TEMP/ncbi-datasets/datasets" version | tee "$RUNNER_TEMP/ncbi-datasets/version.txt"
+          echo "$RUNNER_TEMP/ncbi-datasets" >> "$GITHUB_PATH"
+
+      - name: Skip duplicate refreeze after generated manifests are committed
+        id: guard
+        shell: bash
+        run: |
+          if [[ -s study/manifests/datasets.yaml && -s study/manifests/checksums.sha256 ]]; then
+            echo "already_frozen=true" >> "$GITHUB_OUTPUT"
+            echo "Found committed NCBI freeze manifests; skipping duplicate download."
+          else
+            echo "already_frozen=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Retrieve and verify the exact assemblies
+        if: steps.guard.outputs.already_frozen != 'true'
+        run: |
+          python study/scripts/freeze_ncbi_assemblies.py \
+            --datasets "$RUNNER_TEMP/ncbi-datasets/datasets"
+
+      - name: Verify generated manifest content
+        if: steps.guard.outputs.already_frozen != 'true'
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+          data = yaml.safe_load(Path("study/manifests/datasets.yaml").read_text())
+          expected = {
+              "arabidopsis": ("GCF_000001735.4", 3702, "TAIR10.1"),
+              "rice": ("GCF_001433935.1", 39947, "IRGSP-1.0"),
+          }
+          found = {record["group"]: record for record in data["assemblies"]}
+          assert set(found) == set(expected)
+          for group, (accession, taxid, assembly_name) in expected.items():
+              record = found[group]
+              assert (record["accession"], record["taxid"], record["assembly_name"]) == (accession, taxid, assembly_name)
+              assert set(record["required_data_files"]) == {"genome", "gff3", "rna", "cds", "protein"}
+              assert all(item["bytes"] > 0 and len(item["sha256"]) == 64 for item in record["required_data_files"].values())
+          lines = Path("study/manifests/checksums.sha256").read_text().splitlines()
+          assert lines and all(len(line.split()) >= 2 for line in lines)
+          print("Both exact NCBI assemblies and all five required data types verified.")
+          PY
+
+      - name: Upload compact freeze report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reactr-ncbi-freeze-${{ github.run_id }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            study/manifests/datasets.yaml
+            study/manifests/checksums.sha256
+            ${{ runner.temp }}/ncbi-datasets/version.txt
+
+      - name: Commit compact manifests to the issue branch
+        if: steps.guard.outputs.already_frozen != 'true'
+        env:
+          BRANCH_NAME: ${{ github.event.pull_request.head.ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add study/manifests/datasets.yaml study/manifests/checksums.sha256
+          if git diff --cached --quiet; then
+            echo "No manifest changes to commit."
+            exit 0
+          fi
+          git commit -m "Freeze Arabidopsis and rice NCBI reference inputs"
+          git push origin "HEAD:$BRANCH_NAME"

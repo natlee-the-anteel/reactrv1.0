@@ -1,0 +1,194 @@
+schema_version: 1.1.0
+resource: NCBI RefSeq
+retrieved_at_utc: '2026-12-21T20:30:28.001164+00:00'
+datasets_cli_version: 'datasets version: 18.44.1'
+datasets_cli_include:
+- genome
+- gff3
+- rna
+- cds
+- protein
+assemblies:
+- taxid: 3702
+  accession: GCF_000001735.4
+  name: Arabidopsis thaliana
+  assembly_name: TAIR10.1
+  group: arabidopsis
+  source: NCBI Datasets CLI v2
+  source_url: https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000001735.4/
+  ftp_directory_url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/001/735/GCF_000001735.4_TAIR10.1/
+  verified_assembly_report:
+    accession: GCF_000001735.4
+    taxid: 3702
+    assembly_name: TAIR10.1
+    assembly_level: Chromosome
+    release_date: '2018-03-15'
+  download_command:
+  - /home/runner/work/_temp/ncbi-datasets/datasets
+  - download
+  - genome
+  - accession
+  - GCF_000001735.4
+  - --include
+  - genome,gff3,rna,cds,protein
+  - --filename
+  - study/data/raw/arabidopsis/GCF_000001735.4.zip
+  archive:
+    path: study/data/raw/arabidopsis/GCF_000001735.4.zip
+    bytes: 111465908
+    sha256: 23908446b37ae88ac7d3e03750653aa683ec581d9de54a16ac924b796e2e1ee6
+  ncbi_package_md5:
+    present: true
+    verified_files: 7
+    path: study/data/raw/arabidopsis/package/md5sum.txt
+  required_data_files:
+    genome:
+      path: study/data/raw/arabidopsis/package/ncbi_dataset/data/GCF_000001735.4/GCF_000001735.4_TAIR10.1_genomic.fna
+      bytes: 121164952
+      sha256: de99316d1d5597e9a5d40d943ff919c17d59b77116354a5d388b183b6f21075f
+    cds:
+      path: study/data/raw/arabidopsis/package/ncbi_dataset/data/GCF_000001735.4/cds_from_genomic.fna
+      bytes: 79172228
+      sha256: 59590faa90a9ba038d26d562015caa29e4fae1366757f61c096b87b4b12ee8d0
+    gff3:
+      path: study/data/raw/arabidopsis/package/ncbi_dataset/data/GCF_000001735.4/genomic.gff
+      bytes: 456064451
+      sha256: 63d0744c0a02bffc23b72283ebabeeef39a3e7e6283acec864656fde8eafefb3
+    protein:
+      path: study/data/raw/arabidopsis/package/ncbi_dataset/data/GCF_000001735.4/protein.faa
+      bytes: 24817725
+      sha256: 1e14d9c64186a78bba3ced49b850d2ffc28a4311f06b52cf272bd7745ba0fb55
+    rna:
+      path: study/data/raw/arabidopsis/package/ncbi_dataset/data/GCF_000001735.4/rna.fna
+      bytes: 95420903
+      sha256: 3026ba276e9ec335a6dd674f111d37ed5423076c6e964d53e96c84904d25e445
+  extracted_files:
+  - path: package/README.md
+    bytes: 1593
+    sha256: 4b40504b9d718336b19ce451ff7e117494105e58e2351fee9563af7886320eec
+    file_type: null
+  - path: package/md5sum.txt
+    bytes: 582
+    sha256: bf8eada6f319d289f9f2745a49203b008b0f278229a7c4322679fd9c51562682
+    file_type: null
+  - path: package/ncbi_dataset/data/GCF_000001735.4/GCF_000001735.4_TAIR10.1_genomic.fna
+    bytes: 121164952
+    sha256: de99316d1d5597e9a5d40d943ff919c17d59b77116354a5d388b183b6f21075f
+    file_type: genome
+  - path: package/ncbi_dataset/data/GCF_000001735.4/cds_from_genomic.fna
+    bytes: 79172228
+    sha256: 59590faa90a9ba038d26d562015caa29e4fae1366757f61c096b87b4b12ee8d0
+    file_type: cds
+  - path: package/ncbi_dataset/data/GCF_000001735.4/genomic.gff
+    bytes: 456064451
+    sha256: 63d0744c0a02bffc23b72283ebabeeef39a3e7e6283acec864656fde8eafefb3
+    file_type: gff3
+  - path: package/ncbi_dataset/data/GCF_000001735.4/protein.faa
+    bytes: 24817725
+    sha256: 1e14d9c64186a78bba3ced49b850d2ffc28a4311f06b52cf272bd7745ba0fb55
+    file_type: protein
+  - path: package/ncbi_dataset/data/GCF_000001735.4/rna.fna
+    bytes: 95420903
+    sha256: 3026ba276e9ec335a6dd674f111d37ed5423076c6e964d53e96c84904d25e445
+    file_type: rna
+  - path: package/ncbi_dataset/data/assembly_data_report.jsonl
+    bytes: 2421
+    sha256: 3d5634435c9cc4c7a84fb2ebadbf7b9bf6cbcdeddf78ddf7a633fa6dbaabee11
+    file_type: null
+  - path: package/ncbi_dataset/data/dataset_catalog.json
+    bytes: 1001
+    sha256: 8327973a5fcd9cd373594ccbc0055117370fa8e8faf8eb1bbd70c50474c05391
+    file_type: null
+- taxid: 39947
+  accession: GCF_001433935.1
+  name: Oryza sativa subsp. japonica
+  assembly_name: IRGSP-1.0
+  group: rice
+  source: NCBI Datasets CLI v2
+  source_url: https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_001433935.1/
+  ftp_directory_url: https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/001/433/935/GCF_001433935.1_IRGSP-1.0/
+  verified_assembly_report:
+    accession: GCF_001433935.1
+    taxid: 39947
+    assembly_name: IRGSP-1.0
+    assembly_level: Chromosome
+    release_date: '2015-10-10'
+  download_command:
+  - /home/runner/work/_temp/ncbi-datasets/datasets
+  - download
+  - genome
+  - accession
+  - GCF_001433935.1
+  - --include
+  - genome,gff3,rna,cds,protein
+  - --filename
+  - study/data/raw/rice/GCF_001433935.1.zip
+  archive:
+    path: study/data/raw/rice/GCF_001433935.1.zip
+    bytes: 181399524
+    sha256: 54cb3763631b9706de61eaa39b0189551f9f59f1b22a9e7ed1851c0037b5b7cc
+  ncbi_package_md5:
+    present: true
+    verified_files: 7
+    path: study/data/raw/rice/package/md5sum.txt
+  required_data_files:
+    genome:
+      path: study/data/raw/rice/package/ncbi_dataset/data/GCF_001433935.1/GCF_001433935.1_IRGSP-1.0_genomic.fna
+      bytes: 379109349
+      sha256: 9410fd4f65d64314cc3e48fc8620172ad0713eaef9f5cdf9dcf92929407d23ff
+    cds:
+      path: study/data/raw/rice/package/ncbi_dataset/data/GCF_001433935.1/cds_from_genomic.fna
+      bytes: 74112063
+      sha256: aff740b5d19ebdc9f577b1fd13686db3ec77894cd0223e80af626bde4c5c4be1
+    gff3:
+      path: study/data/raw/rice/package/ncbi_dataset/data/GCF_001433935.1/genomic.gff
+      bytes: 182970436
+      sha256: 4551adf1f7dd1879aa9a71deea71eb50be4d755060bf5c9dd1da2797effb7ce0
+    protein:
+      path: study/data/raw/rice/package/ncbi_dataset/data/GCF_001433935.1/protein.faa
+      bytes: 24104897
+      sha256: e6e5453327c7c3307da70be62451cf09fe23822ded5405e1291e8329fb1af630
+    rna:
+      path: study/data/raw/rice/package/ncbi_dataset/data/GCF_001433935.1/rna.fna
+      bytes: 125506895
+      sha256: 31a013f672a9e52658e3315ad7a4d0e545d29c997661312bca258585c3c36de2
+  extracted_files:
+  - path: package/README.md
+    bytes: 1593
+    sha256: 4b40504b9d718336b19ce451ff7e117494105e58e2351fee9563af7886320eec
+    file_type: null
+  - path: package/md5sum.txt
+    bytes: 583
+    sha256: aadf975207e30f50b62280d6988284963c96cea8d99bb56c6ffa1cb0f107b3ec
+    file_type: null
+  - path: package/ncbi_dataset/data/GCF_001433935.1/GCF_001433935.1_IRGSP-1.0_genomic.fna
+    bytes: 379109349
+    sha256: 9410fd4f65d64314cc3e48fc8620172ad0713eaef9f5cdf9dcf92929407d23ff
+    file_type: genome
+  - path: package/ncbi_dataset/data/GCF_001433935.1/cds_from_genomic.fna
+    bytes: 74112063
+    sha256: aff740b5d19ebdc9f577b1fd13686db3ec77894cd0223e80af626bde4c5c4be1
+    file_type: cds
+  - path: package/ncbi_dataset/data/GCF_001433935.1/genomic.gff
+    bytes: 182970436
+    sha256: 4551adf1f7dd1879aa9a71deea71eb50be4d755060bf5c9dd1da2797effb7ce0
+    file_type: gff3
+  - path: package/ncbi_dataset/data/GCF_001433935.1/protein.faa
+    bytes: 24104897
+    sha256: e6e5453327c7c3307da70be62451cf09fe23822ded5405e1291e8329fb1af630
+    file_type: protein
+  - path: package/ncbi_dataset/data/GCF_001433935.1/rna.fna
+    bytes: 125506895
+    sha256: 31a013f672a9e52658e3315ad7a4d0e545d29c997661312bca258585c3c36de2
+    file_type: rna
+  - path: package/ncbi_dataset/data/assembly_data_report.jsonl
+    bytes: 4961
+    sha256: 9dd17599d57200ae54e908f19fd8eed703ebdca6142f57bfe703e0c037694434
+    file_type: null
+  - path: package/ncbi_dataset/data/dataset_catalog.json
+    bytes: 1003
+    sha256: 4252f6fb2c1e8e3babc4c69b0ef5e8e03116eb3fe5be20921377abb1aeb9bbfd
+    file_type: null
+large_data_policy: Large archives and extracted biological files remain outside Git.
+  Versioned NCBI assembly/FTP URLs, per-file byte sizes and SHA-256 values are recorded
+  for retrieval and verification.
