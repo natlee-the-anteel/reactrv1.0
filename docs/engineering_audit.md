@@ -61,7 +61,7 @@ The root `Snakefile` remains a compatibility route, while `workflow/Snakefile` i
 
 1. **Run a representative real-data validation matrix.** The repository's pytest suite is offline and deterministic. The full pipeline workflow is manually triggered, and this review did not confirm a fresh end-to-end run with the current revision. Run at least one well-annotated model species and one non-model/large genome pair, preserve the logs/outputs, and compare gene-family recovery, CDS translation/phase, synteny, trees, and primer results to independent references or manual curation.
 2. **Correct the CRISPR reference design before claiming experimental readiness.** The current FlashFry input is spliced CDS. A genomic locus and whole-genome context are needed to assess guide placement and genomic off-targets. Keep this feature explicitly exploratory until the implementation uses appropriate genomic reference sequence and validation.
-3. **Resolve the citation identifier discrepancy.** The README DOI badge and `CITATION.cff` currently contain different Zenodo DOI values. Verify which is the concept DOI and which is the version DOI against the actual Zenodo records, then synchronize the badge, citation metadata, and release notes. Neither identifier was guessed during this review.
+3. **Resolve the citation identifier discrepancy.** The former README DOI badge and `CITATION.cff` contain different Zenodo DOI values. The badge has been removed pending verification. Confirm which identifier is the concept DOI and which is the version DOI against the live Zenodo records, then synchronize citation metadata and release notes. Neither identifier was guessed during this review.
 
 ### Medium priority
 
