@@ -26,7 +26,7 @@ if [[ -z "$CONDA_EXE" ]]; then
             *) fail "Unsupported platform $OS/$ARCH. Install Miniforge manually and rerun." ;;
         esac
         command -v curl >/dev/null 2>&1 || fail "curl is required to install Miniforge."
-        INSTALLER="$(mktemp "${TMPDIR:-/tmp}/miniforge.XXXXXX.sh")"
+        INSTALLER="$(mktemp "${TMPDIR:-/tmp}/miniforge.XXXXXX")"
         trap 'rm -f "$INSTALLER"' EXIT
         log "Installing Miniforge into $MINIFORGE_PREFIX"
         curl --fail --location --retry 3 --retry-delay 2 \
