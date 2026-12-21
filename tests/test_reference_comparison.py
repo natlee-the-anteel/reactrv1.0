@@ -19,11 +19,11 @@ def test_explicit_aliases_collapse_isoform_aliases():
     assert r["counts"]["predicted_pairs_total"] == 1
     assert r["metrics"]["f1"] == 1.0
 
-def test_ambiguous_one_to_many_family_is_excluded_and_reported():
-    r = compare(rows([("g1","F1"),("g1","F2"),("g2","F3")]), rows([("g1","F1"),("g2","F3")]))
-    assert r["ambiguous_gene_ids"] == ["g1"]
-    assert r["counts"]["ambiguous_gene_ids_excluded"] == 1
-    assert r["counts"]["true_positive_pairs"] == 1
+def test_one_to_many_family_membership_is_retained():
+    r = compare(rows([("g1","F1"),("g1","F2"),("g2","F3")]), rows([("g1","F1"),("g1","F2"),("g2","F3")]))
+    assert r["ambiguous_gene_ids"] == []
+    assert r["counts"]["true_positive_pairs"] == 3
+    assert r["counts"]["predicted_pairs_evaluated"] == 3
 
 def test_isoforms_preserved_without_opt_in():
     r = compare(rows([("g.1","F"),("g.2","F")]), rows([("g","F")]))
