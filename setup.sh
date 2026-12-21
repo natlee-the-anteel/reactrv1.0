@@ -127,8 +127,20 @@ if [[ "${REACTR_INSTALL_ASSETS:-1}" == "1" ]]; then
         mv "$PFAM_HMM.tmp" "$PFAM_HMM"
         rm -f "$TMP_GZ" "$TMP_SUM"
     fi
-    log "Indexing Pfam $PFAM_VERSION"
-    "$CONDA_EXE" run --name "$ENV_NAME" hmmpress -f "$PFAM_HMM"
+    PFAM_INDEXES=("$PFAM_HMM.h3f" "$PFAM_HMM.h3i" "$PFAM_HMM.h3m" "$PFAM_HMM.h3p")
+    PFAM_NEEDS_INDEX=0
+    for index in "${PFAM_INDEXES[@]}"; do
+        if [[ ! -s "$index" || "$PFAM_HMM" -nt "$index" ]]; then
+            PFAM_NEEDS_INDEX=1
+            break
+        fi
+    done
+    if [[ "$PFAM_NEEDS_INDEX" == "1" ]]; then
+        log "Indexing Pfam $PFAM_VERSION"
+        "$CONDA_EXE" run --name "$ENV_NAME" hmmpress -f "$PFAM_HMM"
+    else
+        log "Pfam $PFAM_VERSION indexes are current; skipping hmmpress"
+    fi
 fi
 
 # Validate parser-time imports and executable availability inside the named env.

@@ -1,27 +1,28 @@
 "$schema": "https://json-schema.org/draft/2020-12/schema"
 title: REACTR configuration
-description: Supported configuration keys for the REACTR workflow.
+description: Public user-facing configuration contract for the REACTR workflow.
 type: object
 properties:
   taxon_ids:
     type: object
     description: NCBI Taxonomy identifiers for target and base organisms.
     properties:
-      target: {type: integer, description: Target NCBI Taxonomy ID.}
-      base: {type: integer, description: Base NCBI Taxonomy ID.}
+      target: {type: integer, minimum: 1}
+      base: {type: integer, minimum: 1}
     required: [target, base]
     additionalProperties: false
   assembly_accessions:
     type: object
-    description: Optional NCBI Assembly accessions, overriding taxon_ids.
+    description: Explicit NCBI Assembly accessions; required unless exploratory taxon discovery is enabled.
     properties:
-      target: {type: [string, "null"], description: Target assembly accession.}
-      base: {type: [string, "null"], description: Base assembly accession.}
+      target: {type: string, pattern: "^(GCA|GCF)_\\d+\\.\\d+$"}
+      base: {type: string, pattern: "^(GCA|GCF)_\\d+\\.\\d+$"}
+    required: [target, base]
     additionalProperties: false
   allow_taxon_discovery:
     type: boolean
     default: false
-    description: Permit exploratory discovery without an explicit accession.
+    description: Permit exploratory discovery without explicit assembly accessions; NCBI must resolve exactly one assembly per species.
   database_versions:
     type: object
     default: {}
@@ -30,13 +31,17 @@ properties:
   queries:
     type: object
     minProperties: 1
+    propertyNames: {pattern: "^[A-Za-z0-9_.-]+$"}
     description: Named protein FASTA query families.
-    additionalProperties: {type: string, description: Multiline FASTA content.}
+    additionalProperties:
+      type: string
+      pattern: "(?m)^\\s*>\\S+"
+      description: Multiline protein FASTA with at least one record header.
   isoform_policy:
     type: string
     enum: [preserve, longest]
     default: preserve
-    description: Preserve all isoforms or select one longest representative per gene.
+    description: Preserve all isoforms or select one longest representative per gene for applicable analyses.
   phylogeny:
     type: object
     properties:
@@ -44,26 +49,98 @@ properties:
         type: object
         properties:
           enabled: {type: boolean, default: false}
+        additionalProperties: false
       outgroup: {type: string, default: ""}
+    additionalProperties: false
   mcscanx:
     type: object
     description: MCScanX v1.0.0 parameters.
     properties:
-      s: {type: integer, default: 5, description: Minimum genes per collinear block.}
-      g: {type: integer, default: -1, description: Gap penalty.}
-      m: {type: integer, default: 25, description: Maximum allowed gaps.}
-      e: {type: number, default: 0.00001, description: Alignment significance E-value.}
+      s: {type: integer, minimum: 1, default: 5, description: Minimum genes per collinear block.}
+      g: {type: integer, maximum: 0, default: -1, description: Gap penalty.}
+      m: {type: integer, minimum: 0, default: 25, description: Maximum allowed gaps.}
+      e: {type: number, exclusiveMinimum: 0, default: 0.00001, description: Alignment significance E-value.}
+    required: [s, g, m, e]
+    additionalProperties: false
   thresholds:
     type: object
-    description: Scientific thresholds for BLAST, HMMER, IQ-TREE, MEME, and primers.
+    description: Validated thresholds for BLAST, HMMER, IQ-TREE, MEME, and primers.
+    properties:
+      blast:
+        type: object
+        required: [target_evalue, target_min_identity, target_max_hits_per_query, target_max_target_seqs, base_evalue, base_max_target_seqs]
+        properties:
+          target_evalue: {type: number, exclusiveMinimum: 0}
+          target_min_identity: {type: number, minimum: 0, maximum: 100}
+          target_max_hits_per_query: {type: integer, minimum: 1}
+          target_max_target_seqs: {type: integer, minimum: 1}
+          base_evalue: {type: number, exclusiveMinimum: 0}
+          base_max_target_seqs: {type: integer, minimum: 1}
+        additionalProperties: true
+      hmmer:
+        type: object
+        required: [min_protein_length, sequence_evalue, domain_evalue, query_cpus, combined_cpus]
+        properties:
+          min_protein_length: {type: integer, minimum: 1}
+          sequence_evalue: {type: number, exclusiveMinimum: 0}
+          domain_evalue: {type: number, exclusiveMinimum: 0}
+          query_cpus: {type: integer, minimum: 1}
+          combined_cpus: {type: integer, minimum: 1}
+        additionalProperties: true
+      iqtree:
+        type: object
+        required: [duplicate_identity, ultrafast_bootstrap_replicates, threads]
+        properties:
+          duplicate_identity: {type: number, minimum: 0, maximum: 1}
+          ultrafast_bootstrap_replicates: {type: integer, minimum: 1}
+          threads: {type: integer, minimum: 1}
+        additionalProperties: true
+      meme:
+        type: object
+        required: [motifs, min_width, max_width]
+        properties:
+          motifs: {type: integer, minimum: 1}
+          min_width: {type: integer, minimum: 1}
+          max_width: {type: integer, minimum: 1}
+        additionalProperties: true
+      primers:
+        type: object
+        required: [qpcr_product_size, validation_product_size, cloning_product_size, optimal_size, min_size, max_size, min_tm, optimal_tm, max_tm, search_max_mismatches]
+        properties:
+          qpcr_product_size: {type: string, pattern: "^\\d+-\\d+$"}
+          validation_product_size: {type: string, pattern: "^\\d+-\\d+$"}
+          cloning_product_size: {type: string, pattern: "^\\d+-\\d+$"}
+          optimal_size: {type: integer, minimum: 1}
+          min_size: {type: integer, minimum: 1}
+          max_size: {type: integer, minimum: 1}
+          min_tm: {type: number}
+          optimal_tm: {type: number}
+          max_tm: {type: number}
+          search_max_mismatches: {type: integer, minimum: 0}
+        additionalProperties: true
+    required: [blast, hmmer, iqtree, meme, primers]
     additionalProperties: true
   resources:
     type: object
-    description: Scheduler resource requests, not empirical measurements.
-    additionalProperties: {type: [integer, number]}
+    description: Positive scheduler resource requests in MiB or minutes; not measured usage.
+    patternProperties:
+      "(_mb|_min)$": {type: integer, minimum: 1}
+    additionalProperties: false
   flashfry_heap_mb:
     type: integer
+    minimum: 1
     default: 4096
     description: Java heap in MiB; must be below resources.flashfry_mem_mb.
-required: [taxon_ids, queries]
+required: [queries, mcscanx, thresholds]
+allOf:
+  - anyOf:
+      - required: [taxon_ids]
+      - required: [assembly_accessions]
+  - if:
+      not:
+        properties:
+          allow_taxon_discovery: {const: true}
+        required: [allow_taxon_discovery]
+    then:
+      required: [assembly_accessions]
 additionalProperties: true

@@ -1,15 +1,17 @@
 # User configuration validation
 
-REACTR still reads the existing `config.yaml`; this change adds a small
-startup validation boundary without changing the Snakemake rule interfaces or
-moving internal output-path templates. Validation runs before the workflow
+The recommended `workflow/Snakefile` entry point reads `config/config.yaml`.
+The historical root `Snakefile` and `scripts/LoadDatasets.smk` entry point
+read root `config.yaml`; the two production examples are kept synchronized.
+The startup validator in `bin/config_validation.py` runs before workflow
 rules are included, so malformed user inputs fail before expensive work.
 
 ## Required user inputs
 
-- `taxon_ids` or `assembly_accessions`: both `target` and `base` species
-  must be resolvable. Assembly accessions take precedence in the existing
-  download workflow when both are supplied.
+- `assembly_accessions`: provide both `target` and `base` accessions for
+  reproducible runs. Explicit accessions are required unless exploratory
+  taxon discovery is enabled. `taxon_ids` can also be supplied and is used
+  when NCBI discovery is intentionally enabled.
 - `queries`: a non-empty mapping of query names to FASTA text. Names may use
   letters, digits, periods, underscores, and hyphens. Each query must contain
   at least one FASTA header (a line beginning with `>`).

@@ -1,130 +1,102 @@
-# REACTR engineering audit — baseline
+# REACTR engineering review
 
-**Repository:** `natlee-the-anteel/reactrv1.0`  
-**Branch reviewed:** `main`  
-**Baseline commit:** `d9b0d9c8b32e15a2b3d41ae070d7ac1f0b9ecd0e`  
-**Audit purpose:** establish a source-level baseline for the REACTR 2.0 modernization.  
-**Scope limitation:** this is a code and documentation review, not an independently reproduced biological validation study. Findings marked as risks require targeted tests or scientific review before behavior is changed.
+**Reviewed snapshot:** `main` at `324c3f45363839c7f38049d7e122633c60766881` (20 December 2026, local date).  
+**Scope:** repository structure, workflow entry points, configuration/validation, installation, CI, tests, documentation, and publication metadata.  
+**Limitations:** source-level review plus inspection of current GitHub Actions results. This is not an independently reproduced full-genome study, a formal security audit, or a scientific peer review.
 
-## Executive summary
+## Executive assessment
 
-REACTR already has a meaningful Snakemake foundation: a root entry point, a modular main analysis workflow, a separate dataset-preparation workflow, YAML configuration, Conda environment specification, installation helper, workflow diagrams, citation metadata, and GitHub Actions workflows.
+REACTR has progressed substantially from its earlier baseline. It now has modular data-preparation and analysis rules, a combined single-DAG entry point, configuration validation, safer archive handling, genuine target-side BLAST results, strand/phase-aware CDS reconstruction, species-aware identifiers, assembly provenance, local/HPC profiles, offline regression tests, and a Snakemake Workflow Catalog entry point.
 
-The main modernization need is to make the existing pipeline's biological transformations and workflow dependencies explicit and verifiable. In particular:
+The current main-branch fast validation, Linux install, and macOS install workflows completed successfully on the reviewed commit. These results support the engineering foundation, but the offline checks are not substitutes for representative biological validation.
 
-1. The documented user path requires separate dataset preparation and repeated main-workflow execution.
-2. A rule named `convert_query_to_tsv` writes synthetic BLAST-like records with `MockTarget`, rather than results from a target-side similarity search.
-3. The dataset download rule assembles CDS fragments for negative-strand features in a way that appears to preserve ascending genomic order after per-fragment reverse complementation. Transcript-order reconstruction needs correction and tests.
-4. Some rules mutate declared inputs or have filesystem side effects.
-5. The monolithic environment and mutable external downloads make long-term deployment and reproducibility harder.
-6. There is no pytest suite or small offline fixture workflow in the baseline tree.
-7. Several rules repeatedly parse or load large genome/annotation files, and thread/resource declarations are inconsistent.
+## Current capabilities
 
-No biological behavior was changed as part of this baseline issue.
+### Dataset preparation
 
-## 1. Current repository architecture
+- NCBI genome, proteome, and GFF3 acquisition with explicit assembly selection and archive validation.
+- GFF3 filtering, BED conversion, annotation database creation, and sequence indexing.
+- CDS extraction using shared strand-aware and phase-aware reconstruction.
+- Proteome preparation, BLAST/DIAMOND database setup, species-scoped identifier remapping, and reversible isoform mapping.
+- Within-species duplication classification and cross-species synteny/collinearity analysis as separate products.
+- Per-assembly download records and provenance manifests with file checksums, metadata, software/platform details, workflow revision, and redacted configuration snapshots.
 
-### Entry points and workflow stages
+### Query and domain analysis
 
-- The root `Snakefile` loads `config.yaml` and includes `scripts/MainPipeline.smk`.
-- `scripts/MainPipeline.smk` includes initialization plus analysis modules under `modules/`. The active modules cover setup/query preparation, query filtering, HMMER, alignment/phylogeny, domain analysis, annotation, GMAP, primers, conservation, visualization, and CRISPR. DeepLoc is present as a module but is commented out in the main include list.
-- `scripts/LoadDatasets.smk` is a separate executable Snakefile. It includes the numbered rules under `LoadDatasets_modules/` for downloads, GFF processing, annotation DB creation, CDS extraction, proteome prep, alignments, synteny, and indexing.
-- The default root `Snakefile` does not include the dataset loader. The README therefore instructs users to run dataset preparation separately before the main workflow.
-- The README and `.github/workflows/test-linux-full-pipeline.yml` document/execute two main-pipeline invocations. The source-level reason appears to be dynamic domain and pair discovery during DAG construction (see Section 3).
+- Query-family FASTA generation and target-proteome BLASTP, with validation of BLAST outfmt-6 rows and identifiers.
+- Base-proteome similarity searches and query-scoped pair discovery.
+- HMMER/Pfam domain scanning, per-domain sequence extraction, and explicit success/no-hit/skipped/failed status reporting.
+- Multiple sequence alignment and IQ-TREE phylogenetic inference, with optional trimming/outgroup controls.
+- MEME protein-domain and promoter motif analysis; protein physicochemical property calculations.
 
-### Inputs and configuration
+### Annotation and downstream analysis
 
-- `config.yaml` uses fixed `target` and `base` species roles, with taxon IDs and assembly accessions.
-- Query FASTA sequences are embedded directly in YAML under `queries:`.
-- The same configuration file defines many internal output path templates and workflow artifact paths.
-- Output paths are primarily rooted under `data/` and `output/{query}/`.
-- The current structure is suited to a two-species/small-query use case, but does not yet expose a species/comparison manifest model for large batches.
+- Domain-associated CDS, gene, annotation, promoter, and selected-gene extraction.
+- GMAP genomic mapping; gene-structure and chromosome-location visualization.
+- Primer3 primer design and EMBOSS Primersearch.
+- Codon alignment and Ka/Ks calculation for supported pairs.
+- FlashFry guide discovery/scoring from spliced CDS input; this has the genomic-reference limitation documented in the README and CDS guide.
+- DeepLoc2 integration exists in source but is commented out of the default main analysis and requires separate licensed access.
 
-### Dependencies and installation
+## Repository architecture
 
-- `environment.yaml` defines a large Conda environment combining many bioinformatics tools, Python packages, and pip-installed packages.
-- Some direct dependencies are pinned, while others (for example, Snakemake, HMMER, and Samtools) are not pinned to explicit versions in the file. This is not a fully locked environment.
-- `setup.sh` installs Miniforge when Conda is absent, creates or updates the environment, downloads FlashFry, builds MCScanX, downloads Pfam-A, runs `hmmpress`, and appends the repository's `bin/` and `preset/` paths to a shell startup file when needed.
-- The setup script uses a Miniforge `latest` URL, downloads MCScanX from the upstream `master` branch archive, and downloads Pfam from a mutable `current_release` location. These locations can change over time.
-- DeepLoc is documented as a separately licensed/academic-access dependency and should remain optional.
+| Area | Responsibility |
+| --- | --- |
+| `workflow/` | Catalog entry point, Conda rule environments, configuration schema |
+| `modules/` | Query/domain analysis rules |
+| `LoadDatasets_modules/` | Assembly download, GFF3/CDS/proteome preparation, synteny, indexes, provenance |
+| `scripts/` | Combined-stage compatibility entry points and shared workflow helpers |
+| `bin/` | Configuration, parsing, safety, identifier, provenance, and report utilities |
+| `config/` | Catalog-facing config and user guide |
+| `profiles/` | Local and Slurm templates |
+| `tests/` | Offline regression tests and synthetic fixtures |
+| `docs/` | User and developer documentation |
+| `benchmarks/` | Empty results template pending measurements |
 
-### Existing automation and validation
+The root `Snakefile` remains a compatibility route, while `workflow/Snakefile` is the catalog-facing recommended entry point. The catalog config is `config/config.yaml`; the root `config.yaml` is intentionally retained for legacy entry points. Those two production examples should remain byte-for-byte or structurally synchronized.
 
-- `.github/workflows/test-linux-install.yml` runs `setup.sh` on Ubuntu.
-- `.github/workflows/test-macos-install.yml` runs the setup script on an Apple Silicon macOS runner and checks selected executable paths.
-- `.github/workflows/test-linux-full-pipeline.yml` is manually triggered and runs the dataset workflow followed by the main workflow twice, then uploads outputs as an artifact.
-- The baseline repository tree has no `tests/` directory, pytest configuration, deterministic small-data test case, or automated unit-test workflow.
-- The README contains case-study/validation descriptions and links to a Harvard Dataverse collection, but the results were not independently reproduced in this audit.
+## Findings and recommended follow-up
 
-## 2. Confirmed source-level findings
+### High priority
 
-These are behaviors visible in the baseline source. Their scientific impact should be addressed in the corresponding child issue, not in this baseline-only change.
+1. **Run a representative real-data validation matrix.** The repository's pytest suite is offline and deterministic. The full pipeline workflow is manually triggered, and this review did not confirm a fresh end-to-end run with the current revision. Run at least one well-annotated model species and one non-model/large genome pair, preserve the logs/outputs, and compare gene-family recovery, CDS translation/phase, synteny, trees, and primer results to independent references or manual curation.
+2. **Correct the CRISPR reference design before claiming experimental readiness.** The current FlashFry input is spliced CDS. A genomic locus and whole-genome context are needed to assess guide placement and genomic off-targets. Keep this feature explicitly exploratory until the implementation uses appropriate genomic reference sequence and validation.
+3. **Resolve the citation identifier discrepancy.** The former README DOI badge and `CITATION.cff` contain different Zenodo DOI values. The badge has been removed pending verification. Confirm which identifier is the concept DOI and which is the version DOI against the live Zenodo records, then synchronize citation metadata and release notes. Neither identifier was guessed during this review.
 
-| Priority | Location | Source-level finding | Why it matters / follow-up |
-|---|---|---|---|
-| Critical | `modules/02_query_filtering.smk`, rule `convert_query_to_tsv` | Writes BLAST-format-like rows with subject ID `MockTarget`, fixed 100% identity and fixed scores; it does not invoke BLAST. | Downstream code reads subject IDs from this file as search results. Issue 02 must trace the intended target-side search and remove/replace synthetic production output. |
-| Critical | `LoadDatasets_modules/01_download.smk` | CDS features are collected/sorted by ascending genomic coordinate, and each negative-strand fragment is reverse-complemented before fragments are appended in that order. | Multi-exon negative-strand transcript order is therefore suspect. Compare and unify with `LoadDatasets_modules/04_cds_extraction.smk`; test exon order and phase. |
-| High | `modules/04_hmmer.smk`, rule `run_hmmer_on_query` | The rule declares a FASTA as an input and rewrites that same path after filtering records. | Mutating a declared input violates the expected Snakemake dataflow and can affect other consumers/restarts. Write a separately declared cleaned FASTA output. |
-| Resolved | `modules/00_init.smk` and `scripts/MainPipeline.smk` | Domain and pair discovery now use query-scoped checkpoint manifests instead of parse-time filesystem globbing or generated-file reads. | The default DAG can schedule downstream jobs after the generating checkpoint completes, in one invocation. |
-| High | `modules/01_setup.smk`, rule `setup_output` | Executes `rm -rf outputs/` as part of a setup rule. | This is a broad, undeclared filesystem side effect (note the plural path differs from the configured `output/` path). Remove it from normal workflow execution and provide explicit safe cleanup if needed. |
-| Medium | `modules/10_conservation.smk`, rule `extract_pair_cds` | Reads both complete CDS FASTA files into dictionaries for each pair-specific job. | Repeats whole-file parsing across pairs and can become expensive at scale. Issue 13 should benchmark indexed or batched extraction. |
-| Medium | `modules/07_annotation.smk`, rule `extract_promoters` | Loads the genome FASTA into memory and scans CDS features for requested IDs. | This can repeat per query/domain and increase memory/runtime. Build an annotation lookup and use indexed genome access after profiling. |
-| Medium | `modules/11_visualization.smk` | Per-domain visualization rules parse annotation data and search feature structures repeatedly. | Repeated GFF parsing may be expensive for large assemblies/many domains. Benchmark and reuse an indexed representation. |
-| Medium | `LoadDatasets_modules/05_proteome_prep.smk` | The protein-to-gene mapping now traverses CDS → transcript → gene hierarchy and supports preserve/longest isoform policies. | Synthetic pytest coverage verifies multi-isoform, multi-parent conflict, and deterministic selection behavior. Issue 07. |
-| Medium | `LoadDatasets_modules/03_annotation_db.smk` | The feature-count log applies `len()` to the result tuple of a SQL `COUNT(*)` query. | This reports tuple length rather than the count value. Issue 17. |
-| Medium | `LoadDatasets_modules/07_synteny.smk` | MCScanX arguments and comments/defaults need verification against the exact version being installed. | Do not adopt new values based on comments alone. Pin a release and verify CLI semantics before changing. Issue 03. |
+### Medium priority
 
-## 3. Workflow dependency and usability risks requiring a focused refactor
+4. **Use the same Snakemake version for development validation and the supported runtime.** `environment.yaml` pins Snakemake 8.25.5, while `requirements-dev.txt` previously installed 9.14.8. Tests should exercise the engine version used by users, or an explicit compatibility matrix should test both.
+5. **Keep the JSON schema and custom validator in lockstep.** The previous schema required `taxon_ids` even though the custom validator accepts a target/base selector via accessions, and it described assembly accessions as optional despite their default requirement. The schema should express the same conditional contract as `bin/config_validation.py`.
+6. **Avoid repeated expensive setup work.** Pfam 39.0 is pinned and checksum-verified, but setup should call `hmmpress` only when one or more expected index files are absent or older than the HMM database. Preserve the ability to skip asset installation on shared HPC systems.
+7. **Consolidate duplicate offline CI.** The previous `test-fast.yml` and `test-offline.yml` both installed the same development dependencies and ran the full pytest suite on every push and pull request. A single fast-validation workflow can run lint, unit tests, configuration validation, catalog parsing, both fixtures, and upload diagnostics once.
+8. **Expand installer path filters.** Linux/macOS install workflows should also run when relevant helpers, schemas, config, and workflow entrypoints change—not just `setup.sh`, the environment YAMLs, workflow modules, tests, and workflow definitions.
+9. **Continue migrating Python `run:` rules to isolated environments or script rules where practical.** Snakemake executes `run:` blocks in the controller environment, which keeps the top-level environment broad. Move groups only when imports, runtime paths, and execution behavior are covered by tests.
 
-- Dataset preparation and main analysis are exposed as separate Snakefiles, while the root `Snakefile` includes only the main analysis.
-- The README requires the data-loading workflow to run first and documents two main-workflow passes.
-- Domain discovery in `get_domains(query)` and pair discovery in `get_pair_names(query)` rely on files already present during workflow evaluation.
-- The `rule all` target expands per-domain and per-pair outputs. These outputs are not fully represented in the first DAG if the discovery files are generated during the same invocation.
-- The current fixed `target/base` paths make concurrent multi-comparison runs harder to isolate.
-- Users are told to comment/uncomment `rule all` outputs to select analysis modules. This should become validated configuration switches or named targets rather than source edits.
-- Optional DeepLoc is enabled by editing workflow source rather than a public configuration option.
+### Lower priority / maintainability
 
-These are architectural concerns; they are not fixed in Issue 00.
+10. **Keep source paths stable until a coordinated refactor.** `modules/` and `LoadDatasets_modules/` are clear in function but use different naming conventions. Avoid renaming them piecemeal because root/catalog Snakefiles, stage entrypoints, tests, profiles, CI path filters, and documentation reference these paths. A future change can normalize names with one tested migration.
+11. **Keep root-level files limited to project entry points and metadata.** Workflow diagrams and validation reports are supporting documentation assets and belong under `docs/`; generated data, indexes, and run outputs should remain outside version control.
+12. **Replace stale baseline-only findings with a current audit.** The prior engineering audit described defects that have since been resolved (synthetic target BLAST rows, incorrect CDS extraction, lack of tests, and workflow discovery limitations). Historical details should be identified as historical, not presented as current status.
+13. **Add measured performance results before making scalability claims.** The benchmark CSV currently has a header only. Report wall time, peak memory, disk usage, job counts, compute environment, exact assemblies/query size, and replicate variation.
 
-## 4. Reproducibility and publication-readiness risks
+## Installation and validation assessment
 
-- The dependency environment mixes pinned and unpinned packages and does not fully lock transitive dependencies.
-- External assets use mutable release pointers (`latest`, `master`, `current_release`) in the installer.
-- The installer modifies shell startup files and downloads/builds non-Conda dependencies as part of setup.
-- Assembly accessions are supported, but a provenance manifest recording resolved assemblies, database releases, checksums, configuration snapshot, and software versions is not yet part of the described output contract.
-- The README DOI badge and `CITATION.cff` contain different Zenodo DOI values. This may reflect concept-versus-version DOI usage; verify and document rather than silently replacing either.
-- The workflow has validation materials and a Dataverse link, but an independently reproducible benchmark protocol and machine-readable run manifest should be added.
+The setup script bootstraps Miniforge if needed, supports custom environment/prefix variables, installs the main Conda environment and external assets, validates Python imports and required executables, parses the workflow, and creates rule-level environments. It does not edit shell startup files. Pfam 39.0 is checksum-verified; FlashFry and MCScanX are version-pinned but lack a supplied checksum manifest in the installer.
 
-## 5. Baseline test and command status
+The fast test suite uses synthetic offline fixtures and covers configuration validation, parsers, CDS reconstruction, identifiers, provenance, archive safety, scientific QC, and workflow wiring. Linux/macOS installation checks cover setup on platform runners. The manually triggered real-data workflow is the necessary next evidence layer for publication.
 
-| Check | Baseline status | Reason / notes |
-|---|---|---|
-| Repository structure inspection | Completed through GitHub source/tree inspection | Reviewed the main branch tree and relevant configuration, setup, workflow, and rule files. |
-| `pytest` suite | Not available in baseline repository | No `tests/`, pytest configuration, or dev requirements file existed in the baseline tree. Issue 00 adds a smoke-test scaffold. |
-| Pytest executable | Available in the review environment (`pytest 9.0.2`) | This only confirms the runner is installed; it does not constitute a run against a local repository checkout. |
-| `snakemake --lint` | Not run | Snakemake is not installed in the review execution environment. |
-| `snakemake --dry-run` | Not run | Snakemake is unavailable, and no local repository checkout could be created in the review environment. |
-| Full installation / integration run | Not run | Requires the supported Conda/platform setup, large external assets, and runtime not available in this source review. |
-| Local Git checkout | Not obtained | The review environment could not resolve `github.com` for a clone. GitHub source and tree endpoints were inspected through the connected repository integration instead. |
+## Snapshot test status
 
-Do not interpret unavailable checks as passing. Run them in the project environment or GitHub Actions after the PR is opened.
+On the reviewed main commit `324c3f4`, GitHub Actions reported success for:
 
-## 6. Proposed follow-up sequence
+- Fast validation.
+- Offline regression and CI.
+- Linux installation.
+- macOS installation.
+- CodeQL scan.
 
-1. Issue 01: correct and test strand-aware CDS reconstruction.
-2. Issue 02: replace synthetic target BLAST output with genuine search behavior.
-3. Issues 03–07: validate synteny parameters, parsing, identifiers, duplication semantics, and GFF3 isoform hierarchy.
-4. Issues 08–12: make the DAG single-invocation, rules side-effect safe, configuration validated, provenance explicit, and installation reproducible.
-5. Issues 13–17: benchmark/optimize I/O and memory, declare resources, support batch execution, and resolve secondary defects.
-6. Issues 18–20: expand deterministic CI, standardize the catalog layout, and prepare publication documentation/benchmarks.
+At that snapshot, fast and offline workflows duplicated substantial test work. These are CI results, not a claim that this review locally ran the full pipeline. The real-data integration workflow was not part of the automatically triggered checks examined here.
 
-## 7. Issue 00 changes
+## Publication-readiness decision
 
-This baseline issue adds only:
-- Repository-wide Copilot agent instructions.
-- A pytest configuration and pinned development test dependency.
-- A structural smoke test that checks the current core workflow entry points.
-- Fixture-authoring guidance.
-- This source-level audit.
-
-It intentionally does not modify workflow rules, analysis parameters, installation behavior, biological algorithms, or scientific outputs.
+**Promising, but not yet application-note submission-ready.** Software architecture, configuration, test scaffolding, installation automation, provenance, and documentation are in place. The main missing evidence is a clean and reproducible real-data evaluation with quantitative comparisons, performance measurements, and honest limitations. Resolve the DOI/CFF mismatch, document an exact release environment, and make the CRISPR scope explicit before submission. See [release and citation guidance](release_and_citation.md) and [benchmark methodology](benchmarks.md).
