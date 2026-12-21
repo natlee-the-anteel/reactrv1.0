@@ -8,6 +8,7 @@
   "gene_symbol": "NAC001",
   "source": "PlantTFDB / PlantRegMap v5.0 sequence display",
   "source_url": "https://planttfdb.gao-lab.org/tf.php?did=AT1G01010.1&sp=Ath",
+  "source_license": "The source page does not state a data license; this repository includes only short attributed sequence excerpts and makes no claim of bulk-data redistribution rights.",
   "cross_references": {
     "genbank_mrna": ["AF439834.1", "BT001115.1"],
     "refseq_mrna": "NM_099983.2",
