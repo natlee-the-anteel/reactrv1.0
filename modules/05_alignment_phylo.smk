@@ -1,7 +1,4 @@
-# ============================================================================
-# MODULE: 05_alignment_phylo.smk
-# Purpose: Multiple sequence alignment and phylogenetic tree inference
-# ============================================================================
+# Optional alignment trimming and outgroup rooting are controlled in config.yaml.
 
 rule msa_per_domain:
     conda: "../workflow/envs/phylogeny.yaml"
@@ -14,10 +11,7 @@ rule msa_per_domain:
     shell:
         """
         muscle -quiet -align {input.domain_fasta} -output {output.aligned}.tmp -threads {threads}
-
-        # Replace dashes in sequence IDs with underscores to make MEME/IQ-TREE safe
         awk '/^>/ {{ gsub(/-/, "_"); }} {{ print }}' {output.aligned}.tmp > {output.aligned}
-
         rm {output.aligned}.tmp
         """
 
@@ -34,82 +28,52 @@ rule iqtree_per_domain:
         import os
         import subprocess
         from Bio import SeqIO
-
         outdir = os.path.dirname(output.tree)
         os.makedirs(outdir, exist_ok=True)
-
-        records = list(SeqIO.parse(input.aln, "fasta"))
-
-        def pairwise_identity(seq_a, seq_b):
-            seq_a = str(seq_a)
-            seq_b = str(seq_b)
-            aligned = sum(1 for a, b in zip(seq_a, seq_b) if a != "-" or b != "-")
-            if aligned == 0:
-                return 1.0
-            matches = sum(1 for a, b in zip(seq_a, seq_b) if a == b and a != "-")
-            return matches / aligned
-
-        kept_records = []
-        collapsed = []
-        collapse_threshold = 0.995
-
+        phylo = config.get("phylogeny", {})
+        analysis_aln = input.aln
+        if phylo.get("trimming", {}).get("enabled", False):
+            analysis_aln = output.tree + ".trimmed.fasta"
+            subprocess.run(["trimal", "-in", input.aln, "-out", analysis_aln, "-automated1"], check=True)
+        records = list(SeqIO.parse(analysis_aln, "fasta"))
+        outgroup = str(phylo.get("outgroup", "")).strip()
+        if outgroup and outgroup not in {record.id for record in records}:
+            raise ValueError(f"Configured outgroup {outgroup!r} is absent from the analysis alignment")
+        kept = []
         for record in records:
             seq = str(record.seq)
-            is_duplicate = False
-            for kept in kept_records:
-                if pairwise_identity(seq, str(kept.seq)) >= collapse_threshold:
-                    collapsed.append((record.id, kept.id))
-                    is_duplicate = True
-                    break
-            if not is_duplicate:
-                kept_records.append(record)
-
-        reduced_aln = os.path.join(outdir, f"{wildcards.domain}.collapsed.fasta")
-        SeqIO.write(kept_records, reduced_aln, "fasta")
-
-        nseq = len(kept_records)
-        unique_seqs = {
-            str(r.seq).replace("-", "")
-            for r in kept_records
-            if str(r.seq).replace("-", "")
-        }
+            duplicate = any(
+                sum(1 for a, b in zip(seq, str(old.seq)) if a == b and a != "-")
+                / max(1, sum(1 for a, b in zip(seq, str(old.seq)) if a != "-" or b != "-")) >= 0.995
+                for old in kept
+            )
+            if not duplicate:
+                kept.append(record)
+        reduced = os.path.join(outdir, f"{wildcards.domain}.collapsed.fasta")
+        SeqIO.write(kept, reduced, "fasta")
+        unique = {str(row.seq).replace("-", "") for row in kept if str(row.seq).replace("-", "")}
 
         def skip(reason):
-            with open(output.tree, "w") as f:
-                f.write(f"# IQ-TREE skipped: {reason}\n")
-            with open(output.skipped, "w") as f:
-                f.write(reason + "\n")
-            with open(log[0], "w") as f:
-                f.write(reason + "\n")
-            print(f"[IQ-TREE] Skipping {wildcards.domain}: {reason}")
+            with open(output.tree, "w") as handle:
+                handle.write(f"# IQ-TREE skipped: {reason}\\n")
+            with open(output.skipped, "w") as handle:
+                handle.write(reason + "\\n")
+            with open(log[0], "w") as handle:
+                handle.write(reason + "\\n")
 
-        # --- SKIP CONDITIONS ---
-        if nseq < 2:
-            skip(f"only {nseq} sequence(s)")
+        if len(kept) < 2:
+            skip(f"only {len(kept)} sequence(s)")
             return
-
-        if len(unique_seqs) < 2:
+        if len(unique) < 2:
             skip("all sequences identical or empty")
             return
-
+        command = ["iqtree", "-m", "TEST", "-bb", "1000", "-nt", str(threads),
+                   "-s", reduced, "-pre", os.path.join(outdir, wildcards.domain)]
+        if outgroup:
+            command.extend(["-o", outgroup])
         try:
-            subprocess.run(
-                [
-                    "iqtree",
-                    "-m", "TEST",
-                    "-bb", "1000",
-                    "-nt", str(threads),
-                    "-s", reduced_aln,
-                    "-pre", os.path.join(outdir, wildcards.domain),
-                ],
-                stdout=open(log[0], "w"),
-                stderr=subprocess.STDOUT,
-                check=True
-            )
-
-            # IMPORTANT: keep SKIPPED but empty it
-            with open(output.skipped, "w") as f:
-                f.write("")
-
+            with open(log[0], "w") as handle:
+                subprocess.run(command, stdout=handle, stderr=subprocess.STDOUT, check=True)
+            open(output.skipped, "w").close()
         except subprocess.CalledProcessError:
             skip("IQ-TREE failed internally (uninformative alignment)")
