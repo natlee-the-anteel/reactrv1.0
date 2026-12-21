@@ -79,7 +79,9 @@ def compare_sequences(predicted: dict[str, str], reference: dict[str, str], kind
             "exact_match_rate": exact / total if total else None, "categories": reasons}, rows
 
 
-def translation_qc(cds_records: dict[str, str], reference_proteins: dict[str, str],\n                   partial_ids: set[str] | None = None) -> list[dict]:\n    partial_ids = partial_ids or set()
+def translation_qc(cds_records: dict[str, str], reference_proteins: dict[str, str],
+                   partial_ids: set[str] | None = None) -> list[dict]:
+    partial_ids = partial_ids or set()
     rows = []
     for identifier, sequence in sorted(cds_records.items()):
         translated = str(Seq(sequence).translate(to_stop=False))
@@ -100,74 +102,3 @@ def translation_qc(cds_records: dict[str, str], reference_proteins: dict[str, st
                        (translated[:-1] if terminal_stop else translated) != expected else "ok"),
         })
     return rows
-
-
-def mapping_check(gff3: Path | None, expected_path: Path | None,
-                  id_map_path: Path | None) -> tuple[dict, list[dict]]:
-    from urllib.parse import unquote
-
-    exceptions: list[dict] = []
-    counts = {"unmapped": 0, "multiply_mapped": 0, "conflicting": 0}
-    if gff3 and expected_path:
-        genes = set()
-        transcript_parents: dict[str, set[str]] = {}
-        protein_pairs: dict[str, set[tuple[str, str]]] = {}
-        features = []
-        for line_no, raw in enumerate(gff3.read_text(encoding="utf-8").splitlines(), 1):
-            if not raw or raw.startswith("#"):
-                continue
-            fields = raw.split("\\t")
-            if len(fields) != 9:
-                raise ValueError(f"{gff3}:{line_no}: expected 9 GFF3 columns")
-            attrs = {}
-            for token in fields[8].split(";"):
-                if "=" in token:
-                    key, value = token.split("=", 1)
-                    attrs[unquote(key)] = unquote(value)
-            features.append((fields[2].lower(), attrs))
-            if fields[2].lower() == "gene" and attrs.get("ID"):
-                genes.add(attrs["ID"])
-        for feature_type, attrs in features:
-            if feature_type in {"mrna", "transcript", "ncrna", "lncrna", "rrna", "trna",
-                                "snrna", "snorna", "scrna", "mirna", "pseudogenic_transcript"}:
-                if attrs.get("ID"):
-                    transcript_parents[attrs["ID"]] = set(filter(None, attrs.get("Parent", "").split(",")))
-        for feature_type, attrs in features:
-            if feature_type != "cds":
-                continue
-            parents = set(filter(None, attrs.get("Parent", "").split(",")))
-            proteins = set(filter(None, attrs.get("protein_id", attrs.get("proteinId", "")).split(",")))
-            for transcript in parents:
-                for protein in proteins:
-                    for gene in transcript_parents.get(transcript, set()):
-                        protein_pairs.setdefault(protein, set()).add((transcript, gene))
-        expected = read_table(expected_path, {"protein_id", "transcript_id", "gene_id"})
-        for row in expected:
-            pid, tid, gid = row["protein_id"], row["transcript_id"], row["gene_id"]
-            pairs = protein_pairs.get(pid, set())
-            reason = None
-            if not pairs:
-                reason = "unmapped"
-            elif len(pairs) > 1:
-                reason = "multiply_mapped"
-            elif next(iter(pairs)) != (tid, gid):
-                reason = "conflicting"
-            if reason:
-                counts[reason] += 1
-                exceptions.append({"id": pid, "expected_transcript": tid,
-                                   "observed_transcript": ",".join(sorted(p[0] for p in pairs)),
-                                   "expected_gene": gid,
-                                   "observed_gene": ",".join(sorted(p[1] for p in pairs)),
-                                   "reason": reason})
-    if id_map_path:
-        id_map = IdentifierMap.read(id_map_path)
-        for transformed in sorted(id_map._reverse):
-            try:
-                species, kind, original = id_map.restore(transformed)
-                if id_map.get(species, kind, original) != transformed:
-                    raise ValueError("non-reversible identifier")
-            except (KeyError, ValueError) as exc:
-                counts["conflicting"] += 1
-                exceptions.append({"id": transformed, "reason": "conflicting", "detail": str(exc)})
-    return {"counts": counts, "exception_count": len(exceptions)}, exceptions
-
