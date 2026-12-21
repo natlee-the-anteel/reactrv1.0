@@ -1,4 +1,4 @@
-# LoadDatasets_modules/09_indexing.smk
+# LoadDatasets_modules/08_indexing.smk
 # Purpose: Build auxiliary indexes for downstream analyses
 
 rule gmap_build_db:
