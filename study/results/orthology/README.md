@@ -28,7 +28,7 @@ not biological ground truth.
    reference members are derived only from taxid 39947 rows with mapping status
    `complete_unique_sequence_match`.
 
-4. Frozen `study/data/processed/orthodb_groups.tsv` from issue #68. Every
+4. Frozen `study/data/processed/orthodb_reference.tsv` from issue #68. This table contains the selected Arabidopsis representative (`gene_id`) for each `family_id`; every prediction's `source_query` must match it exactly.\n\n5. Frozen `study/data/processed/orthodb_groups.tsv` from issue #68. Every
    group is retained in the exclusion report; only groups marked qualified
    and having at least one uniquely mapped rice reference member are scored.
 
