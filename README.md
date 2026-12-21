@@ -123,16 +123,16 @@ Next, you will need to edit two parts of config.yaml if you want to modify your 
 
 `scripts/LoadDatasets.smk` must be run before `scripts/MainPipeline.smk` or Snakefile, because it downloads and prepares the data required by the main analysis pipeline:
 
-    snakemake -s scripts/LoadDatasets.smk --cores 8 
+    snakemake -s scripts/LoadDatasets.smk --use-conda --conda-frontend mamba --cores 8 
 
 If you want to run the full pipeline from the new catalog-friendly entrypoint, use:
 
-    snakemake -s Snakefile --cores all 
-    snakemake -s Snakefile --cores all 
+    snakemake -s Snakefile --use-conda --conda-frontend mamba --cores all 
+    snakemake -s Snakefile --use-conda --conda-frontend mamba --cores all 
 
 If you prefer to run only the data-loading/preprocessing stage, `scripts/LoadDatasets.smk` remains runnable by itself:
 
-    snakemake -s scripts/LoadDatasets.smk --cores 8 
+    snakemake -s scripts/LoadDatasets.smk --use-conda --conda-frontend mamba --cores 8 
 
 To change the species:
 Edit the taxonomy IDs in the /config.yaml (and the asssembly accession number if wanted for more precision), then rerun the LoadDatasets.smk
