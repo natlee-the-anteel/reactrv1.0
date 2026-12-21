@@ -126,6 +126,6 @@ def _validate_thresholds(value: object) -> None:
     if value["meme"]["min_width"] > value["meme"]["max_width"]:
         raise ValueError("config.yaml: MEME min_width must not exceed max_width.")
     for key in ("qpcr_product_size", "validation_product_size", "cloning_product_size"):
-        match = re.fullmatch(r"(\\d+)-(\\d+)", str(primer.get(key, "")))
+        match = re.fullmatch(r"(\d+)-(\d+)", str(primer.get(key, "")))
         if not match or int(match.group(1)) <= 0 or int(match.group(1)) > int(match.group(2)):
             raise ValueError(f"config.yaml: 'thresholds.primers.{key}' must be a valid MIN-MAX range.")
