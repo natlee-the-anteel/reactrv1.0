@@ -51,7 +51,7 @@
           "take": 1000
         },
         "path": "study/data/raw/orthodb_v11/search/page_00000.json",
-        "retrieved_at_utc": "2026-12-21T21:53:24.302513+00:00",
+        "retrieved_at_utc": "2026-12-21T21:59:15.880563+00:00",
         "returned": 1000,
         "sha256": "15b78bb40eaf2b74fc57b8a70162324b2a32dbbbb41c9968479831ae80c39a9d",
         "skip": 0,
@@ -68,7 +68,7 @@
           "take": 1000
         },
         "path": "study/data/raw/orthodb_v11/search/page_00001.json",
-        "retrieved_at_utc": "2026-12-21T21:53:25.130248+00:00",
+        "retrieved_at_utc": "2026-12-21T21:59:17.343290+00:00",
         "returned": 1000,
         "sha256": "868576233dbe63523a64dcfe41153456c48e2d6225ccadcbb03a839d52769e78",
         "skip": 1000,
@@ -85,7 +85,7 @@
           "take": 1000
         },
         "path": "study/data/raw/orthodb_v11/search/page_00002.json",
-        "retrieved_at_utc": "2026-12-21T21:53:25.909350+00:00",
+        "retrieved_at_utc": "2026-12-21T21:59:18.686260+00:00",
         "returned": 1000,
         "sha256": "b500d4215a9a5be4732536ee0e25bbe8ce248e7af967fb6c742e366bbad30483",
         "skip": 2000,
@@ -102,7 +102,7 @@
           "take": 1000
         },
         "path": "study/data/raw/orthodb_v11/search/page_00003.json",
-        "retrieved_at_utc": "2026-12-21T21:53:26.674980+00:00",
+        "retrieved_at_utc": "2026-12-21T21:59:19.856563+00:00",
         "returned": 1000,
         "sha256": "9921e391e55490c21ba2046a674faf2bbb8f672948fc82d9a5b8a825db0906d9",
         "skip": 3000,
@@ -119,7 +119,7 @@
           "take": 1000
         },
         "path": "study/data/raw/orthodb_v11/search/page_00004.json",
-        "retrieved_at_utc": "2026-12-21T21:53:27.460779+00:00",
+        "retrieved_at_utc": "2026-12-21T21:59:20.902379+00:00",
         "returned": 1000,
         "sha256": "1ca12a588d26a9fc02fb24139a2c7065b879c3ccbf7c20d7b949a7a0aa4fad86",
         "skip": 4000,
@@ -136,7 +136,7 @@
           "take": 1000
         },
         "path": "study/data/raw/orthodb_v11/search/page_00005.json",
-        "retrieved_at_utc": "2026-12-21T21:53:28.216180+00:00",
+        "retrieved_at_utc": "2026-12-21T21:59:21.914094+00:00",
         "returned": 1000,
         "sha256": "9a0264c65d5890a6fb82cc72c3c32293ea5a5bf3acc339f7aae240bb4c06db3e",
         "skip": 5000,
@@ -153,7 +153,7 @@
           "take": 1000
         },
         "path": "study/data/raw/orthodb_v11/search/page_00006.json",
-        "retrieved_at_utc": "2026-12-21T21:53:28.969977+00:00",
+        "retrieved_at_utc": "2026-12-21T21:59:23.085562+00:00",
         "returned": 1000,
         "sha256": "6e5c7ca05bd002be39b8d2b931714df83a3df216a48fd1069a8ea61b111e8e54",
         "skip": 6000,
@@ -170,7 +170,7 @@
           "take": 1000
         },
         "path": "study/data/raw/orthodb_v11/search/page_00007.json",
-        "retrieved_at_utc": "2026-12-21T21:53:29.805016+00:00",
+        "retrieved_at_utc": "2026-12-21T21:59:24.279158+00:00",
         "returned": 1000,
         "sha256": "3104e9dba25ee497fa000c7bbf966b0659acf4a36fc98c2ec5c002152fe558cf",
         "skip": 7000,
@@ -187,7 +187,7 @@
           "take": 1000
         },
         "path": "study/data/raw/orthodb_v11/search/page_00008.json",
-        "retrieved_at_utc": "2026-12-21T21:53:30.602219+00:00",
+        "retrieved_at_utc": "2026-12-21T21:59:25.466778+00:00",
         "returned": 559,
         "sha256": "0f57e1dcce71c0dc707a13354b376d6b1faef604efcbacd3f3c6596f1d4ae2aa",
         "skip": 8000,
@@ -514,7 +514,7 @@
         "id": "0at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/0at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:53:31.405799+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:26.539776+00:00",
       "sha256": "8754df0f0aca0a2a039f5a26e67298e7ce240e77bc16002d0d11aa72a4435c28",
       "url": "https://data.orthodb.org/v11/orthologs?id=0at33090"
     },
@@ -527,7 +527,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/0at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:53:32.284973+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:27.559860+00:00",
       "sha256": "f21eb4d330aa7405305eafb939a4e0408b05324b0e6f27c55a35d44db69669f1",
       "url": "https://data.orthodb.org/v11/fasta?id=0at33090&species=3702%2C39947"
     },
@@ -539,7 +539,7 @@
         "id": "100017at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100017at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:53:33.931210+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:29.173743+00:00",
       "sha256": "48310d80d01d12960044cd02372e9cdb2e264c496948c5d33459cc4ec1ec8a07",
       "url": "https://data.orthodb.org/v11/orthologs?id=100017at33090"
     },
@@ -552,7 +552,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100017at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:53:34.432022+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:30.273777+00:00",
       "sha256": "d1f5d52d8c4fc335afbb6bf8338650f042aff1a27bf932c4d6c800b3670fe139",
       "url": "https://data.orthodb.org/v11/fasta?id=100017at33090&species=3702%2C39947"
     },
@@ -564,7 +564,7 @@
         "id": "100042at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100042at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:53:35.876111+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:32.024648+00:00",
       "sha256": "f0a19184fb0b89c703dc01f505e7986ef13ef1d9eb63e7b39487de165bf82a09",
       "url": "https://data.orthodb.org/v11/orthologs?id=100042at33090"
     },
@@ -577,7 +577,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100042at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:53:36.544774+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:32.901798+00:00",
       "sha256": "ad51522f6590fe2c19a458fbb9387c66c13cf4b448a108212cb420f8f649319a",
       "url": "https://data.orthodb.org/v11/fasta?id=100042at33090&species=3702%2C39947"
     },
@@ -589,7 +589,7 @@
         "id": "100096at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100096at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:53:38.173214+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:34.506283+00:00",
       "sha256": "23408aff30d4ccc8ace4101df1cfc2b597f2cc8d47dd688364ce4c9949d8fb7b",
       "url": "https://data.orthodb.org/v11/orthologs?id=100096at33090"
     },
@@ -602,7 +602,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100096at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:53:38.894930+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:35.423421+00:00",
       "sha256": "311a7fcfe3214fb2c04d1b6b0510cad9d18a623b61e70c92bd815c5b5e06a504",
       "url": "https://data.orthodb.org/v11/fasta?id=100096at33090&species=3702%2C39947"
     },
@@ -614,7 +614,7 @@
         "id": "10017at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/10017at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:53:40.346285+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:37.340638+00:00",
       "sha256": "8b5f1ca30960e0093f0a796f2e7857e827ceda490683884fc6b63ad2a6f8ff28",
       "url": "https://data.orthodb.org/v11/orthologs?id=10017at33090"
     },
@@ -627,7 +627,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/10017at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:53:41.299657+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:38.404404+00:00",
       "sha256": "4508e0b0a2c7047953113fa98d0fdba72495e6d367a345085a41720c98062fc8",
       "url": "https://data.orthodb.org/v11/fasta?id=10017at33090&species=3702%2C39947"
     },
@@ -639,7 +639,7 @@
         "id": "100197at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100197at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:53:42.740942+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:40.005821+00:00",
       "sha256": "09a347d3ec538d9b5f74459eba24f054ea8c15769ced60d13ee26ca8d8db331b",
       "url": "https://data.orthodb.org/v11/orthologs?id=100197at33090"
     },
@@ -652,7 +652,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100197at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:53:43.643288+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:40.947052+00:00",
       "sha256": "dca4713cf2c4aed647c85e9cc9ab83110605c3ad7972e8790bc4cc02c7c3f538",
       "url": "https://data.orthodb.org/v11/fasta?id=100197at33090&species=3702%2C39947"
     },
@@ -664,7 +664,7 @@
         "id": "100206at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100206at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:53:45.474060+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:42.576761+00:00",
       "sha256": "c1e00acd647572ab3c6f448cd37801c734e55d23a67c9def4ee7fe0f5cb1ffef",
       "url": "https://data.orthodb.org/v11/orthologs?id=100206at33090"
     },
@@ -677,7 +677,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100206at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:53:46.086700+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:43.511990+00:00",
       "sha256": "5d62ab644760aa431f1daa2f057f9ee61f6175cdf29cd9f3af397d4a506d94bd",
       "url": "https://data.orthodb.org/v11/fasta?id=100206at33090&species=3702%2C39947"
     },
@@ -689,7 +689,7 @@
         "id": "100327at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100327at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:53:47.785929+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:45.100260+00:00",
       "sha256": "ed8bd6c77b6249632114d09d1be160976add3ca4afa992f2e6926dafd3bb13ce",
       "url": "https://data.orthodb.org/v11/orthologs?id=100327at33090"
     },
@@ -702,7 +702,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100327at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:53:48.287150+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:46.157145+00:00",
       "sha256": "e40d8282ff0fbc41169ba88ab85ca510a42d462aa5d2cc66cdbad86aea53733f",
       "url": "https://data.orthodb.org/v11/fasta?id=100327at33090&species=3702%2C39947"
     },
@@ -714,7 +714,7 @@
         "id": "100343at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100343at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:53:49.823703+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:47.752430+00:00",
       "sha256": "bf3d5026e29c3d442a7c374a571d04b7945956d9af675e05db986dbe68ba4964",
       "url": "https://data.orthodb.org/v11/orthologs?id=100343at33090"
     },
@@ -727,7 +727,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100343at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:53:50.423939+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:49.056060+00:00",
       "sha256": "6f339c6665af66fa38e9325f05af6b8a00f23b6430bdb9fe172130aea6295642",
       "url": "https://data.orthodb.org/v11/fasta?id=100343at33090&species=3702%2C39947"
     },
@@ -739,7 +739,7 @@
         "id": "100359at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100359at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:53:51.953368+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:50.675899+00:00",
       "sha256": "00d36b146165d5a15f04a45ddb6d1fea3de65973d5bd01ee45561fdcd5108261",
       "url": "https://data.orthodb.org/v11/orthologs?id=100359at33090"
     },
@@ -752,7 +752,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100359at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:53:52.490870+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:51.454198+00:00",
       "sha256": "d8d634ee4435c88237c54230e8e343d0d2d4b0035201ee32749e01bf63da75e0",
       "url": "https://data.orthodb.org/v11/fasta?id=100359at33090&species=3702%2C39947"
     },
@@ -764,7 +764,7 @@
         "id": "100426at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100426at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:53:54.078341+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:53.372224+00:00",
       "sha256": "af9887fd6f53ce7a22851e61a77acd7235ee0fbf52ad2d51e3a14dc7933f8491",
       "url": "https://data.orthodb.org/v11/orthologs?id=100426at33090"
     },
@@ -777,7 +777,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100426at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:53:54.861435+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:54.344216+00:00",
       "sha256": "ba759bd05ae5526ec7ec03710bb6d846959dee3eee9f0ab86fdf87da155c230d",
       "url": "https://data.orthodb.org/v11/fasta?id=100426at33090&species=3702%2C39947"
     },
@@ -789,7 +789,7 @@
         "id": "100466at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100466at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:53:56.309183+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:55.941467+00:00",
       "sha256": "5c8140343dbf4fdb629058e1d037e0a3dcce114583243f000d951c1ca5a99128",
       "url": "https://data.orthodb.org/v11/orthologs?id=100466at33090"
     },
@@ -802,7 +802,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100466at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:53:57.209245+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:57.073946+00:00",
       "sha256": "c1556b16ae9cbe2726733b2651b67414ed221e80695d99ede4fdbf50a76bcb58",
       "url": "https://data.orthodb.org/v11/fasta?id=100466at33090&species=3702%2C39947"
     },
@@ -814,7 +814,7 @@
         "id": "10050at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/10050at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:53:58.648987+00:00",
+      "retrieved_at_utc": "2026-12-21T21:59:58.665800+00:00",
       "sha256": "203c420f515f344deb606277644c24b49c2c91a83821bd5a7156a47e8f074f88",
       "url": "https://data.orthodb.org/v11/orthologs?id=10050at33090"
     },
@@ -827,7 +827,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/10050at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:53:59.416549+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:00.050326+00:00",
       "sha256": "43522ccfaccafa7a7fd1a0666d7a993547ee123851643036f1580be555d800d7",
       "url": "https://data.orthodb.org/v11/fasta?id=10050at33090&species=3702%2C39947"
     },
@@ -839,7 +839,7 @@
         "id": "100595at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100595at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:54:00.860509+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:01.647257+00:00",
       "sha256": "852a64c0183853703d19b7ae621f61921007ab6d6c55ee11dedcb13c424d8090",
       "url": "https://data.orthodb.org/v11/orthologs?id=100595at33090"
     },
@@ -852,7 +852,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100595at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:54:01.481667+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:02.583049+00:00",
       "sha256": "561c53760bf22d30d18a387b80c94ad0625f7bed7eb7d9b0120a507a95555256",
       "url": "https://data.orthodb.org/v11/fasta?id=100595at33090&species=3702%2C39947"
     },
@@ -864,7 +864,7 @@
         "id": "100614at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100614at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:54:02.917032+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:04.184260+00:00",
       "sha256": "06ee400e8bb8ad56207438f0e840c5736e4c89ed3da33e4af9bc4bf05efdb4fc",
       "url": "https://data.orthodb.org/v11/orthologs?id=100614at33090"
     },
@@ -877,7 +877,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100614at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:54:03.593097+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:05.201855+00:00",
       "sha256": "9069edaac3adc8d09798a36cd2d66c698be571a349cb366bab7915a0caa99c62",
       "url": "https://data.orthodb.org/v11/fasta?id=100614at33090&species=3702%2C39947"
     },
@@ -889,7 +889,7 @@
         "id": "100665at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100665at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:54:05.045174+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:06.793970+00:00",
       "sha256": "6abc0e883aac027280f9eda373614861edfff6b207e1a5f1f9b0ed1d2b4a1cf5",
       "url": "https://data.orthodb.org/v11/orthologs?id=100665at33090"
     },
@@ -902,7 +902,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100665at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:54:05.662427+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:07.721921+00:00",
       "sha256": "490c2ccb9231b835efd6579b74bda796c35b1c7f003e8181b585deaa53f1e356",
       "url": "https://data.orthodb.org/v11/fasta?id=100665at33090&species=3702%2C39947"
     },
@@ -914,7 +914,7 @@
         "id": "100797at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100797at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:54:07.103016+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:09.311862+00:00",
       "sha256": "30040f6680d9601ba2dd2e0fcf17dfb0acfa216be80e9080e94a30ad21621065",
       "url": "https://data.orthodb.org/v11/orthologs?id=100797at33090"
     },
@@ -927,7 +927,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100797at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:54:07.691970+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:10.225462+00:00",
       "sha256": "9bb4c73c8979f1421a423b0732b1d8c42d76e2b6af4500a77e77aa089569aa89",
       "url": "https://data.orthodb.org/v11/fasta?id=100797at33090&species=3702%2C39947"
     },
@@ -939,7 +939,7 @@
         "id": "100838at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100838at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:54:09.124531+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:11.814426+00:00",
       "sha256": "d49369004522da9386f96ab5751b1e224fc162821660c23034cf66c94eded0ae",
       "url": "https://data.orthodb.org/v11/orthologs?id=100838at33090"
     },
@@ -952,7 +952,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100838at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:54:09.704059+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:12.683762+00:00",
       "sha256": "b1272f434f0e320be01a7385c2b402e74dbe7993804b61036c5d0500727162a1",
       "url": "https://data.orthodb.org/v11/fasta?id=100838at33090&species=3702%2C39947"
     },
@@ -964,7 +964,7 @@
         "id": "100925at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100925at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:54:11.150945+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:14.274107+00:00",
       "sha256": "18900f7cbfece0fb6dff2e7952a2a39e69d88445627d41f8ea0d156f5be01a73",
       "url": "https://data.orthodb.org/v11/orthologs?id=100925at33090"
     },
@@ -977,7 +977,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100925at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:54:11.724627+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:15.150760+00:00",
       "sha256": "6d6fd6627d08e667810506d0a8068390926dddcce23b7926d1a6502f543f9323",
       "url": "https://data.orthodb.org/v11/fasta?id=100925at33090&species=3702%2C39947"
     },
@@ -989,7 +989,7 @@
         "id": "100at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/100at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:54:13.267231+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:17.110704+00:00",
       "sha256": "f95c86ece64d5262b5a6df681321d597800bb0454796da952f3ca0ed223bc6fd",
       "url": "https://data.orthodb.org/v11/orthologs?id=100at33090"
     },
@@ -1002,7 +1002,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/100at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:54:14.037103+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:18.275178+00:00",
       "sha256": "28f46c32b70e7c97950c7f565878ad407a14ae7b9969cfecf98ea573ef67e74e",
       "url": "https://data.orthodb.org/v11/fasta?id=100at33090&species=3702%2C39947"
     },
@@ -1014,7 +1014,7 @@
         "id": "10104at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/10104at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:54:15.644756+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:20.032338+00:00",
       "sha256": "f75bd51586fe88ce0b3ace45c4bf32b73c518fda544ff15915328776ed0af203",
       "url": "https://data.orthodb.org/v11/orthologs?id=10104at33090"
     },
@@ -1027,7 +1027,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/10104at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:54:16.394253+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:21.352840+00:00",
       "sha256": "ce4b8945994e46a83c690a0d6a2b48bd2e6a5c6f2a9ad7538a62b3b3cdbee071",
       "url": "https://data.orthodb.org/v11/fasta?id=10104at33090&species=3702%2C39947"
     },
@@ -1039,7 +1039,7 @@
         "id": "101136at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/101136at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:54:17.839698+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:23.108736+00:00",
       "sha256": "08f6d97d29d00fb7103576a93ed1affedbe4c6e1c6e8e3e466aed3999d1e860f",
       "url": "https://data.orthodb.org/v11/orthologs?id=101136at33090"
     },
@@ -1052,7 +1052,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/101136at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:54:18.408002+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:23.982110+00:00",
       "sha256": "8cf89fbc6e65abda5a355e40740d985da94f5ed9e191e39d9353cb8e3389fdf6",
       "url": "https://data.orthodb.org/v11/fasta?id=101136at33090&species=3702%2C39947"
     },
@@ -1064,7 +1064,7 @@
         "id": "101288at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/101288at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:54:19.847922+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:25.725360+00:00",
       "sha256": "a1d8a8e0ee0a76d6bec6acbaf2ceb2afbf1017fd21d591628d64f57a70058c9e",
       "url": "https://data.orthodb.org/v11/orthologs?id=101288at33090"
     },
@@ -1077,7 +1077,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/101288at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:54:20.621743+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:26.852609+00:00",
       "sha256": "c0e5a1db4922cabb07e0ed17f89e00af8b1a2d794c537d3886ec81b99e826f72",
       "url": "https://data.orthodb.org/v11/fasta?id=101288at33090&species=3702%2C39947"
     },
@@ -1089,7 +1089,7 @@
         "id": "1012at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/1012at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:54:22.067669+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:28.646959+00:00",
       "sha256": "f7c15759f1736bb983b948be3279f78c370dd76cf7e2dc961dd566d53cf85b1a",
       "url": "https://data.orthodb.org/v11/orthologs?id=1012at33090"
     },
@@ -1102,7 +1102,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/1012at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:54:22.786710+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:29.915210+00:00",
       "sha256": "6f245316f9d669931abefff27216ae02366f1343979e2ad16824408485e7de18",
       "url": "https://data.orthodb.org/v11/fasta?id=1012at33090&species=3702%2C39947"
     },
@@ -1114,7 +1114,7 @@
         "id": "10135at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/10135at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:54:24.232564+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:31.874276+00:00",
       "sha256": "5a484ae2700d6be38add07c0284645312844f14470972bab10c8653f78af4fef",
       "url": "https://data.orthodb.org/v11/orthologs?id=10135at33090"
     },
@@ -1127,7 +1127,7 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/10135at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:54:24.839240+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:33.095287+00:00",
       "sha256": "e87f42eeca72c21e9b00d89a94a8ba4d7f7ee46dcb584ad39476797b58313c01",
       "url": "https://data.orthodb.org/v11/fasta?id=10135at33090&species=3702%2C39947"
     },
@@ -1139,7 +1139,7 @@
         "id": "101379at33090"
       },
       "path": "study/data/raw/orthodb_v11/orthologs/101379at33090.json",
-      "retrieved_at_utc": "2026-12-21T21:54:26.369729+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:34.846003+00:00",
       "sha256": "b7d138ba5d115a7d71fd7ed66e8820c36aa77f03c8d38ac598bebdaa09f6460a",
       "url": "https://data.orthodb.org/v11/orthologs?id=101379at33090"
     },
@@ -1152,12 +1152,12 @@
         "species": "3702,39947"
       },
       "path": "study/data/raw/orthodb_v11/fasta/101379at33090.faa",
-      "retrieved_at_utc": "2026-12-21T21:54:27.039593+00:00",
+      "retrieved_at_utc": "2026-12-21T22:00:35.980603+00:00",
       "sha256": "833f7182fdb94a2461c1e112e9af4bb4b5a6d2982704c4fe29290531005d648c",
       "url": "https://data.orthodb.org/v11/fasta?id=101379at33090&species=3702%2C39947"
     }
   ],
-  "retrieved_at_utc": "2026-12-21T21:53:24.272278+00:00",
+  "retrieved_at_utc": "2026-12-21T21:59:15.849994+00:00",
   "schema_version": "1.1.0",
   "selection": {
     "groups_checked_with_orthologs": 26,
