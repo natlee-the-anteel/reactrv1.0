@@ -100,6 +100,7 @@ def test_installer_bootstraps_conda_and_creates_rule_envs() -> None:
     assert '"$CONDA_EXE" env update' in script
     assert 'PFAM_VERSION="39.0"' in script
     assert "md5_checksums" in script
+    assert "ftp.funet.fi/pub/mirrors/ftp.sanger.ac.uk" in script
     assert 'MC_COMMIT="80282092163088f1315e5bc9d45707771f30287d"' in script
     assert "FlashFry/releases/download/1.15/" in script
     assert "--conda-create-envs-only" in script
