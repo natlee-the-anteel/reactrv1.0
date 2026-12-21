@@ -70,10 +70,34 @@ def validate_user_config(config: Mapping) -> None:
                 "beginning with '>'."
             )
 
+    _validate_resource_config(config)
+
     if "mcscanx" in config:
         from mcscanx_config import validate_mcscanx_config
         validate_mcscanx_config(config["mcscanx"])
     else:
         raise ValueError(
             "config.yaml: missing 'mcscanx' options; explicitly configure s, g, m, and e."
+        )
+
+
+def _validate_resource_config(config: Mapping) -> None:
+    """Validate scheduler resource requests and keep the FlashFry heap within its job memory."""
+    resources = config.get("resources", {})
+    if not isinstance(resources, Mapping):
+        raise ValueError("config.yaml: 'resources' must be a mapping.")
+    for name, value in resources.items():
+        if not isinstance(name, str) or not name.endswith(("_mb", "_min")):
+            raise ValueError(f"config.yaml: unsupported resource key {name!r}; use *_mb or *_min.")
+        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+            raise ValueError(f"config.yaml: resources.{name} must be a positive integer.")
+
+    heap_mb = config.get("flashfry_heap_mb", 4096)
+    flashfry_mem_mb = resources.get("flashfry_mem_mb", 6144)
+    if isinstance(heap_mb, bool) or not isinstance(heap_mb, int) or heap_mb <= 0:
+        raise ValueError("config.yaml: 'flashfry_heap_mb' must be a positive integer.")
+    if heap_mb >= flashfry_mem_mb:
+        raise ValueError(
+            "config.yaml: 'flashfry_heap_mb' must be smaller than resources.flashfry_mem_mb "
+            "to leave memory for the JVM and operating system."
         )

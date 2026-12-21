@@ -1,0 +1,10 @@
+# Site-neutral Snakemake 8+ profile; requires snakemake-executor-plugin-slurm.
+executor: slurm
+jobs: 100
+latency-wait: 60
+printshellcmds: true
+rerun-incomplete: true
+default-resources:
+  - mem_mb=4096
+  - disk_mb=10240
+  - runtime=120

@@ -17,6 +17,10 @@ rule download_and_extract_data:
     params:
         taxon_id=lambda wc: config.get("taxon_ids", {}).get(wc.group)
     threads: 1
+    resources:
+        mem_mb=config.get("resources", {}).get("download_mem_mb", 2048),
+        disk_mb=config.get("resources", {}).get("download_disk_mb", 51200),
+        runtime=config.get("resources", {}).get("download_runtime_min", 240)
     run:
         import os, shutil, subprocess, time
         import sys

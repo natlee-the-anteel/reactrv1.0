@@ -58,6 +58,18 @@ def test_missing_mcscanx_section_is_rejected():
         validate_user_config(config)
 
 
+def test_resource_requests_must_be_positive_integers():
+    config = {**VALID, "resources": {"blast_mem_mb": 0}}
+    with pytest.raises(ValueError, match="positive integer"):
+        validate_user_config(config)
+
+
+def test_flashfry_heap_must_fit_inside_declared_job_memory():
+    config = {**VALID, "flashfry_heap_mb": 6144, "resources": {"flashfry_mem_mb": 6144}}
+    with pytest.raises(ValueError, match="smaller than resources.flashfry_mem_mb"):
+        validate_user_config(config)
+
+
 def test_taxon_discovery_requires_explicit_opt_in():
     config = {**VALID, "allow_taxon_discovery": False}
     with pytest.raises(ValueError, match="explicit NCBI assembly_accessions"):

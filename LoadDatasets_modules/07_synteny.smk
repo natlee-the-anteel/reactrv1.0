@@ -30,7 +30,11 @@ rule mcscanx_within_species:
         collinearity=config["group_collin"]
     params:
         options=" ".join(mcscanx_option_args(config["mcscanx"]))
-    threads: 8
+    threads: 1  # MCScanX v1.0.0 is single-threaded.
+    resources:
+        mem_mb=config.get("resources", {}).get("mcscanx_mem_mb", 4096),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("mcscanx_runtime_min", 240)
     shell:
         """
         preset/MCScanX data/mcscanx/{wildcards.genome} {params.options}
@@ -72,7 +76,11 @@ rule mcscanx_cross_species:
         collinearity=config["combo_collin"]
     params:
         options=" ".join(mcscanx_option_args(config["mcscanx"]))
-    threads: 8
+    threads: 1  # MCScanX v1.0.0 is single-threaded.
+    resources:
+        mem_mb=config.get("resources", {}).get("mcscanx_mem_mb", 4096),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("mcscanx_runtime_min", 240)
     shell:
         """
         preset/MCScanX data/mcscanx/target_base {params.options}
