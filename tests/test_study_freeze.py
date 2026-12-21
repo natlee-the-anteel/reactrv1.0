@@ -98,3 +98,9 @@ def test_package_md5_is_verified_when_present(tmp_path):
     manifest.write_text("0" * 32 + "  ./ncbi_dataset/data/GCF_000001735.4/protein.faa\n")
     with __import__("pytest").raises(ValueError, match="MD5 mismatch"):
         module.verify_package_md5(tmp_path)
+
+def test_nucleotide_file_classification_prefers_specific_suffixes():
+    assert module.classify_file(Path("GCF_000001735.4_TAIR10.1_genomic.fna")) == "genome"
+    assert module.classify_file(Path("cds_from_genomic.fna")) == "cds"
+    assert module.classify_file(Path("rna_from_genomic.fna")) == "rna"
+    assert module.classify_file(Path("genomic.gff")) == "gff3"
