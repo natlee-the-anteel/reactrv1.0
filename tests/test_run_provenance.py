@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
-from run_provenance import build_manifest, sha256_file, write_manifest
+from run_provenance import (
+    build_manifest, sha256_file, write_download_record, write_manifest,
+)
 
 def test_checksum_and_stable_fields(tmp_path):
     f=tmp_path/"genome.fna"; f.write_text(">x\nACGT\n")
@@ -22,3 +24,59 @@ def test_write_manifest_is_json(tmp_path):
     write_manifest(out, group="target", taxid=1, accession="GCA_1.1",
                    files={"input":f}, config={}, workflow_sha="abc", generated_at="fixed")
     assert json.loads(out.read_text())["schema_version"] == "1.0.0"
+
+
+def test_download_record_captures_bundle_assets_and_resolved_accession(tmp_path):
+    import zipfile
+
+    extracted = tmp_path / "extracted"
+    data = extracted / "ncbi_dataset" / "data"
+    data.mkdir(parents=True)
+    report = data / "data_report.json"
+    report.write_text(
+        json.dumps({"reports": [{"assembly_info": {"assembly_accession": "GCA_123.1"}}]})
+    )
+    genome = data / "GCA_123.1" / "genomic.fna"
+    genome.parent.mkdir()
+    genome.write_text(">chr1\\nACGT\\n")
+    bundle = tmp_path / "bundle.zip"
+    with zipfile.ZipFile(bundle, "w") as archive:
+        archive.write(report, "ncbi_dataset/data/data_report.json")
+        archive.write(genome, "ncbi_dataset/data/GCA_123.1/genomic.fna")
+
+    record_path = tmp_path / "download_provenance.json"
+    record = write_download_record(
+        record_path,
+        bundle_path=bundle,
+        extracted_dir=extracted,
+        requested_accession=None,
+        taxid=123,
+        download_started_at="2026-01-01T00:00:00+00:00",
+        download_completed_at="2026-01-01T00:01:00+00:00",
+    )
+    assert record["bundle"]["sha256"] == sha256_file(bundle)
+    assert record["assets"]["ncbi_dataset/data/GCA_123.1/genomic.fna"]["bytes"] == 11
+    assert record["resolved_assembly_accession"] == "GCA_123.1"
+    assert json.loads(record_path.read_text()) == record
+
+
+def test_manifest_includes_download_provenance(tmp_path):
+    source = tmp_path / "input.fa"
+    source.write_text(">x\\nACGT\\n")
+    download = {
+        "download_completed_at": "fixed",
+        "resolved_assembly_accession": "GCA_123.1",
+        "assets": {"genome.fna": {"sha256": "abc", "bytes": 8}},
+    }
+    manifest = build_manifest(
+        group="target",
+        taxid=123,
+        accession=None,
+        files={"genome": source},
+        config={"threads": 2},
+        workflow_sha="abc",
+        generated_at="fixed",
+        download_record=download,
+    )
+    assert manifest["assembly"]["resolved_assembly_accession"] == "GCA_123.1"
+    assert manifest["download"] == download
