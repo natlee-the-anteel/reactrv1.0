@@ -31,13 +31,15 @@ def test_sequence_comparison_positive_and_negative_controls():
 
 
 def test_translation_qc_reports_frame_internal_stop_and_partial_completeness():
-    rows = translation_qc({"partial": "ATGGAA", "bad": "ATGTAAAAA"},
+    rows = translation_qc({"partial": "ATGGAA", "bad": "ATGTAAAAA", "frame": "ATGAA"},
                            {"partial": "ME", "bad": "M*K"}, {"partial"})
     by_id = {row["id"]: row for row in rows}
     assert by_id["partial"]["status"] == "ok"
     assert by_id["partial"]["terminal_completeness_assessable"] is False
     assert by_id["bad"]["internal_stop_codons"] == 1
     assert by_id["bad"]["status"] == "internal_stop"
+    assert by_id["frame"]["frame_remainder"] == 2
+    assert by_id["frame"]["status"] == "frame_issue"
 
 
 def test_mapping_reports_unmapped_and_conflicting_ids(tmp_path):
