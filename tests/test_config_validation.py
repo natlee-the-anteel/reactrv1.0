@@ -10,6 +10,7 @@ from config_validation import validate_user_config
 
 VALID = {
     "taxon_ids": {"target": 123, "base": 456},
+    "allow_taxon_discovery": True,
     "queries": {"DELLA": ">seq1\nMKK"},
     "mcscanx": {"s": 5, "g": -1, "m": 25, "e": 1e-5},
 }
@@ -54,4 +55,10 @@ def test_missing_species_selectors_are_rejected():
 def test_missing_mcscanx_section_is_rejected():
     config = {key: value for key, value in VALID.items() if key != "mcscanx"}
     with pytest.raises(ValueError, match="missing 'mcscanx'"):
+        validate_user_config(config)
+
+
+def test_taxon_discovery_requires_explicit_opt_in():
+    config = {**VALID, "allow_taxon_discovery": False}
+    with pytest.raises(ValueError, match="explicit NCBI assembly_accessions"):
         validate_user_config(config)
