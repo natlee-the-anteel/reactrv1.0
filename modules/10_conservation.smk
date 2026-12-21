@@ -3,7 +3,7 @@
 # Purpose: Conservation analysis and KaKs calculations
 # ============================================================================
 
-rule calculate_conservation_and_kaks_input:
+checkpoint calculate_conservation_and_kaks_input:
     input:
         wgd=config["mcscanx_wgd_pairs"],
         unique=config["unique_pairs"]

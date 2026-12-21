@@ -7,7 +7,7 @@ rule setup_output:
     output:
         touch(config["setup_marker"])
     shell:
-        "rm -rf outputs/ && mkdir -p $(dirname {output}) && touch {output}"
+        "mkdir -p $(dirname {output})"
 
 rule generate_query_fasta:
     output:

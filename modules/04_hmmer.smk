@@ -115,13 +115,14 @@ rule run_hmmer:
         hmmscan --cpu 8 --tblout {output.out} {input.pfam_db} {input.fasta}
         """
 
-rule split_by_domain:
+checkpoint split_by_domain:
     input:
         hmmer_tbl=config["hmmer_scan"],
         combined_fasta=config["combo_hits"],
         query_fasta=config["secondary_query"]
     output:
-        done=config["hmmer_done"]
+        done=config["hmmer_done"],
+        manifest=config["domain_manifest"]
     run:
         import os
         import re
@@ -196,6 +197,14 @@ rule split_by_domain:
 
         with open(output.done, "w") as f:
             f.write("done\n")
+        os.makedirs(os.path.dirname(output.manifest), exist_ok=True)
+        generated_domains = sorted({
+            os.path.splitext(os.path.basename(filename))[0]
+            for filename in glob(os.path.join(domain_dir, "*.fasta"))
+        })
+        with open(output.manifest, "w") as f:
+            for domain in generated_domains:
+                f.write(domain + "\n")
 
 rule split_query_by_domain:
     input:
