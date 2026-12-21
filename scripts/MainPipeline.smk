@@ -25,6 +25,18 @@ include: "../modules/12_crispr.smk"
 # MAIN AGGREGATION RULE
 # ============================================================================
 
+rule discover_domain_outputs:
+    input:
+        lambda wildcards: checkpoint_domain_outputs(wildcards)
+    output:
+        touch("output/{query}/.domain_analysis_done")
+
+rule discover_pair_outputs:
+    input:
+        lambda wildcards: checkpoint_pair_outputs(wildcards)
+    output:
+        touch("output/{query}/.pair_analysis_done")
+
 rule all:
     input:
         # Setup and query generation (per query)
@@ -44,26 +56,7 @@ rule all:
         expand(config["sort_marker"], query=QUERIES),
         expand(config["sort_text"], query=QUERIES),
         
-        # Per-domain outputs: Compute dynamically per query
-        *[expand(config["meme_xml"], query=q, domain=get_domains(q)) for q in QUERIES],
-        *[expand(config["msa_aligned"], query=q, domain=get_domains(q)) for q in QUERIES],
-        *[expand(config["tree"], query=q, domain=get_domains(q)) for q in QUERIES],
-        *[expand(config["domain_cds"], query=q, domain=get_domains(q)) for q in QUERIES],
-        *[expand(config["first_property"], query=q, domain=get_domains(q)) for q in QUERIES],
-        *[expand(config["gmap_annotation"], query=q, domain=get_domains(q)) for q in QUERIES],
-        *[expand(config["primers"], query=q, domain=get_domains(q), ptype=["cloning", "validation", "qpcr"]) for q in QUERIES],
-        *[expand(config["annotations"], query=q, domain=get_domains(q)) for q in QUERIES],
-        *[expand(config["select_genes"], query=q, domain=get_domains(q)) for q in QUERIES],
-        *[expand(config["promoters"], query=q, domain=get_domains(q)) for q in QUERIES],
-        *[expand(config["promoter_meme"], query=q, domain=get_domains(q)) for q in QUERIES],
-        *[expand(config["crispr"], query=q, domain=get_domains(q)) for q in QUERIES],
-        
-        # Pairs/conservation analysis
-        *[expand(config["pairs_to_run"], query=q) for q in QUERIES],
-        *[expand(config["pair_cds"], query=q, pair=get_pair_names(q)) for q in QUERIES],
-        *[expand(config["cds_align"], query=q, pair=get_pair_names(q)) for q in QUERIES],
-        *[expand(config["ka/ks"], query=q, pair=get_pair_names(q)) for q in QUERIES],
-        *[expand(config["chromosome_map"], query=q, domain=get_domains(q)) for q in QUERIES],
-        *[expand(config["gene_structure"], query=q, domain=get_domains(q)) for q in QUERIES],
-        *[expand(config["extra_properties"], query=q, domain=get_domains(q)) for q in QUERIES],
+        # Dynamic checkpoints expand downstream jobs after each generator completes.
+        expand("output/{query}/.domain_analysis_done", query=QUERIES),
+        expand("output/{query}/.pair_analysis_done", query=QUERIES),
         

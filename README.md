@@ -122,7 +122,7 @@ Edit the taxonomy IDs in the /config.yaml (and the asssembly accession number if
 To change the protein query:
 Edit or in query protein fasta(s) from the base genome, in the top of the /config.yaml, then rerun the MainPipeline.smk
 
-After the snakemake job finishes (shows x out of x jobs complete in terminal, or the .smakemake/logs), you can run it once again.The reason why you have to rerun it is because this is meant to be a way for you to get an estimate of the jobs and time that it will take for the following command to run. Usually, the first MainPipeline run will be a bit more static in terms of amount of jobs it runs. However, the second iteration which has the brunt of the analysis (domain sorted analysis), will scale with the number of domains and proteins identified. It's suggested that you take a look at output/hmmer/domains to do a quick check to make sure that everything's reasonable and ready to proceed. 
+The default `Snakefile` schedules data preparation, HMMER domain discovery, and downstream domain/pair jobs in one Snakemake DAG. Domain and pair manifests are query-scoped checkpoints, so fresh and resumed runs discover only outputs produced for the current query; empty manifests produce no dynamic downstream jobs. The stage-specific `scripts/LoadDatasets.smk` and `scripts/MainPipeline.smk` entrypoints remain available for separate execution.
 
 Format Instructions
 -----------------------------------------------------

@@ -13,6 +13,10 @@ import re
 # Load configuration
 configfile: "config.yaml"
 
+import sys
+sys.path.insert(0, os.path.abspath("bin"))
+from dynamic_discovery import read_domain_manifest, read_pair_manifest
+
 # Global variables
 GROUPS = ["target", "base"]
 GENOME = ["target_base"]
@@ -27,26 +31,43 @@ def get_queries():
 
 QUERIES = get_queries()
 
-def get_domains(query):
-    """Get domains for a specific query."""
-    from glob import glob
-    import os
-    pattern = config["output_domains"].format(query=query)
-    return [os.path.splitext(os.path.basename(f))[0] for f in glob(pattern)]
+def checkpoint_domain_outputs(wildcards):
+    """Resolve every domain-dependent output for one query after domain discovery."""
+    checkpoint_output = checkpoints.split_by_domain.get(query=wildcards.query).output[0]
+    manifest = config["domain_manifest"].format(query=wildcards.query)
+    outputs = []
+    for domain in read_domain_manifest(manifest):
+        outputs.extend([
+            config["meme_xml"].format(query=wildcards.query, domain=domain),
+            config["msa_aligned"].format(query=wildcards.query, domain=domain),
+            config["tree"].format(query=wildcards.query, domain=domain),
+            config["domain_cds"].format(query=wildcards.query, domain=domain),
+            config["first_property"].format(query=wildcards.query, domain=domain),
+            config["gmap_annotation"].format(query=wildcards.query, domain=domain),
+            config["annotations"].format(query=wildcards.query, domain=domain),
+            config["select_genes"].format(query=wildcards.query, domain=domain),
+            config["promoters"].format(query=wildcards.query, domain=domain),
+            config["promoter_meme"].format(query=wildcards.query, domain=domain),
+            config["crispr"].format(query=wildcards.query, domain=domain),
+            config["chromosome_map"].format(query=wildcards.query, domain=domain),
+            config["gene_structure"].format(query=wildcards.query, domain=domain),
+            config["extra_properties"].format(query=wildcards.query, domain=domain),
+        ])
+        outputs.extend([
+            config["primers"].format(query=wildcards.query, domain=domain, ptype=ptype)
+            for ptype in ("cloning", "validation", "qpcr")
+        ])
+    return outputs
 
-def get_pair_names(query):
-    """Get pair names for a specific query."""
-    import os
-    pairs_file = config["filtered_pairs"].format(query=query)
-    if os.path.exists(pairs_file):
-        pairs = []
-        with open(pairs_file) as f:
-            next(f)  # skip header
-            for line in f:
-                parts = line.strip().split('\t')
-                if len(parts) == 2:
-                    pairs.append(f"{parts[0]}_vs_{parts[1]}")
-        return pairs
-    else:
-        print(f"Warning: {pairs_file} not found, returning empty list.")
-        return []
+def checkpoint_pair_outputs(wildcards):
+    """Resolve every pair-dependent output for one query after pair discovery."""
+    checkpoint_output = checkpoints.calculate_conservation_and_kaks_input.get(query=wildcards.query).output.pair_list
+    outputs = []
+    for pair in read_pair_manifest(str(checkpoint_output)):
+        outputs.extend([
+            config["pair_cds"].format(query=wildcards.query, pair=pair),
+            config["cds_align"].format(query=wildcards.query, pair=pair),
+            config["ka/ks"].format(query=wildcards.query, pair=pair),
+        ])
+    outputs.append(config["pairs_to_run"].format(query=wildcards.query))
+    return outputs
