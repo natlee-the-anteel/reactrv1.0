@@ -33,7 +33,8 @@ rule build_gff_db:
                 force=True,
                 verbose=False
             )
-            print(f"[{wildcards.group}] Successfully built database with {len(db.conn.execute('SELECT COUNT(*) FROM features').fetchone())} features")
+            feature_count = db.conn.execute("SELECT COUNT(*) FROM features").fetchone()[0]
+            print(f"[{wildcards.group}] Successfully built database with {feature_count} features")
         except Exception as e:
             print(f"[{wildcards.group}] Error building database: {e}")
             raise

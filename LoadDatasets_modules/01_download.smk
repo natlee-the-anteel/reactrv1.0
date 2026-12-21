@@ -116,34 +116,8 @@ rule download_and_extract_data:
         headers = [line for line in lines if line.startswith("#")]
         body = [line for line in lines if not line.startswith("#")]
 
-        def gff_sort_key(line):
-            parts = line.split('\t')
-            if len(parts) < 9: return ('', 0, 0, 0)  # Safety
-            chrom = parts[0]
-            start = int(parts[3])
-            end = int(parts[4])
-            ftype = parts[2]
-
-            # Define explicit type priority so that `gene` always comes before
-            # `mRNA`, and `mRNA` before `exon`/`CDS`. This prevents child
-            # features being listed before their parents which can break
-            # downstream parsers (e.g. BCBio's remap_id) for split/trans-
-            # spliced genes.
-            if ftype == 'gene':
-                type_prio = 0
-            elif ftype == 'mRNA':
-                type_prio = 1
-            else:
-                type_prio = 2
-
-            length = end - start
-
-            # Sort by: chrom, start, type priority (gene->mRNA->others),
-            # then by descending length to keep longer parent features before
-            # shorter ones when type is equal.
-            return (chrom, start, type_prio, -length)
-
-        body.sort(key=gff_sort_key)
+        from gff_utils import sort_gff3_lines
+        body = sort_gff3_lines(body)
 
         # Collapse multi-part `gene` entries (e.g., trans-spliced genes)
         # into a single gene spanning min(start)..max(end). This ensures
@@ -188,7 +162,9 @@ rule download_and_extract_data:
                 new_line = '\t'.join([chrom, src, 'gene', str(minstart), str(maxend), score, str(strand), '.', attrs])
                 new_genes.append(new_line)
 
-        new_body = new_genes + others
+        # Consolidation changes gene coordinates and appends the new records, so
+        # sort the final records again to keep coordinate order deterministic.
+        new_body = sort_gff3_lines(new_genes + others)
 
         with open(output.annotation, 'w') as fout:
             fout.writelines(headers)
