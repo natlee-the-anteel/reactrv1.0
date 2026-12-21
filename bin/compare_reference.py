@@ -98,9 +98,12 @@ def compare(predictions: list[dict[str, str]], reference: list[dict[str, str]],
     fn = ref_eval - pred_eval
     precision = len(tp) / len(pred_eval) if pred_eval else None
     recall = len(tp) / len(ref_eval) if ref_eval else None
-    f1 = (2 * precision * recall / (precision + recall)
-          if precision is not None and recall is not None and precision + recall else
-          (0.0 if precision == 0 or recall == 0 else None))
+    if precision is None or recall is None:
+        f1 = None
+    elif precision + recall:
+        f1 = 2 * precision * recall / (precision + recall)
+    else:
+        f1 = 0.0
     return {
         "schema_version": SCHEMA_VERSION,
         "metric": "gene_family_assignment_pair_micro",
