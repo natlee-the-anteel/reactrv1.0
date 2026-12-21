@@ -1,0 +1,8 @@
+schema_version: "1.0.0"
+queries:
+  - name: DELLA
+    fasta: queries/della.faa
+    comparisons: [blueberry_vs_arabidopsis, blueberry_vs_tomato]
+  - name: HAM
+    fasta: queries/ham.faa
+    comparisons: [blueberry_vs_arabidopsis]

@@ -1,0 +1,11 @@
+schema_version: "1.0.0"
+species:
+  - name: blueberry
+    taxid: "2229202"
+    assembly_accession: GCA_020921065.1
+  - name: arabidopsis
+    taxid: "3702"
+    assembly_accession: GCA_000001735.2
+  - name: tomato
+    taxid: "4081"
+    assembly_accession: GCA_018735085.1
