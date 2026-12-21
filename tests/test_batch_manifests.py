@@ -94,5 +94,11 @@ def test_cache_completion_is_checksum_gated_and_resumable(tmp_path):
     publish_cache_metadata(metadata, "fingerprint", {"pairs": output})
     assert cache_is_reusable(metadata, "fingerprint")
     assert not cache_is_reusable(metadata, "different")
+
+    # A missing output invalidates the completion record; it must be regenerated.
     output.unlink()
-    assert cache_is_reusable(metadata, "fingerprint")
+    assert not cache_is_reusable(metadata, "fingerprint")
+
+    # Recreated output with different bytes must also fail checksum validation.
+    output.write_text("gene_a\tgene_b\nchanged\tcontent\n")
+    assert not cache_is_reusable(metadata, "fingerprint")
