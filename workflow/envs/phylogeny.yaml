@@ -1,0 +1,10 @@
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12.10
+  - muscle=5.3
+  - iqtree=3.0.1
+  - meme=5.5.9
+  - pal2nal=14.1
+  - paml=4.10.9
