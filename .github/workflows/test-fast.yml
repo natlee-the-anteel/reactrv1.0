@@ -39,56 +39,14 @@ jobs:
       - name: Check development runtime matches supported Snakemake version
         run: python -c 'import snakemake; assert snakemake.__version__ == "8.25.5", snakemake.__version__'
 
-      - name: Check lint
-        run: ruff check --select E4,E7,E9,F bin/config_validation.py tests/test_offline_regressions.py
+      - name: Run one-command quick validation
+        run: python bin/validate_reactr.py --profile quick
 
-      - name: Check regression test formatting
-        run: ruff format --check tests/test_offline_regressions.py
-
-      - name: Run offline unit and regression tests
-        run: python -m pytest -q --junitxml=pytest-results.xml | tee pytest.log
-
-      - name: Validate root and catalog configurations
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import sys
-          import yaml
-          sys.path.insert(0, "bin")
-          from config_validation import validate_user_config
-          root = yaml.safe_load(Path("config.yaml").read_text())
-          catalog = yaml.safe_load(Path("config/config.yaml").read_text())
-          assert root == catalog, "root config.yaml and config/config.yaml must match"
-          validate_user_config(root)
-          validate_user_config(catalog)
-          PY
-
-      - name: Generate catalog rulegraph
-        run: snakemake -s workflow/Snakefile -c 1 -d .test --forceall --rulegraph
-
-      - name: Execute deterministic catalog fixture
-        run: |
-          snakemake -s .test/fixture/Snakefile -c 1 -d .test/fixture --forceall
-          test "$(cat .test/fixture/results/summary.txt)" = "2"
-
-      - name: Execute independent offline regression fixture
-        run: |
-          mkdir -p "$RUNNER_TEMP/reactr-offline"
-          snakemake \
-            --snakefile tests/fixtures/offline/Snakefile \
-            --directory "$RUNNER_TEMP/reactr-offline" \
-            --config fixture_root="$GITHUB_WORKSPACE/tests/fixtures/offline" \
-            --cores 1 --printshellcmds
-          test -s "$RUNNER_TEMP/reactr-offline/results/fixture-summary.txt"
-
-      - name: Upload test diagnostics
+      - name: Upload validation reports and logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: fast-validation-diagnostics
+          name: reactr-validation-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: warn
           retention-days: 14
-          path: |
-            pytest.log
-            pytest-results.xml
-            .pytest_cache/
+          path: validation-results/
