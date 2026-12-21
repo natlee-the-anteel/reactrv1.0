@@ -7,6 +7,12 @@ assembly_accessions:
   target: GCA_020921065.1 #blueberry
   base: GCA_000001735.2               #Arabidopsis thaliana TAIR10 (2009)
 
+# Optional phylogeny controls; outgroup must match an alignment FASTA identifier.
+phylogeny:
+  trimming:
+    enabled: false
+  outgroup: ""
+
 allow_taxon_discovery: false  # set true only for exploratory runs without an explicit accession
 database_versions: {}  # e.g. { pfam: '39.0' }
 
