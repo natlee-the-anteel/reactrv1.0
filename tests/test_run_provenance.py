@@ -38,7 +38,7 @@ def test_download_record_captures_bundle_assets_and_resolved_accession(tmp_path)
     )
     genome = data / "GCA_123.1" / "genomic.fna"
     genome.parent.mkdir()
-    genome.write_text(">chr1\\nACGT\\n")
+    genome.write_text(">chr1\nACGT\n")
     bundle = tmp_path / "bundle.zip"
     with zipfile.ZipFile(bundle, "w") as archive:
         archive.write(report, "ncbi_dataset/data/data_report.json")
@@ -62,7 +62,7 @@ def test_download_record_captures_bundle_assets_and_resolved_accession(tmp_path)
 
 def test_manifest_includes_download_provenance(tmp_path):
     source = tmp_path / "input.fa"
-    source.write_text(">x\\nACGT\\n")
+    source.write_text(">x\nACGT\n")
     download = {
         "download_completed_at": "fixed",
         "resolved_assembly_accession": "GCA_123.1",
