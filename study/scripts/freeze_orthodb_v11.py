@@ -164,7 +164,7 @@ def taxon_members(payload: dict[str, Any]) -> dict[int, list[str]]:
         if not isinstance(organism, dict):
             raise ValueError(f"Missing organism metadata in /orthologs record {index}")
         organism_id = str(organism.get("id", "")).strip()
-        match = re.fullmatch(r"(\\d+)_\\d+", organism_id)
+        match = re.fullmatch(r"(\d+)_\d+", organism_id)
         if not match:
             raise ValueError(f"Invalid OrthoDB organism ID in /orthologs record {index}: {organism_id!r}")
         taxid = int(match.group(1))
