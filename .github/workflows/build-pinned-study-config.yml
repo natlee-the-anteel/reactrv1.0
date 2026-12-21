@@ -5,6 +5,8 @@ on:
     branches: [study/issue-86-pinned-config]
     paths:
       - "study/scripts/prepare_study_config.py"
+      - "study/tests/**"
+      - "Snakefile"
       - "study/manifests/**"
       - "study/data/processed/**"
       - "config/config.yaml"
@@ -43,6 +45,9 @@ jobs:
 
       - name: Install validation and workflow dependencies
         run: python -m pip install -r dev/requirements-dev.txt
+
+      - name: Test pinned study configuration regressions
+        run: python -m pytest -q study/tests/test_prepare_study_config.py tests/test_study_config.py
 
       - name: Generate, validate, and dry-run the fixed study
         run: python study/scripts/prepare_study_config.py --run-dry-run
