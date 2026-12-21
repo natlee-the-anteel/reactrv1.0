@@ -94,8 +94,8 @@ class Runner:
             handle.write("check\tstatus\trequired\tduration_seconds\tmessage\tlog_file\n")
             for check in self.checks:
                 fields=[check["name"],check["status"],str(check["required"]),str(check["duration_seconds"]),
-                        check["message"].replace("\\t"," ").replace("\\n"," "),check["log_file"] or ""]
-                handle.write("\\t".join(fields)+"\\n")
+                        check["message"].replace("\t"," ").replace("\n"," "),check["log_file"] or ""]
+                handle.write("\t".join(fields)+"\n")
         lines=["# REACTR validation report","",f"- Overall: **{overall}**",f"- Profile: {self.profile}",
           f"- Started: {started}",f"- Duration: {elapsed:.2f}s",f"- Commit: {commit or 'unavailable'}",
           f"- Working tree dirty: {dirty}",f"- Configuration SHA-256: {report['configuration_sha256'] or 'unavailable'}",
