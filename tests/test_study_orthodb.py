@@ -56,3 +56,9 @@ def test_invalid_or_empty_fasta_is_rejected():
         module.parse_fasta("not fasta")
     with pytest.raises(ValueError):
         module.parse_fasta(">bad\nMPEP*X\n")
+
+
+def test_incomplete_proteins_are_not_representative_candidates():
+    assert module.is_complete_sequence("MPEPTIDE", "3702_0:000001 description")
+    assert not module.is_complete_sequence("MPEPXIDE", "3702_0:000001 description")
+    assert not module.is_complete_sequence("MPEPTIDE", "3702_0:000001 partial protein")
