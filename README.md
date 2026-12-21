@@ -15,6 +15,18 @@ REACTR is a modular bioinformatics pipeline that automates exploration and analy
 
 The submitted query proteins are searched against the target proteome. Filtered, genuine BLAST rows are retained for downstream processing; empty result sets are valid and fabricated hits are never generated. See [target-side BLAST documentation](docs/target_blast.md) for the thresholds and validation behavior.
 
+### HMMER result status
+
+The query-level HMMER status artifact is written to
+`output/{query}/domain_sorted/query_hmmer/SKIPPED` as JSON. Its
+`status` field is one of `success`, `no_hit`, `skipped`, or `failed`;
+an optional `reason` explains non-success outcomes. Empty or filtered-away
+queries are marked `skipped`, a completed scan with no Pfam matches is
+`no_hit`, and execution errors are marked `failed` before being re-raised.
+The input query FASTA is never rewritten. Domain FASTAs are produced within
+the query-scoped checkpoint output directory; workflow rules do not sweep
+existing shared output directories.
+
 ### CDS sequence semantics
 
 The sequence files produced by REACTR are spliced coding DNA (CDS), not full-length mRNA: UTRs and non-coding transcript exons are not included. Dataset-level outputs are written to `data/genome/{group}/cds_sequences.fasta`; domain-selected outputs are written to `output/{query}/domain_sorted/cds/{domain}/cds.fasta`. See [CDS reconstruction semantics](docs/cds_reconstruction.md) for strand order, GFF3 phase handling, and migration notes.
