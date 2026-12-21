@@ -2,13 +2,9 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - python=3.12.10
-  - biopython=1.85
   - blast=2.16.0
   - bedtools=2.31.1
   - samtools=1.22
   - hmmer=3.4
   - diamond=2.1.12
   - gffread=0.12.7
-  - gffutils=0.13
-  - ncbi-datasets-cli=18.30.1
