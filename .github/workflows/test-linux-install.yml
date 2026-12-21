@@ -10,6 +10,19 @@ on:
       - modules/**
       - LoadDatasets_modules/**
       - tests/**
+      - Snakefile
+      - config.yaml
+      - config/**
+      - bin/**
+      - scripts/**
+      - workflow/Snakefile
+      - workflow/schemas/**
+      - workflow/envs/**
+      - modules/**
+      - LoadDatasets_modules/**
+      - setup.sh
+      - environment.yaml
+      - tests/**
       - .github/workflows/test-linux-install.yml
   pull_request:
     branches: [main]
@@ -19,6 +32,19 @@ on:
       - workflow/envs/**
       - modules/**
       - LoadDatasets_modules/**
+      - tests/**
+      - Snakefile
+      - config.yaml
+      - config/**
+      - bin/**
+      - scripts/**
+      - workflow/Snakefile
+      - workflow/schemas/**
+      - workflow/envs/**
+      - modules/**
+      - LoadDatasets_modules/**
+      - setup.sh
+      - environment.yaml
       - tests/**
       - .github/workflows/test-linux-install.yml
   schedule:
