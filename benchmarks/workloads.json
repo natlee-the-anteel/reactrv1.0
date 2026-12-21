@@ -1,9 +1,46 @@
 {
- "schema_version":"1.0",
- "description":"Workload slots are blocked until exact inputs and checksums are approved.",
- "workloads":[
-  {"id":"small","scale":"small","status":"blocked","reason":"OrthoDB v11 ortholog-group export and exact inputs are not yet checksum-pinned; see docs/reference_benchmarks.md.","target_accession":"GCF_000001735.4","base_accession":"GCF_001433935.1","inputs":{},"command":["snakemake","-s","workflow/Snakefile","--use-conda","--cores","2","--configfile","{repo}/config/config.yaml","--directory","{output_dir}"]},
-  {"id":"medium","scale":"medium","status":"blocked","reason":"OrthoDB v11 ortholog-group export and exact inputs are not yet checksum-pinned; see docs/reference_benchmarks.md.","target_accession":"GCF_000001735.4","base_accession":"GCF_001433935.1","inputs":{},"command":["snakemake","-s","workflow/Snakefile","--use-conda","--cores","4","--configfile","{repo}/config/config.yaml","--directory","{output_dir}"]},
-  {"id":"large","scale":"large","status":"blocked","reason":"OrthoDB v11 ortholog-group export and exact inputs are not yet checksum-pinned; see docs/reference_benchmarks.md.","target_accession":"GCF_000001735.4","base_accession":"GCF_001433935.1","inputs":{},"command":["snakemake","-s","workflow/Snakefile","--use-conda","--cores","8","--configfile","{repo}/config/config.yaml","--directory","{output_dir}"]}
- ]
+  "schema_version": "1.1",
+  "description": "Small, medium, and large Arabidopsis-rice workloads. All runs use the same four-core allocation. Workloads remain blocked until the exact OrthoDB query-family export and all input checksums are frozen and approved.",
+  "execution": {
+    "cores": 4,
+    "replicates": 3,
+    "target_accession": "GCF_000001735.4",
+    "base_accession": "GCF_001433935.1",
+    "software_and_thresholds": "Use the same repository revision, conda environments, software versions, config, and scientific thresholds for every scale; record resolved versions and config in each raw run record."
+  },
+  "workloads": [
+    {
+      "id": "small",
+      "scale": "small",
+      "requested_query_families": 1,
+      "status": "blocked",
+      "reason": "The OrthoDB v11 ortholog-group export and exact input files are not yet exported, checksum-pinned, and approved; see docs/reference_benchmarks.md. Do not run or report measurements until frozen.",
+      "target_accession": "GCF_000001735.4",
+      "base_accession": "GCF_001433935.1",
+      "inputs": {},
+      "command": ["snakemake", "-s", "workflow/Snakefile", "--use-conda", "--cores", "4", "--configfile", "{repo}/config/config.yaml", "--directory", "{output_dir}"]
+    },
+    {
+      "id": "medium",
+      "scale": "medium",
+      "requested_query_families": 5,
+      "status": "blocked",
+      "reason": "The OrthoDB v11 ortholog-group export and exact input files are not yet exported, checksum-pinned, and approved; see docs/reference_benchmarks.md. Do not run or report measurements until frozen.",
+      "target_accession": "GCF_000001735.4",
+      "base_accession": "GCF_001433935.1",
+      "inputs": {},
+      "command": ["snakemake", "-s", "workflow/Snakefile", "--use-conda", "--cores", "4", "--configfile", "{repo}/config/config.yaml", "--directory", "{output_dir}"]
+    },
+    {
+      "id": "large",
+      "scale": "large",
+      "requested_query_families": 20,
+      "status": "blocked",
+      "reason": "The OrthoDB v11 ortholog-group export and exact input files are not yet exported, checksum-pinned, and approved; if fewer than 20 qualifying groups exist, use all qualifying groups and label the reduced workload. See docs/reference_benchmarks.md. Do not run or report measurements until frozen.",
+      "target_accession": "GCF_000001735.4",
+      "base_accession": "GCF_001433935.1",
+      "inputs": {},
+      "command": ["snakemake", "-s", "workflow/Snakefile", "--use-conda", "--cores", "4", "--configfile", "{repo}/config/config.yaml", "--directory", "{output_dir}"]
+    }
+  ]
 }
