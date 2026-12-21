@@ -42,6 +42,18 @@ def validate_user_config(config: Mapping) -> None:
                 "or 'taxon_ids'."
             )
 
+    if config.get("allow_taxon_discovery", False) is not True:
+        accessions = config.get("assembly_accessions", {})
+        if not isinstance(accessions, Mapping):
+            raise ValueError("config.yaml: 'assembly_accessions' must be a mapping.")
+        missing = [species for species in ("target", "base") if not accessions.get(species)]
+        if missing:
+            raise ValueError(
+                "config.yaml: explicit NCBI assembly_accessions are required for "
+                + ", ".join(missing)
+                + "; set allow_taxon_discovery: true only for exploratory taxon-based runs."
+            )
+
     queries = _require_mapping(config, "queries")
     if not queries:
         raise ValueError("config.yaml: 'queries' must contain at least one named FASTA query.")
