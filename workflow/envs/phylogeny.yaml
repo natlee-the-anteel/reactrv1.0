@@ -3,4 +3,5 @@ channels:
   - bioconda
 dependencies:
   - muscle=5.3
+  - trimal=1.4.1
   - kakscalculator2=2.0.1
