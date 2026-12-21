@@ -13,7 +13,6 @@ import hashlib
 import json
 import re
 import sys
-from collections import defaultdict
 from pathlib import Path
 from typing import Iterable
 
@@ -75,12 +74,10 @@ def canonical_id(value: str, aliases: dict[str, str], isoform_pattern: str | Non
 def assignment_pairs(rows: Iterable[dict[str, str]], aliases: dict[str, str],
                      isoform_pattern: str | None) -> tuple[set[tuple[str, str]], set[str]]:
     pairs: set[tuple[str, str]] = set()
-    families_by_gene: dict[str, set[str]] = defaultdict(set)
     for row in rows:
         gene = canonical_id(row["gene_id"], aliases, isoform_pattern)
         family = row["family_id"].strip()
         pairs.add((gene, family))
-        families_by_gene[gene].add(family)
     # Multiple family memberships for one gene are valid one-to-many
     # relationships and must be retained, not mislabeled as ambiguity.
     return pairs, set()
@@ -125,13 +122,13 @@ def compare(predictions: list[dict[str, str]], reference: list[dict[str, str]],
             "gene_ids": "Exact match after explicit alias-table lookup; no implicit version stripping.",
             "isoforms": "Preserved by default; optional user-supplied regex collapses IDs before matching.",
             "families": "Exact family_id match; multiple family assignments are retained as pairs.",
-            "ambiguity": "Genes assigned to multiple families on either side are excluded from pair metrics and listed.",
+            "ambiguity": "Conflicting alias definitions are rejected; one-to-many family memberships remain valid pairs.",
             "unit": "Unique (canonical_gene_id, family_id) pairs; micro-averaged.",
         },
         "limitations": [
             "Reference annotations may be incomplete, outdated, or taxonomically mismatched.",
             "Precision/recall quantify assignment agreement, not biological correctness.",
-            "Ambiguous genes are excluded rather than forced into a single family.",
+            "Conflicting alias definitions stop comparison and require a curated alias table.",
         ],
     }
 
