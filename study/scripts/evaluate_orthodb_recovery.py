@@ -101,10 +101,9 @@ def evaluate(predictions_path: Path, mapping_path: Path, reference_map_path: Pat
     prediction_sets: dict[str, set[str]] = defaultdict(set)
     prediction_exceptions: list[dict[str, str]] = []
     prediction_records: list[dict[str, str]] = []
-    seen_prediction_rows: Counter[str] = Counter()
+    seen_prediction_rows: Counter[str] = Counter(r["prediction_id"] for r in predictions if r["prediction_id"])
     for row in predictions:
         pid, family = row["prediction_id"], row["family_id"]
-        seen_prediction_rows[pid] += 1
         if not all(row.get(k) for k in PREDICTION_COLUMNS):
             prediction_exceptions.append({"category": "missing_prediction_provenance",
                 "family_id": family, "identifier": pid,
@@ -153,14 +152,16 @@ def evaluate(predictions_path: Path, mapping_path: Path, reference_map_path: Pat
     total_fp = sum(r["fp"] for r in per_group)
     total_fn = sum(r["fn"] for r in per_group)
     micro = scores(total_tp, total_fp, total_fn)
-    valid_f1 = [r["f1"] for r in per_group if r["f1"] is not None]
+    valid_f1 = [r["f1"] if r["f1"] is not None else 0.0 for r in per_group]
+    # Undefined per-group precision (no predictions) is treated as zero for
+    # macro averaging, matching the explicit zero-division convention.
     macro = {
-        "precision": sum(r["precision"] for r in per_group if r["precision"] is not None) /
-                     sum(r["precision"] is not None for r in per_group) if per_group and any(r["precision"] is not None for r in per_group) else None,
-        "recall": sum(r["recall"] for r in per_group if r["recall"] is not None) /
-                  sum(r["recall"] is not None for r in per_group) if per_group and any(r["recall"] is not None for r in per_group) else None,
+        "precision": sum(r["precision"] if r["precision"] is not None else 0.0
+                         for r in per_group) / len(per_group) if per_group else None,
+        "recall": sum(r["recall"] if r["recall"] is not None else 0.0
+                      for r in per_group) / len(per_group) if per_group else None,
         "f1": sum(valid_f1) / len(valid_f1) if valid_f1 else None,
-        "groups_with_defined_f1": len(valid_f1),
+        "zero_division": 0,
     }
     prediction_ids = {r["prediction_id"] for r in predictions if r["prediction_id"]}
     mapped_ids = {r["prediction_id"] for r in prediction_records}
