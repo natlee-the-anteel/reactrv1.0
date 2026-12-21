@@ -103,6 +103,11 @@ def test_installer_bootstraps_conda_and_creates_rule_envs() -> None:
     assert 'PFAM_VERSION="39.0"' in script
     assert "md5_checksums" in script
     assert "ftp.funet.fi/pub/mirrors/ftp.sanger.ac.uk" in script
+    assert "--retry 5 --retry-all-errors --retry-delay 10" in script
+    assert "--connect-timeout 30" in script
+    assert "curl_args+=(--continue-at -)" in script
+    assert 'download_pfam_file "Pfam-A.hmm.gz" "$TMP_GZ" "1"' in script
+    assert 'rm -f "$destination"' in script
     assert 'MC_COMMIT="80282092163088f1315e5bc9d45707771f30287d"' in script
     assert "FlashFry/releases/download/1.15/" in script
     assert "PFAM_INDEXES=" in script
