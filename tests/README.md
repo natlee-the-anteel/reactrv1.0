@@ -34,3 +34,8 @@ Run the complete offline quick profile from the repository root with `python bin
 The suite includes deterministic tests for FASTA/GFF3 and CDS reconstruction, BLAST outfmt-6 parsing (including no-hit and malformed-input states), species-scoped identifiers and GFF3 hierarchy, MCScanX/collinearity helpers, configuration validation, provenance, archive safety, scientific QC, catalog metadata, and installer wiring. Workflow fixtures check small local DAG behavior without calling NCBI or running the full scientific toolchain.
 
 These checks validate parsing, transformations, configuration contracts, and selected workflow wiring. They do not establish biological correctness against representative real genomes, validate every external tool installation, or replace a full real-data run. The full pipeline remains a separate manually triggered workflow because it downloads reference data and consumes substantial time, disk, and compute resources.
+
+
+## Independent sequence and mapping references
+
+`python bin/sequence_reference.py` compares predicted transcript/CDS/protein FASTA files with checksum-pinned references and can compare GFF3 protein → transcript → gene mappings plus the reversible identifier map. It writes a JSON summary and `.exceptions.tsv` table. See [sequence reference validation](../docs/sequence_reference_validation.md) for invocation and interpretation. The public Arabidopsis AT1G01010.1 fixture is a short sequence excerpt for comparator/translation smoke tests, not a full genomic reconstruction benchmark. Synthetic tests remain the controls for multi-exon, negative-strand, phase, and mapping edge cases.
