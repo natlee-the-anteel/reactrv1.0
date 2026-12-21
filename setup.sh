@@ -1,34 +1,148 @@
 #!/usr/bin/env bash
-# Install the lightweight REACTR workflow controller. Does not modify shell rc files.
+# Reproducible REACTR setup. Never edits user shell startup files.
 set -euo pipefail
+
 REACTR_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ENV_NAME="${REACTR_ENV_NAME:-reactr}"
-CONDA_EXE="${CONDA_EXE:-conda}"
+MINIFORGE_PREFIX="${MINIFORGE_PREFIX:-$HOME/miniforge3}"
+CONDA_EXE="${CONDA_EXE:-}"
 
-if ! command -v "$CONDA_EXE" >/dev/null 2>&1; then
-    echo "Conda/Mamba was not found. Install Miniforge first: https://github.com/conda-forge/miniforge"
-    exit 1
+log() { printf '[REACTR] %s\n' "$*"; }
+fail() { printf '[REACTR] ERROR: %s\n' "$*" >&2; exit 1; }
+
+if [[ -z "$CONDA_EXE" ]]; then
+    if command -v conda >/dev/null 2>&1; then
+        CONDA_EXE="$(command -v conda)"
+    elif [[ -x "$MINIFORGE_PREFIX/bin/conda" ]]; then
+        CONDA_EXE="$MINIFORGE_PREFIX/bin/conda"
+    else
+        OS="$(uname -s)"
+        ARCH="$(uname -m)"
+        case "$OS:$ARCH" in
+            Linux:x86_64) MINIFORGE_FILE="Miniforge3-Linux-x86_64.sh" ;;
+            Linux:aarch64|Linux:arm64) MINIFORGE_FILE="Miniforge3-Linux-aarch64.sh" ;;
+            Darwin:arm64) MINIFORGE_FILE="Miniforge3-MacOSX-arm64.sh" ;;
+            Darwin:x86_64) MINIFORGE_FILE="Miniforge3-MacOSX-x86_64.sh" ;;
+            *) fail "Unsupported platform $OS/$ARCH. Install Miniforge manually and rerun." ;;
+        esac
+        command -v curl >/dev/null 2>&1 || fail "curl is required to install Miniforge."
+        INSTALLER="$(mktemp "${TMPDIR:-/tmp}/miniforge.XXXXXX.sh")"
+        trap 'rm -f "$INSTALLER"' EXIT
+        log "Installing Miniforge into $MINIFORGE_PREFIX"
+        curl --fail --location --retry 3 --retry-delay 2 \
+            "https://github.com/conda-forge/miniforge/releases/latest/download/$MINIFORGE_FILE" \
+            --output "$INSTALLER"
+        bash "$INSTALLER" -b -p "$MINIFORGE_PREFIX"
+        CONDA_EXE="$MINIFORGE_PREFIX/bin/conda"
+        trap - EXIT
+        rm -f "$INSTALLER"
+    fi
 fi
 
-if ! "$CONDA_EXE" env list | awk '{print $1}' | grep -Fxq "$ENV_NAME"; then
-    "$CONDA_EXE" env create --file "$REACTR_DIR/environment.yaml" --name "$ENV_NAME"
-else
+[[ -x "$CONDA_EXE" ]] || command -v "$CONDA_EXE" >/dev/null 2>&1 || fail "Conda executable not found: $CONDA_EXE"
+log "Creating/updating environment '$ENV_NAME' from environment.yaml"
+if "$CONDA_EXE" env list | awk 'NF && $1 !~ /^#/ {print $1}' | grep -Fxq "$ENV_NAME"; then
     "$CONDA_EXE" env update --file "$REACTR_DIR/environment.yaml" --name "$ENV_NAME" --prune
+else
+    "$CONDA_EXE" env create --file "$REACTR_DIR/environment.yaml" --name "$ENV_NAME"
 fi
+
+# External assets are opt-out because Pfam is large and HPC users may provide
+# shared read-only databases. The main workflow requires these assets.
+if [[ "${REACTR_INSTALL_ASSETS:-1}" == "1" ]]; then
+    command -v curl >/dev/null 2>&1 || fail "curl is required to install external assets."
+    command -v unzip >/dev/null 2>&1 || fail "unzip is required to build MCScanX."
+    PRESET="$REACTR_DIR/preset"
+    mkdir -p "$PRESET"
+
+    # FlashFry 1.15 is pinned to its immutable GitHub release URL.
+    FLASHFRY="$PRESET/FlashFry.jar"
+    if [[ ! -s "$FLASHFRY" ]]; then
+        TMP_JAR="$FLASHFRY.tmp"
+        log "Downloading FlashFry 1.15"
+        curl --fail --location --retry 3 \
+            "https://github.com/mckennalab/FlashFry/releases/download/1.15/FlashFry-assembly-1.15.jar" \
+            --output "$TMP_JAR"
+        [[ -s "$TMP_JAR" ]] || fail "FlashFry download was empty."
+        mv "$TMP_JAR" "$FLASHFRY"
+    fi
+
+    # MCScanX source is pinned to a full commit SHA, not a moving branch/tag.
+    MC_COMMIT="80282092163088f1315e5bc9d45707771f30287d"
+    if [[ ! -x "$PRESET/MCScanX" || ! -x "$PRESET/duplicate_gene_classifier" ]]; then
+        TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/mcscanx.XXXXXX")"
+        trap 'rm -rf "$TMP_DIR"' EXIT
+        log "Building MCScanX at $MC_COMMIT"
+        curl --fail --location --retry 3 \
+            "https://github.com/wyp1125/MCScanX/archive/$MC_COMMIT.zip" \
+            --output "$TMP_DIR/mcscanx.zip"
+        unzip -q "$TMP_DIR/mcscanx.zip" -d "$TMP_DIR"
+        SRC="$TMP_DIR/MCScanX-$MC_COMMIT"
+        [[ -d "$SRC" ]] || fail "MCScanX source archive did not contain the expected directory."
+        (cd "$SRC" && make)
+        install -m 0755 "$SRC/MCScanX" "$PRESET/MCScanX"
+        install -m 0755 "$SRC/duplicate_gene_classifier" "$PRESET/duplicate_gene_classifier"
+        rm -rf "$TMP_DIR"
+        trap - EXIT
+    fi
+
+    # Pfam release 39.0 is immutable. Verify the archive against the
+    # release's published checksum manifest before decompressing it.
+    PFAM_DIR="$PRESET/pfam"
+    PFAM_HMM="$PFAM_DIR/Pfam-A.hmm"
+    PFAM_VERSION="39.0"
+    PFAM_BASE="https://ftp.ebi.ac.uk/pub/databases/Pfam/releases/Pfam$PFAM_VERSION"
+    mkdir -p "$PFAM_DIR"
+    if [[ ! -s "$PFAM_HMM" ]]; then
+        TMP_GZ="$PFAM_DIR/Pfam-A.hmm.gz.tmp"
+        TMP_SUM="$PFAM_DIR/md5_checksums.tmp"
+        log "Downloading Pfam $PFAM_VERSION (large file)"
+        curl --fail --location --retry 3 "$PFAM_BASE/md5_checksums" --output "$TMP_SUM"
+        curl --fail --location --retry 3 "$PFAM_BASE/Pfam-A.hmm.gz" --output "$TMP_GZ"
+        EXPECTED="$(awk '$2 == "Pfam-A.hmm.gz" || $2 == "*Pfam-A.hmm.gz" {print $1; exit}' "$TMP_SUM")"
+        [[ -n "$EXPECTED" ]] || fail "Pfam checksum manifest has no Pfam-A.hmm.gz entry."
+        if command -v md5sum >/dev/null 2>&1; then
+            ACTUAL="$(md5sum "$TMP_GZ" | awk '{print $1}')"
+        else
+            ACTUAL="$(md5 -q "$TMP_GZ")"
+        fi
+        [[ "$ACTUAL" == "$EXPECTED" ]] || fail "Pfam archive checksum mismatch (expected $EXPECTED, got $ACTUAL)."
+        gzip -t "$TMP_GZ"
+        gzip -dc "$TMP_GZ" > "$PFAM_HMM.tmp"
+        mv "$PFAM_HMM.tmp" "$PFAM_HMM"
+        rm -f "$TMP_GZ" "$TMP_SUM"
+    fi
+    log "Indexing Pfam $PFAM_VERSION"
+    "$CONDA_EXE" run --name "$ENV_NAME" hmmpress -f "$PFAM_HMM"
+fi
+
+# Validate parser-time imports and executable availability inside the named env.
+log "Validating controller imports and core executables"
+"$CONDA_EXE" run --name "$ENV_NAME" python -c \
+    "import Bio, pandas, gffutils, snakemake; print('Python runtime imports: OK')"
+"$CONDA_EXE" run --name "$ENV_NAME" snakemake --version
+for tool in blastp makeblastdb hmmscan hmmpress diamond muscle iqtree meme gmap primer3_core primersearch java; do
+    "$CONDA_EXE" run --name "$ENV_NAME" command -v "$tool" >/dev/null \
+        || fail "Required executable '$tool' is missing from environment '$ENV_NAME'."
+done
+[[ "${REACTR_INSTALL_ASSETS:-1}" != "1" ]] || {
+    [[ -x "$PRESET/MCScanX" && -x "$PRESET/duplicate_gene_classifier" && -s "$PRESET/FlashFry.jar" && -s "$PRESET/pfam/Pfam-A.hmm" ]] \
+        || fail "One or more required external assets are missing."
+}
 
 cat <<EOF
 
-REACTR controller environment is ready: $ENV_NAME
+REACTR installation validated: $ENV_NAME
 
-Activate it in the current shell:
+Activate in your shell:
+  source "$("$CONDA_EXE" info --base)/etc/profile.d/conda.sh"
   conda activate $ENV_NAME
 
-Run a workflow with per-rule Conda environments:
-  snakemake --use-conda --conda-frontend mamba --cores 8
+Run from the repository root:
+  snakemake --cores 8
 
-Rule environment specifications live in workflow/envs/. Large reference
-databases and optional/licensed software are not downloaded by this installer.
-It never edits .bashrc, .zshrc, or other shell startup files.
-
-See docs/installation.md for local and HPC/container guidance.
+The existing workflow currently uses the validated shared runtime environment.
+Rule-level YAMLs are staged under workflow/envs/; rules will only be switched to
+isolated environments after equivalent clean-environment tests pass.
+The installer never modifies .bashrc, .zshrc, or other shell startup files.
 EOF
