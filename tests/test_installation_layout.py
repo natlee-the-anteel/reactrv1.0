@@ -103,6 +103,16 @@ def test_installer_bootstraps_conda_and_creates_rule_envs() -> None:
     assert "ftp.funet.fi/pub/mirrors/ftp.sanger.ac.uk" in script
     assert 'MC_COMMIT="80282092163088f1315e5bc9d45707771f30287d"' in script
     assert "FlashFry/releases/download/1.15/" in script
+    assert "PFAM_INDEXES=" in script
+    assert '"$PFAM_HMM" -nt "$index"' in script
+    assert "skipping hmmpress" in script
     assert "--conda-create-envs-only" in script
     assert '>> "$HOME/.bashrc"' not in script
     assert '>> "$HOME/.zshrc"' not in script
+
+
+def test_development_and_runtime_snakemake_versions_match() -> None:
+    runtime = yaml.safe_load((ROOT / "environment.yaml").read_text())
+    runtime_version = next(str(dep).split("=", 1)[1] for dep in runtime["dependencies"] if str(dep).startswith("snakemake="))
+    dev_version = next(line.split("==", 1)[1] for line in (ROOT / "requirements-dev.txt").read_text().splitlines() if line.startswith("snakemake=="))
+    assert dev_version == runtime_version
