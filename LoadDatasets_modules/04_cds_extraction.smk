@@ -27,7 +27,7 @@ def _write_reconstructed_cds(genome_fasta, gff_path, output_path):
 
 
 rule extract_group_cds:
-    conda: "workflow/envs/sequence.yaml"
+    conda: "../workflow/envs/sequence.yaml"
     """Create the reusable CDS FASTA for one downloaded species/group."""
     input:
         genome=config["genome_group"],
@@ -39,7 +39,7 @@ rule extract_group_cds:
 
 
 rule extract_all_cds:
-    conda: "workflow/envs/sequence.yaml"
+    conda: "../workflow/envs/sequence.yaml"
     """Extract all target CDS records from the filtered target annotation."""
     input:
         genome_fasta=config["target_genome"],
@@ -51,7 +51,7 @@ rule extract_all_cds:
 
 
 rule extract_all_base_cds:
-    conda: "workflow/envs/sequence.yaml"
+    conda: "../workflow/envs/sequence.yaml"
     """Extract all base/reference CDS records from the filtered annotation."""
     input:
         genome_fasta=config["base_genome"],
