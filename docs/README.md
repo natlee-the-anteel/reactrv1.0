@@ -5,6 +5,7 @@ Use this index to find the user guide and technical references.
 ## Getting started
 
 - [Installation](installation.md) — automated setup, optional assets, HPC, and containers.
+- [Container quick start](containers.md) — pinned OCI/Apptainer recipes, offline demo, CI publication, mounts, and resource guidance.
 - [Configuration](../config/README.md) — active config files, required selectors, query FASTA, and validation command.
 - [User configuration reference](user_configuration.md) — MCScanX parameters, thresholds, validation rules, and units.
 - [Input and output specification](inputs_outputs.md) — expected inputs and principal output locations.

@@ -1,0 +1,53 @@
+Bootstrap: docker
+From: mambaorg/micromamba:2.10.0@sha256:e1476182cd40eb1f7c0cfae4adec9bfd78f3d7f05c61368306abfdc8939c1198
+
+%labels
+    Author REACTR maintainers
+    Version 1.0
+    Description REACTR reproducible runtime and offline validation profile
+    License MIT
+
+%files
+    README.md /opt/reactr/README.md
+    LICENSE /opt/reactr/LICENSE
+    Snakefile /opt/reactr/Snakefile
+    config.yaml /opt/reactr/config.yaml
+    environment.yaml /opt/reactr/environment.yaml
+    requirements-dev.txt /opt/reactr/requirements-dev.txt
+    setup.sh /opt/reactr/setup.sh
+    bin /opt/reactr/bin
+    config /opt/reactr/config
+    docs /opt/reactr/docs
+    modules /opt/reactr/modules
+    LoadDatasets_modules /opt/reactr/LoadDatasets_modules
+    scripts /opt/reactr/scripts
+    workflow /opt/reactr/workflow
+    profiles /opt/reactr/profiles
+    tests /opt/reactr/tests
+    .test /opt/reactr/.test
+
+%post
+    export MAMBA_ROOT_PREFIX=/opt/conda
+    /bin/micromamba create --yes --name reactr --file /opt/reactr/environment.yaml
+    /bin/micromamba run --name reactr python -m pip install --no-cache-dir -r /opt/reactr/requirements-dev.txt
+    /bin/micromamba clean --all --yes
+
+%environment
+    export MAMBA_ROOT_PREFIX=/opt/conda
+    export PATH=/opt/conda/envs/reactr/bin:$PATH
+    export PYTHONDONTWRITEBYTECODE=1
+    export PYTHONUNBUFFERED=1
+    export REACTR_HOME=/opt/reactr
+
+%runscript
+    if [ "$#" -eq 0 ]; then
+        exec /bin/bash
+    fi
+    exec "$@"
+
+%test
+    python --version
+    python -c "import snakemake, yaml, pytest; assert snakemake.__version__ == '8.25.5'"
+    cp -a /opt/reactr /tmp/reactr-smoke
+    cd /tmp/reactr-smoke
+    python bin/validate_reactr.py --profile quick --output-dir /tmp/reactr-validation
