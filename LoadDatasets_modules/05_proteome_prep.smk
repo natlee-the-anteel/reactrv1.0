@@ -2,6 +2,7 @@
 # Purpose: Prepare proteome sequences and databases for analysis
 
 rule make_proteome_db:
+    conda: "workflow/envs/sequence.yaml"
     """Create BLAST protein database from proteome FASTA."""
     input: config["proteome_group"]
     output: config["protein_db_group"]
@@ -13,6 +14,7 @@ rule make_proteome_db:
         """
 
 rule clean_fasta:
+    conda: "workflow/envs/sequence.yaml"
     """Apply the configured isoform policy and map protein sequences for MCScanX."""
     input:
         fasta=lambda wc: f"data/proteome/{wc.group}/proteins.faa",
