@@ -41,20 +41,25 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def fasta(path: Path) -> dict[str, str]:
+def fasta(path: Path) -> tuple[dict[str, str], set[str], int]:
     records: dict[str, str] = {}
+    duplicates: set[str] = set()
+    count = 0
     header = None
     chunks: list[str] = []
     def save() -> None:
+        nonlocal count
         if header is None:
             return
         ident = header.split()[0]
-        if ident in records:
-            raise ValueError(f"duplicate FASTA identifier {ident!r} in {path}")
         seq = "".join(chunks).upper().replace("U", "T")
         if not seq:
             raise ValueError(f"empty FASTA sequence for {ident!r} in {path}")
-        records[ident] = seq
+        count += 1
+        if ident in records:
+            duplicates.add(ident)
+        else:
+            records[ident] = seq
     with path.open(encoding="utf-8") as handle:
         for raw in handle:
             line = raw.strip()
@@ -70,7 +75,9 @@ def fasta(path: Path) -> dict[str, str]:
     save()
     if not records:
         raise ValueError(f"no FASTA records in {path}")
-    return records
+    for ident in duplicates:
+        records.pop(ident, None)
+    return records, duplicates, count
 
 
 def aliases(path: Path) -> list[dict[str, str]]:
@@ -120,14 +127,24 @@ def translate(cds: str) -> tuple[str, bool, bool]:
 def compare_species(label: str, prediction_path: Path, ref_cds_path: Path,
                     ref_protein_path: Path, ref_rna_path: Path, gff_path: Path,
                     alias_path: Path) -> dict[str, Any]:
-    pred, ref_cds = fasta(prediction_path), fasta(ref_cds_path)
-    ref_protein, ref_rna = fasta(ref_protein_path), fasta(ref_rna_path)
+    pred, pred_duplicates, pred_total = fasta(prediction_path)
+    ref_cds, cds_duplicates, cds_total = fasta(ref_cds_path)
+    ref_protein, protein_duplicates, _ = fasta(ref_protein_path)
+    ref_rna, rna_duplicates, _ = fasta(ref_rna_path)
     rows = aliases(alias_path)
     gff_parents, gff_ids = parse_gff3(gff_path)
     pred_counts = Counter(row["prediction_id"] for row in rows)
     cds_counts = Counter(row["reference_cds_id"] for row in rows if row["reference_cds_id"])
     exceptions: list[dict[str, Any]] = []
     results: list[dict[str, Any]] = []
+    for ident in sorted(pred_duplicates):
+        exceptions.append({"category":"duplicate_prediction_fasta_id","prediction_id":ident,"reference_cds_id":"","detail":"identifier occurs more than once in prediction FASTA"})
+    for ident in sorted(cds_duplicates):
+        exceptions.append({"category":"duplicate_reference_cds_fasta_id","prediction_id":"","reference_cds_id":ident,"detail":"identifier occurs more than once in reference CDS FASTA"})
+    for ident in sorted(protein_duplicates):
+        exceptions.append({"category":"duplicate_reference_protein_fasta_id","prediction_id":"","reference_cds_id":"","detail":ident})
+    for ident in sorted(rna_duplicates):
+        exceptions.append({"category":"duplicate_reference_rna_fasta_id","prediction_id":"","reference_cds_id":"","detail":ident})
     seen_pred: set[str] = set()
     seen_ref: set[str] = set()
     valid_pairs = 0
@@ -216,13 +233,16 @@ def compare_species(label: str, prediction_path: Path, ref_cds_path: Path,
     mismatch = sum(r["sequence_status"] == "mismatch" for r in results)
     mapped = sum(r["mapping_status"] == "unique_one_to_one" for r in results)
     summary = {
-        "species": label, "prediction_records": len(pred), "reference_cds_records": len(ref_cds),
+        "species": label, "prediction_records": pred_total, "reference_cds_records": cds_total,
+        "prediction_unique_identifiers": len(pred), "reference_cds_unique_identifiers": len(ref_cds),
+        "duplicate_prediction_fasta_identifiers": len(pred_duplicates),
+        "duplicate_reference_cds_fasta_identifiers": len(cds_duplicates),
         "alias_rows": len(rows), "unique_one_to_one_mappings": mapped,
         "exact_sequence_matches": exact, "sequence_mismatches": mismatch,
-        "prediction_records_unmapped": len(set(pred)-seen_pred),
-        "reference_cds_records_unmapped": len(set(ref_cds)-seen_ref),
-        "mapping_coverage_of_predictions": mapped / len(pred) if pred else None,
-        "mapping_coverage_of_reference_cds": mapped / len(ref_cds) if ref_cds else None,
+        "prediction_records_unmapped": len(set(pred)-seen_pred) + len(pred_duplicates),
+        "reference_cds_records_unmapped": len(set(ref_cds)-seen_ref) + len(cds_duplicates),
+        "mapping_coverage_of_predictions": mapped / pred_total if pred_total else None,
+        "mapping_coverage_of_reference_cds": mapped / cds_total if cds_total else None,
         "exact_match_rate_among_mapped": exact / mapped if mapped else None,
         "frame_failures_among_mapped": sum(r["frame_ok"] is False for r in results),
         "internal_stop_records_among_mapped": sum(r["internal_stop"] is True for r in results),
