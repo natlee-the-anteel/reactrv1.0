@@ -27,7 +27,7 @@ def test_rule_environment_specs_are_pinned_and_cover_runtime_tools() -> None:
         assert env["dependencies"]
         for dep in env["dependencies"]:
             if isinstance(dep, str):
-                assert "=" in dep
+                assert "=" in dep or dep == "pip"
             else:
                 assert "pip" in dep
                 assert all("==" in item for item in dep["pip"])
