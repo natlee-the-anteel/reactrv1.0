@@ -77,3 +77,55 @@ def validate_user_config(config: Mapping) -> None:
         raise ValueError(
             "config.yaml: missing 'mcscanx' options; explicitly configure s, g, m, and e."
         )
+
+    _validate_thresholds(config.get("thresholds"))
+
+
+def _validate_thresholds(value: object) -> None:
+    """Validate exposed scientific thresholds before expensive workflow work."""
+    if not isinstance(value, Mapping):
+        raise ValueError("config.yaml: 'thresholds' must be a mapping.")
+    schema = {
+        "blast": {"target_evalue":"positive", "target_min_identity":"percent",
+                  "target_max_hits_per_query":"positive_int", "target_max_target_seqs":"positive_int",
+                  "base_evalue":"positive", "base_max_target_seqs":"positive_int"},
+        "hmmer": {"min_protein_length":"positive_int", "sequence_evalue":"positive",
+                  "domain_evalue":"positive", "query_cpus":"positive_int", "combined_cpus":"positive_int"},
+        "iqtree": {"duplicate_identity":"fraction", "ultrafast_bootstrap_replicates":"positive_int",
+                   "threads":"positive_int"},
+        "meme": {"motifs":"positive_int", "min_width":"positive_int", "max_width":"positive_int"},
+        "primers": {"optimal_size":"positive_int", "min_size":"positive_int", "max_size":"positive_int",
+                    "min_tm":"positive", "optimal_tm":"positive", "max_tm":"positive",
+                    "search_max_mismatches":"nonnegative_int"},
+    }
+    for section, fields in schema.items():
+        settings = value.get(section)
+        if not isinstance(settings, Mapping):
+            raise ValueError(f"config.yaml: 'thresholds.{section}' must be a mapping.")
+        for key, kind in fields.items():
+            number = settings.get(key)
+            label = f"thresholds.{section}.{key}"
+            if isinstance(number, bool) or not isinstance(number, (int, float)):
+                raise ValueError(f"config.yaml: '{label}' must be numeric.")
+            if not math.isfinite(float(number)):
+                raise ValueError(f"config.yaml: '{label}' must be finite.")
+            valid = {
+                "positive": number > 0,
+                "positive_int": isinstance(number, int) and number > 0,
+                "nonnegative_int": isinstance(number, int) and number >= 0,
+                "percent": 0 <= number <= 100,
+                "fraction": 0 <= number <= 1,
+            }[kind]
+            if not valid:
+                raise ValueError(f"config.yaml: '{label}' has an invalid {kind} value.")
+    primer = value["primers"]
+    if not primer["min_size"] <= primer["optimal_size"] <= primer["max_size"]:
+        raise ValueError("config.yaml: primer sizes must satisfy min_size <= optimal_size <= max_size.")
+    if not primer["min_tm"] <= primer["optimal_tm"] <= primer["max_tm"]:
+        raise ValueError("config.yaml: primer Tm must satisfy min_tm <= optimal_tm <= max_tm.")
+    if value["meme"]["min_width"] > value["meme"]["max_width"]:
+        raise ValueError("config.yaml: MEME min_width must not exceed max_width.")
+    for key in ("qpcr_product_size", "validation_product_size", "cloning_product_size"):
+        match = re.fullmatch(r"(\d+)-(\d+)", str(primer.get(key, "")))
+        if not match or int(match.group(1)) <= 0 or int(match.group(1)) > int(match.group(2)):
+            raise ValueError(f"config.yaml: 'thresholds.primers.{key}' must be a valid MIN-MAX range.")

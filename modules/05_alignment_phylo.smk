@@ -7,7 +7,7 @@ rule msa_per_domain:
         split_done=config["hmmer_done"],
     output:
         aligned=config["msa_aligned"]
-    threads: 4
+    threads: config["thresholds"]["iqtree"]["threads"]
     shell:
         """
         muscle -quiet -align {input.domain_fasta} -output {output.aligned}.tmp -threads {threads}
@@ -24,7 +24,7 @@ rule iqtree_per_domain:
         analysis_aln="output/{query}/domain_sorted/tree/{domain}/{domain}.phylo.fasta"
     log:
         config["tree_log"]
-    threads: 4
+    threads: config["thresholds"]["iqtree"]["threads"]
     run:
         import os
         import subprocess
@@ -46,7 +46,7 @@ rule iqtree_per_domain:
             seq = str(record.seq)
             duplicate = any(
                 sum(1 for a, b in zip(seq, str(old.seq)) if a == b and a != "-")
-                / max(1, sum(1 for a, b in zip(seq, str(old.seq)) if a != "-" or b != "-")) >= 0.995
+                / max(1, sum(1 for a, b in zip(seq, str(old.seq)) if a != "-" or b != "-")) >= config["thresholds"]["iqtree"]["duplicate_identity"]
                 for old in kept
             )
             if not duplicate:
@@ -69,7 +69,7 @@ rule iqtree_per_domain:
         if len(unique) < 2:
             skip("all sequences identical or empty")
             return
-        command = ["iqtree", "-m", "TEST", "-bb", "1000", "-nt", str(threads),
+        command = ["iqtree", "-m", "TEST", "-bb", str(config["thresholds"]["iqtree"]["ultrafast_bootstrap_replicates"]), "-nt", str(threads),
                    "-s", reduced, "-pre", os.path.join(outdir, wildcards.domain)]
         if outgroup:
             command.extend(["-o", outgroup])

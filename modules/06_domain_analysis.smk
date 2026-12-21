@@ -10,9 +10,9 @@ rule meme_per_domain:
     output:
         xml = config["meme_xml"]
     params:
-        nmotifs = 10,
-        minw = 6,
-        maxw = 50,
+        nmotifs = config["thresholds"]["meme"]["motifs"],
+        minw = config["thresholds"]["meme"]["min_width"],
+        maxw = config["thresholds"]["meme"]["max_width"],
         meme_opts = "-protein -mod zoops"
     shell:
         """

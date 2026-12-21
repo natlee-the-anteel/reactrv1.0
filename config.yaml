@@ -192,3 +192,39 @@ mcscanx:
   g: -1      # -g: gap penalty
   m: 25      # -m: maximum gaps allowed
   e: 1.0e-5  # -e: alignment significance E-value
+
+# Scientific thresholds (units and interpretation documented in docs/user_configuration.md).
+# Defaults preserve the workflow's previous values.
+thresholds:
+  blast:
+    target_evalue: 1.0e-10
+    target_min_identity: 15.0
+    target_max_hits_per_query: 5
+    target_max_target_seqs: 1000
+    base_evalue: 1.0e-5
+    base_max_target_seqs: 5
+  hmmer:
+    min_protein_length: 20
+    sequence_evalue: 10.0
+    domain_evalue: 10.0
+    query_cpus: 4
+    combined_cpus: 8
+  iqtree:
+    duplicate_identity: 0.995
+    ultrafast_bootstrap_replicates: 1000
+    threads: 4
+  meme:
+    motifs: 10
+    min_width: 6
+    max_width: 50
+  primers:
+    qpcr_product_size: "80-150"
+    validation_product_size: "300-800"
+    cloning_product_size: "700-1500"
+    optimal_size: 20
+    min_size: 18
+    max_size: 25
+    min_tm: 57.0
+    optimal_tm: 60.0
+    max_tm: 63.0
+    search_max_mismatches: 0

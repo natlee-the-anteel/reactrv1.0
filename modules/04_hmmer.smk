@@ -12,7 +12,7 @@ rule run_hmmer_on_query:
         domtbl=config["domain_tbl"],
         hits=config["hmmer_hits"],
         skipped=config["hmmer_skip"]
-    threads: 4
+    threads: config["thresholds"]["hmmer"]["query_cpus"]
     run:
         import os
         import subprocess
@@ -47,7 +47,7 @@ rule run_hmmer_on_query:
 
         valid = [
             r for r in records
-            if len(str(r.seq).replace("*", "").replace("X", "")) >= 20
+            if len(str(r.seq).replace("*", "").replace("X", ""))  >= config["thresholds"]["hmmer"]["min_protein_length"]
         ]
 
         if not valid:
@@ -125,9 +125,13 @@ rule run_hmmer:
         pfam_db=config["pfam"]
     output:
         out=config["hmmer_scan"]
+    params:
+        sequence_evalue=config["thresholds"]["hmmer"]["sequence_evalue"],
+        domain_evalue=config["thresholds"]["hmmer"]["domain_evalue"]
+    threads: config["thresholds"]["hmmer"]["combined_cpus"]
     shell:
         """
-        hmmscan --cpu 8 --tblout {output.out} {input.pfam_db} {input.fasta}
+        hmmscan --cpu {threads} -E {params.sequence_evalue} --domE {params.domain_evalue} --tblout {output.out} {input.pfam_db} {input.fasta}
         """
 
 checkpoint split_by_domain:
