@@ -1,0 +1,11 @@
+rule all:
+    input:
+        "results/summary.txt"
+
+rule summarize:
+    input:
+        "data/sequences.tsv"
+    output:
+        "results/summary.txt"
+    shell:
+        "tail -n +2 {input} | wc -l | tr -d ' ' > {output}"

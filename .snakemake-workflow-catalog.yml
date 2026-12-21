@@ -1,0 +1,12 @@
+usage:
+  mandatory-flags:
+    desc: >-
+      No additional command-line flags are mandatory for the default example.
+      Configure target/base assemblies and protein query families in
+      config/config.yaml before a full run.
+    flags: []
+  software-stack-deployment:
+    conda: false
+    apptainer: false
+    apptainer+conda: false
+    report: false

@@ -1,9 +1,19 @@
-configfile: "config.yaml"
-
 # Fail before Snakemake schedules any expensive rules.
 import os
 import sys
-sys.path.insert(0, os.path.abspath("bin"))
+
+# The catalog entry point lives in workflow/ and uses config/config.yaml.
+# Direct root-Snakefile users retain the historical root config.yaml path.
+if os.path.basename(workflow.basedir) == "workflow":
+    REACTR_ROOT = os.path.abspath(os.path.join(workflow.basedir, ".."))
+    REACTR_CONFIG = os.path.join(REACTR_ROOT, "config", "config.yaml")
+else:
+    REACTR_ROOT = os.path.abspath(workflow.basedir)
+    REACTR_CONFIG = os.path.join(REACTR_ROOT, "config.yaml")
+
+configfile: REACTR_CONFIG
+
+sys.path.insert(0, os.path.join(REACTR_ROOT, "bin"))
 from config_validation import validate_user_config
 validate_user_config(config)
 

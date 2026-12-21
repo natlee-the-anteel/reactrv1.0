@@ -1,0 +1,1 @@
+workflow_revision,target_accession,base_accession,target_genome_bytes,base_genome_bytes,query_count,query_residues,replicate,host,cores,wall_seconds,cpu_hours,peak_rss_mib,disk_bytes,job_count,exit_status,validation_metric,validation_value,notes

@@ -211,3 +211,39 @@ The author conducted consultation calls with Prof. Zhiyong Wang, Dr. Jeffrey Gro
 ### MCScanX parameters
 
 MCScanX is pinned to upstream v1.0.0. Its synteny parameters (`s`, `g`, `m`, and `e`) are configurable and validated at startup; see [MCScanX parameter semantics and verified defaults](docs/mcscanx_parameters.md).
+
+
+## Standardized workflow layout
+
+The root `Snakefile` and `config.yaml` remain supported compatibility
+entry points. The Snakemake Workflow Catalog entry point is
+`workflow/Snakefile`; configuration instructions and the discoverable schema
+are in `config/README.md` and `workflow/schemas/config.schema.yaml`.
+Catalog usage metadata is provided in `.snakemake-workflow-catalog.yml`.
+See [methods](docs/methods.md), [input/output specifications](docs/inputs_outputs.md),
+[troubleshooting](docs/troubleshooting.md),
+[optional tools and licenses](docs/optional_tools_and_licenses.md), and
+[release/citation guidance](docs/release_and_citation.md).
+
+## Run summary and provenance
+
+After dataset preparation has produced both assembly manifests, generate a
+human-readable report and machine-readable metadata:
+
+```bash
+python bin/run_report.py \
+  --manifest data/genome/target/provenance_manifest.json \
+  --manifest data/genome/base/provenance_manifest.json
+```
+
+The outputs are `reports/run_summary.md` and `reports/run_metadata.json`.
+They summarize recorded inputs, checksums, software, and assembly provenance.
+Resource measurements are marked unavailable unless captured separately;
+see [benchmark methodology](docs/benchmarks.md).
+
+## Tests and benchmarking
+
+Run `python -m pytest -q` for the unit and offline integration suite. The
+catalog smoke-test configuration is documented in `.test/README.md`.
+Benchmark design and the empty raw-results template are in
+[docs/benchmarks.md](docs/benchmarks.md). No new benchmark values are claimed.

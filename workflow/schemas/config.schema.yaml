@@ -1,0 +1,69 @@
+"$schema": "https://json-schema.org/draft/2020-12/schema"
+title: REACTR configuration
+description: Supported configuration keys for the REACTR workflow.
+type: object
+properties:
+  taxon_ids:
+    type: object
+    description: NCBI Taxonomy identifiers for target and base organisms.
+    properties:
+      target: {type: integer, description: Target NCBI Taxonomy ID.}
+      base: {type: integer, description: Base NCBI Taxonomy ID.}
+    required: [target, base]
+    additionalProperties: false
+  assembly_accessions:
+    type: object
+    description: Optional NCBI Assembly accessions, overriding taxon_ids.
+    properties:
+      target: {type: [string, "null"], description: Target assembly accession.}
+      base: {type: [string, "null"], description: Base assembly accession.}
+    additionalProperties: false
+  allow_taxon_discovery:
+    type: boolean
+    default: false
+    description: Permit exploratory discovery without an explicit accession.
+  database_versions:
+    type: object
+    default: {}
+    description: Database release identifiers recorded in provenance.
+    additionalProperties: {type: string}
+  queries:
+    type: object
+    minProperties: 1
+    description: Named protein FASTA query families.
+    additionalProperties: {type: string, description: Multiline FASTA content.}
+  isoform_policy:
+    type: string
+    enum: [preserve, longest]
+    default: preserve
+    description: Preserve all isoforms or select one longest representative per gene.
+  phylogeny:
+    type: object
+    properties:
+      trimming:
+        type: object
+        properties:
+          enabled: {type: boolean, default: false}
+      outgroup: {type: string, default: ""}
+  mcscanx:
+    type: object
+    description: MCScanX v1.0.0 parameters.
+    properties:
+      s: {type: integer, default: 5, description: Minimum genes per collinear block.}
+      g: {type: integer, default: -1, description: Gap penalty.}
+      m: {type: integer, default: 25, description: Maximum allowed gaps.}
+      e: {type: number, default: 0.00001, description: Alignment significance E-value.}
+  thresholds:
+    type: object
+    description: Scientific thresholds for BLAST, HMMER, IQ-TREE, MEME, and primers.
+    additionalProperties: true
+  resources:
+    type: object
+    description: Scheduler resource requests, not empirical measurements.
+    additionalProperties: {type: [integer, number]}
+  flashfry_heap_mb:
+    type: integer
+    default: 4096
+    description: Java heap in MiB; must be below resources.flashfry_mem_mb.
+required: [taxon_ids, queries]
+additionalProperties: true
