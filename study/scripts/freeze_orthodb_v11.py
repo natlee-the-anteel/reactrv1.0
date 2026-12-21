@@ -359,13 +359,14 @@ def map_group_members(
         for taxid in STUDY_TAXA
     }
     expected_counts = {taxid: Counter(ids) for taxid, ids in expected.items()}
+    expected_sets = {taxid: set(ids) for taxid, ids in expected.items()}
     by_id: dict[tuple[int, str], list[tuple[str, str]]] = defaultdict(list)
     extra_records: list[tuple[str, str, int | None, str]] = []
 
     for header, sequence in fasta_records:
         member_id = fasta_member_id(header)
         taxid = fasta_taxid(member_id)
-        if taxid not in STUDY_TAXA:
+        if taxid not in STUDY_TAXA or member_id not in expected_sets[taxid]:
             extra_records.append((member_id, sequence, taxid, header))
         else:
             by_id[(taxid, member_id)].append((header, sequence))
@@ -436,10 +437,6 @@ def map_group_members(
                 accession=accession,
             ))
 
-    expected_sets = {
-        taxid: set(ids)
-        for taxid, ids in expected.items()
-    }
     for member_id, sequence, taxid, header in extra_records:
         if taxid is None:
             status = "unrecognized_orthodb_fasta_header"
@@ -712,6 +709,11 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     return provenance
 
 
+def validate_request_interval(interval: float) -> None:
+    if interval < 1.0:
+        raise ValueError("--request-interval must be at least 1.0 seconds")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arabidopsis-proteins", type=Path, required=True)
@@ -730,8 +732,10 @@ def main() -> int:
     args = parser.parse_args()
     if args.page_size < 1 or args.max_groups < 1 or args.max_pages < 1:
         parser.error("page size, max pages, and max groups must be positive")
-    if args.request_interval < 1.0:
-        parser.error("--request-interval must be at least 1.0 seconds")
+    try:
+        validate_request_interval(args.request_interval)
+    except ValueError as exc:
+        parser.error(str(exc))
     result = run(args)
     print(json.dumps(result["selection"], indent=2))
     if result["selection"]["selected_groups"] < 10:
