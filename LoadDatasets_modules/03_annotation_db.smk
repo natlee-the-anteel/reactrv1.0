@@ -10,6 +10,10 @@ rule build_gff_db:
     input: config["filtered_group"]
     output: config["annotation_db_group"]
     threads: 1
+    resources:
+        mem_mb=config.get("resources", {}).get("annotation_mem_mb", 8192),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("annotation_runtime_min", 240)
     run:
         import gffutils
         gff_file = input[0]
@@ -35,6 +39,11 @@ rule build_gff_db:
             raise
 
 rule samtools_index:
+    threads: 1
+    resources:
+        mem_mb=config.get("resources", {}).get("index_mem_mb", 2048),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("index_runtime_min", 240)
     conda: "../workflow/envs/sequence.yaml"
     """Create samtools FAI index for fast random access to genome sequences."""
     input:

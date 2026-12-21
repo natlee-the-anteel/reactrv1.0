@@ -13,6 +13,11 @@ rule run_hmmer_on_query:
         hits=config["hmmer_hits"],
         skipped=config["hmmer_skip"]
     threads: config["thresholds"]["hmmer"]["query_cpus"]
+
+    resources:
+        mem_mb=config.get("resources", {}).get("hmmscan_mem_mb", 4096),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("hmmscan_runtime_min", 120)
     run:
         import os
         import subprocess
@@ -129,6 +134,11 @@ rule run_hmmer:
         sequence_evalue=config["thresholds"]["hmmer"]["sequence_evalue"],
         domain_evalue=config["thresholds"]["hmmer"]["domain_evalue"]
     threads: config["thresholds"]["hmmer"]["combined_cpus"]
+
+    resources:
+        mem_mb=config.get("resources", {}).get("hmmscan_mem_mb", 4096),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("hmmscan_runtime_min", 120)
     shell:
         """
         hmmscan --cpu {threads} -E {params.sequence_evalue} --domE {params.domain_evalue} --tblout {output.out} {input.pfam_db} {input.fasta}

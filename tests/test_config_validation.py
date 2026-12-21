@@ -101,3 +101,14 @@ def test_invalid_primer_product_range_is_rejected():
         "primers": {**VALID["thresholds"]["primers"], "qpcr_product_size": "150-80"}}}
     with pytest.raises(ValueError, match="valid MIN-MAX range"):
         validate_user_config(config)
+
+def test_resource_requests_must_be_positive_integers():
+    config = {**VALID, "resources": {"blast_mem_mb": 0}}
+    with pytest.raises(ValueError, match="positive integer"):
+        validate_user_config(config)
+
+
+def test_flashfry_heap_must_fit_inside_declared_job_memory():
+    config = {**VALID, "flashfry_heap_mb": 6144, "resources": {"flashfry_mem_mb": 6144}}
+    with pytest.raises(ValueError, match="smaller than resources.flashfry_mem_mb"):
+        validate_user_config(config)

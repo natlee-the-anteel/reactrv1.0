@@ -13,7 +13,11 @@ rule gmap_build_db:
         genome = config["target_genome"]
     output: 
         done = config["gmap_marker"]
-    threads: 4
+    threads: 1  # gmap_build does not expose a portable worker-thread flag.
+    resources:
+        mem_mb=config.get("resources", {}).get("gmap_index_mem_mb", 8192),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("index_runtime_min", 240)
     shell:
         """
         mkdir -p data/gmap_db/target
@@ -38,12 +42,19 @@ rule flashfry_index:
     output:
         idx = config["flash_fry_index"],
         header = config["header"]
+    threads: 1
+    resources:
+        mem_mb=config.get("resources", {}).get("flashfry_mem_mb", 6144),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("flashfry_runtime_min", 120)
+    params:
+        heap_mb=config.get("flashfry_heap_mb", 4096)
     shell:
         """
         mkdir -p data/flashfry_tmp
         mkdir -p data/flashfry_index
         
-        java -Xmx4g -jar preset/FlashFry.jar index \
+        java -Xmx{params.heap_mb}m -jar preset/FlashFry.jar index \
             --reference {input.ref} \
             --database data/flashfry_index/genome \
             --tmpLocation data/flashfry_tmp \

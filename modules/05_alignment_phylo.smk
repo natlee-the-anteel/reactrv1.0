@@ -8,6 +8,14 @@ rule msa_per_domain:
     output:
         aligned=config["msa_aligned"]
     threads: config["thresholds"]["iqtree"]["threads"]
+    resources:
+        mem_mb=config.get("resources", {}).get("iqtree_mem_mb", 8192),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("iqtree_runtime_min", 240)
+    resources:
+        mem_mb=config.get("resources", {}).get("alignment_mem_mb", 4096),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("alignment_runtime_min", 120)
     shell:
         """
         muscle -quiet -align {input.domain_fasta} -output {output.aligned}.tmp -threads {threads}
