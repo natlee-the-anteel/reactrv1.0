@@ -30,6 +30,15 @@ validates those shell-rule environments with Snakemake's
 workflows with `--use-conda` so shell rules execute in their declared
 environments.
 
+## Containers
+
+For a clean-machine offline validation or an HPC-friendly image, see the
+[container quick start](containers.md). Build the OCI image with
+`docker build -f containers/Dockerfile -t reactr:local .`, or build an
+Apptainer/Singularity image from `containers/reactr.def`. Container recipes
+reuse the pinned controller and development dependency specifications; they
+do not include external databases or separately licensed assets.
+
 ## External assets
 
 The installer pins:
@@ -44,7 +53,7 @@ retrieved over HTTPS. Pfam's published MD5 is checked because that is the
 checksum format supplied by its release manifest. DeepLoc2 remains optional
 and is not installed because it is license-restricted.
 
-## HPC and containers
+## HPC
 
 On HPC, use the site's supported Conda/Mamba module or a user-owned Miniforge
 installation. Point Conda and Snakemake caches at writable high-capacity
@@ -58,9 +67,10 @@ conda activate reactr
 snakemake -s workflow/Snakefile --use-conda --conda-frontend mamba --cores 8
 ```
 
-For containers, build a site-approved image with the validated runtime and
-mount the project, reference databases, and writable output directories. Do
-not bake licensed software or user-specific paths into a public image.
+For containerized production runs, mount the project, reference databases,
+and writable output/cache directories explicitly. Do not bake licensed
+software, database archives, secrets, or user-specific paths into a public
+image. See [container resource and mount guidance](containers.md).
 
 ## Shell configuration
 
