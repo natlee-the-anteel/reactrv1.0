@@ -1,0 +1,53 @@
+# Reference benchmark dataset selection
+
+## Selected resource
+
+The initial independent gene-family reference is **OrthoDB v11.0 (November 2022)**. It provides hierarchical orthologous groups, taxon-restricted retrieval, and documented evolutionary relationships. The v11 publication states that its data are distributed under **CC BY 3.0**. Cite Kuznetsov et al., *Nucleic Acids Research* 51(D1):D445-D451 (2023), DOI: 10.1093/nar/gkac996.
+
+- Versioned API: https://data.orthodb.org/v11/ (never use the moving `/current/` endpoint)
+- User guide: https://www.ezlab.org/orthodb_v11_userguide.html
+- Publication: https://doi.org/10.1093/nar/gkac996
+- License: CC BY 3.0; retain attribution and citation with redistributed data.
+- Retrieval date recorded for this selection: 2026-12-20.
+
+## Plant pilot species and assemblies
+
+| Species | NCBI Taxonomy ID | Assembly |
+|---|---:|---|
+| *Arabidopsis thaliana* | 3702 | GCF_000001735.4 (TAIR10) |
+| *Oryza sativa* subsp. *japonica* | 39947 | GCF_001433935.1 (IRGSP-1.0) |
+
+These accessions identify the REACTR genome contexts. OrthoDB membership is taxon-scoped and is not guaranteed to represent either exact assembly release. Assembly-specific identifiers therefore require explicit alias mappings; unresolved mappings must remain visible.
+
+**Important status:** the resource, release, taxonomic scope, assembly contexts, and retrieval contract are selected and documented, but the exact OrthoDB ortholog-group subset has not yet been exported, checksum-pinned, or approved as a scientific benchmark. The manifest deliberately says so; no fabricated or synthetic data are presented as biological reference data. Freeze the selected export and SHA-256 before publishing metrics.
+
+## Retrieval and provenance
+
+OrthoDB v11 supports tab-delimited retrieval at `https://data.orthodb.org/v11/tab?id=<ORTHOLOG_GROUP_ID>&species=<TAXID>`. Select ortholog groups at the appropriate taxonomic level and retain membership for the two taxa. Record each exact source URL, retrieval timestamp, release, taxids, selection rationale, file size, and SHA-256 in `benchmarks/reference/manifest.json`. The comparator requires an expected SHA-256 and refuses mismatches. Do not use the mutable `current` endpoint.
+
+The repository does not bundle a bulk export. The small synthetic fixture under `tests/fixtures/reference/` tests software behavior only; it is not biological evidence.
+
+## Matching and metrics
+
+Input TSVs require `gene_id` and `family_id` columns.
+
+1. Gene IDs match exactly after optional explicit `alias` → `canonical_id` mappings. No fuzzy matching or implicit version stripping.
+2. Isoforms are preserved by default. Optional collapsing requires an explicit user-supplied regex and is recorded in the JSON.
+3. Family IDs match exactly. One-to-many membership is retained as multiple unique (gene, family) pairs.
+4. Multiple family memberships for a gene are retained as distinct pairs. Conflicting alias definitions are rejected rather than silently resolved.
+5. Micro precision = TP/(TP+FP), recall = TP/(TP+FN), and F1 is the harmonic mean. Empty denominators are JSON null.
+6. The report includes denominators, exclusions, false-positive and false-negative pairs, input paths, matching rules, limitations, and the verified reference checksum.
+
+Run:
+
+```bash
+python bin/compare_reference.py --predictions predictions.tsv \
+  --reference reference.tsv --reference-sha256 <EXPECTED_SHA256> \
+  --output reference-comparison.json
+```
+
+Optional inputs: `--aliases aliases.tsv` and `--isoform-regex '<pattern>'`.
+
+## Interpretation
+
+These metrics quantify agreement with a versioned external orthology resource, not absolute biological truth, experimental function, or proof of orthology. Gene-model differences, taxonomic scope, assembly versions, incomplete annotations, and the reference's own evolutionary inferences constrain interpretation. Review ambiguous and unmatched records before scientific claims.

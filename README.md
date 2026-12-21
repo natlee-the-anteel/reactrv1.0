@@ -17,6 +17,7 @@
 - [Run REACTR](#run-reactr)
 - [Outputs and provenance](#outputs-and-provenance)
 - [Testing and validation](#testing-and-validation)
+- [Reference benchmarks](docs/reference_benchmarks.md)
 - [Documentation and repository map](#documentation-and-repository-map)
 - [Citation and licensing](#citation-and-licensing)
 - [Acknowledgements](#acknowledgements)

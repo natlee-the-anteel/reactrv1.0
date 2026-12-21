@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_status": "selection_documented_export_not_yet_frozen",
+  "resource": "OrthoDB",
+  "release": "v11.0",
+  "release_date": "2022-11",
+  "api_base": "https://data.orthodb.org/v11/",
+  "license": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0/",
+  "publication_doi": "10.1093/nar/gkac996",
+  "retrieval_date": "2026-12-20",
+  "species": [
+    {"name": "Arabidopsis thaliana", "ncbi_taxonomy_id": 3702, "assembly_accession": "GCF_000001735.4", "assembly_name": "TAIR10"},
+    {"name": "Oryza sativa subsp. japonica", "ncbi_taxonomy_id": 39947, "assembly_accession": "GCF_001433935.1", "assembly_name": "IRGSP-1.0"}
+  ],
+  "files": [],
+  "checksum_policy": "Every provisioned reference TSV must have a SHA-256 recorded and verified by the comparator.",
+  "note": "No biological export is bundled. Synthetic tests are not biological evidence. Freeze and review the exact OrthoDB group subset and file checksums before publishing metrics."
+}
