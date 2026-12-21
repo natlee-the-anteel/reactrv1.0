@@ -1,0 +1,11 @@
+# Local workstation profile. Tune cores/jobs for the host.
+cores: 8
+local-cores: 4
+jobs: 4
+latency-wait: 60
+printshellcmds: true
+rerun-incomplete: true
+default-resources:
+  - mem_mb=4096
+  - disk_mb=10240
+  - runtime=120

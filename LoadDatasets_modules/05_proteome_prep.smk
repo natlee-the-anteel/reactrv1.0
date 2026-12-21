@@ -9,7 +9,7 @@ rule make_proteome_db:
     threads: 4
     shell:
         """
-        makeblastdb -in {input} -dbtype prot -out data/proteome/{wildcards.group}/proteins
+        makeblastdb -in {input} -dbtype prot -out data/proteome/{wildcards.group}/proteins -num_threads {threads}
         touch {output}
         """
 

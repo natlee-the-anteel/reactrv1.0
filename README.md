@@ -33,6 +33,12 @@ The sequence files produced by REACTR are spliced coding DNA (CDS), not full-len
 
 **Currently developing:** Gene expression fetching per target ortholog via NCBI GEO (Gene Expression Omnibus); Cis-regulatory element identification with promoter motifs; 3D protein visualization; protein-protein interaction prediction, cumulative summary generation (compiling graphs, etc)
 
+## Execution profiles and resource requests
+
+See [resource requirements and local/HPC profiles](docs/resources.md) for the
+scheduler-facing CPU, memory, runtime, and disk settings, including example
+local and Slurm invocations.
+
 DOWNLOAD AND INSTALL INSTRUCTIONS:
 ---------------------------------------------
 

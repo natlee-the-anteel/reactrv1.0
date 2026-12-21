@@ -228,3 +228,33 @@ thresholds:
     optimal_tm: 60.0
     max_tm: 63.0
     search_max_mismatches: 0
+
+flashfry_heap_mb: 4096
+resources:
+  default_disk_mb: 10240
+  download_mem_mb: 2048
+  download_disk_mb: 51200
+  download_runtime_min: 240
+  annotation_mem_mb: 8192
+  annotation_runtime_min: 240
+  cds_mem_mb: 4096
+  cds_runtime_min: 120
+  index_mem_mb: 2048
+  blast_mem_mb: 4096
+  blast_runtime_min: 120
+  diamond_mem_mb: 8192
+  diamond_runtime_min: 240
+  hmmscan_mem_mb: 4096
+  hmmscan_runtime_min: 120
+  alignment_mem_mb: 4096
+  alignment_runtime_min: 120
+  iqtree_mem_mb: 8192
+  iqtree_runtime_min: 240
+  gmap_mem_mb: 4096
+  gmap_runtime_min: 120
+  gmap_index_mem_mb: 8192
+  index_runtime_min: 240
+  mcscanx_mem_mb: 4096
+  mcscanx_runtime_min: 240
+  flashfry_mem_mb: 6144
+  flashfry_runtime_min: 120

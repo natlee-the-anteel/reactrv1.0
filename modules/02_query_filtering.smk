@@ -4,6 +4,11 @@
 # ============================================================================
 
 rule extract_filtered_target_hits:
+    threads: 4
+    resources:
+        mem_mb=config.get("resources", {}).get("blast_mem_mb", 4096),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("blast_runtime_min", 120)
     input:
         query=config["true_query"],
         db=config["target_proteome"],
@@ -31,13 +36,13 @@ rule extract_filtered_target_hits:
 
         # Build BLAST DB if needed.
         if not os.path.exists(f"{params.db_prefix}.pin"):
-            shell(f"makeblastdb -in {input.db} -dbtype prot -out {params.db_prefix}")
+            shell(f"makeblastdb -in {input.db} -dbtype prot -out {params.db_prefix} -num_threads {threads}")
 
         # Run the genuine submitted-query vs target-proteome BLASTP search.
         shell(
             f"blastp -query {input.query} -db {params.db_prefix} "
             f"-out {params.tmp_blast} -outfmt 6 "
-            f"-evalue {params.evalue_thresh} -max_target_seqs {params.max_target_seqs}"
+            f"-evalue {params.evalue_thresh} -max_target_seqs {params.max_target_seqs} -num_threads {threads}"
         )
 
         query_ids = {record.id for record in SeqIO.parse(input.query, "fasta")}
@@ -115,6 +120,11 @@ rule extract_filtered_target_hits:
 
 
 rule blastp_base:
+    threads: 4
+    resources:
+        mem_mb=config.get("resources", {}).get("blast_mem_mb", 4096),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("blast_runtime_min", 120)
     conda: "../workflow/envs/sequence.yaml"
     input:
         query=config["secondary_query"],
@@ -128,9 +138,9 @@ rule blastp_base:
     shell:
         """
         if [ ! -f {params.db_name}.pin ]; then
-            makeblastdb -in {input.db} -dbtype prot -out {params.db_name}
+            makeblastdb -in {input.db} -dbtype prot -out {params.db_name} -num_threads {threads}
         fi
-        blastp -query {input.query} -db {params.db_name} -out {output.out} -outfmt 6 -evalue {params.evalue} -max_target_seqs {params.max_target_seqs}
+        blastp -query {input.query} -db {params.db_name} -out {output.out} -outfmt 6 -evalue {params.evalue} -max_target_seqs {params.max_target_seqs} -num_threads {threads}
         """
 
 

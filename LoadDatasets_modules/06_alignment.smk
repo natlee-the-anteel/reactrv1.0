@@ -2,6 +2,10 @@
 # Purpose: Keep within-species paralogy searches separate from cross-species orthology.
 
 rule diamond_make_db:
+    resources:
+        mem_mb=config.get("resources", {}).get("diamond_mem_mb", 8192),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("diamond_runtime_min", 240)
     conda: "../workflow/envs/sequence.yaml"
     """Create one DIAMOND database per species-scoped, remapped proteome."""
     input:
@@ -12,7 +16,7 @@ rule diamond_make_db:
     shell:
         """
         mkdir -p data/blast
-        diamond makedb --in {input.fasta} -d {output.db}
+        diamond makedb --in {input.fasta} -d {output.db} --threads {threads}
         """
 
 rule diamond_self_blastp:
@@ -24,6 +28,10 @@ rule diamond_self_blastp:
     output:
         out=config["group_blast"]
     threads: 8
+    resources:
+        mem_mb=config.get("resources", {}).get("diamond_mem_mb", 8192),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("diamond_runtime_min", 240)
     params:
         evalue=1e-3,
         max_target_seqs=500
@@ -44,6 +52,10 @@ rule diamond_target_vs_base:
     output:
         out=config["target_vs_base"]
     threads: 8
+    resources:
+        mem_mb=config.get("resources", {}).get("diamond_mem_mb", 8192),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("diamond_runtime_min", 240)
     shell:
         """
         mkdir -p data/blast
@@ -60,6 +72,10 @@ rule diamond_base_vs_target:
     output:
         out=config["base_vs_target"]
     threads: 8
+    resources:
+        mem_mb=config.get("resources", {}).get("diamond_mem_mb", 8192),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("diamond_runtime_min", 240)
     shell:
         """
         mkdir -p data/blast
