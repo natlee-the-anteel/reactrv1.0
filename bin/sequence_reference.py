@@ -17,7 +17,7 @@ from Bio.Seq import Seq
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "bin"))
-from species_id_map import IdentifierMap
+from species_id_map import IdentifierMap, protein_ids_from_gff_attributes
 
 
 def read_fasta(path: Path) -> dict[str, str]:
@@ -104,6 +104,11 @@ def translation_qc(cds_records: dict[str, str], reference_proteins: dict[str, st
             "internal_stop_codons": internal_stops,
             "terminal_stop_present": terminal_stop,
             "terminal_completeness_assessable": expected is not None and identifier not in partial_ids,
+            "terminal_completeness_status": (
+                "not_assessed_partial_model" if identifier in partial_ids else
+                "terminal_stop_present" if terminal_stop else
+                "terminal_stop_missing" if expected is not None else "not_assessed_no_reference"
+            ),
             "reference_protein_exact_after_terminal_stop_removal":
                 (translated[:-1] if terminal_stop else translated) == expected if expected is not None else None,
             "status": ("frame_issue" if len(sequence) % 3 else
@@ -143,7 +148,7 @@ def mapping_check(gff3: Path | None, expected_path: Path | None,
             if feature_type != "cds":
                 continue
             parents = set(filter(None, attrs.get("Parent", "").split(",")))
-            proteins = set(filter(None, attrs.get("protein_id", attrs.get("proteinId", "")).split(",")))
+            proteins = set(protein_ids_from_gff_attributes(attrs))
             for transcript in parents:
                 for protein in proteins:
                     for gene in transcript_parents.get(transcript, set()):
@@ -242,6 +247,11 @@ def main(argv=None) -> int:
                 "reference_cds_sha256": digest(args.reference_cds),
                 "reference_transcripts_sha256": digest(args.reference_transcripts) if args.reference_transcripts else None,
                 "reference_proteins_sha256": digest(args.reference_proteins) if args.reference_proteins else None,
+                "aliases": str(args.aliases) if args.aliases else None,
+                "gff3_sha256": digest(args.gff3) if args.gff3 else None,
+                "expected_mappings_sha256": digest(args.expected_mappings) if args.expected_mappings else None,
+                "id_map_sha256": digest(args.id_map) if args.id_map else None,
+                "partial_model_ids": sorted({aliases.get(item, item) for item in filter(None, args.partial_model_ids.split(","))}),
             },
         }
         exceptions = [{"kind": "cds", **row} for row in cds_rows if row["status"] != "exact_match"]
