@@ -2,6 +2,7 @@
 # Purpose: Build auxiliary indexes for downstream analyses
 
 rule gmap_build_db:
+    conda: "workflow/envs/annotation.yaml"
     """Build GMAP index for genomic mapping of mRNA sequences.
     
     GMAP (Genomic Mapping and Alignment Program) allows fast
@@ -22,6 +23,7 @@ rule gmap_build_db:
         """
 
 rule flashfry_index:
+    conda: "workflow/envs/crispr.yaml"
     """Build FlashFry index for CRISPR guide RNA design.
     
     FlashFry is a tool for genome-wide discovery of off-target
