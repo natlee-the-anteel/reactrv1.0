@@ -4,7 +4,6 @@
 # ============================================================================
 
 rule design_primers_per_domain:
-    conda: "../workflow/envs/annotation.yaml"
     input:
         cds_fasta=lambda wildcards: config["domain_cds"].format(query=wildcards.query, domain=wildcards.domain)
     output:
@@ -67,7 +66,6 @@ rule design_primers_per_domain:
                     out_f.write("primer3_core not installed - primer design skipped\n")
 
 rule primers_to_primersearch:
-    conda: "../workflow/envs/annotation.yaml"
     input:
         primer3_txt=config["primers"]
     output:
