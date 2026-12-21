@@ -1,35 +1,67 @@
 # Arabidopsis–rice case study data
 
-This directory contains the reproducible inputs and outputs for Epic #66.
-The primary assemblies are fixed to RefSeq **GCF_000001735.4 (TAIR10.1)**
-for *Arabidopsis thaliana* and **GCF_001433935.1 (IRGSP-1.0)** for
-*Oryza sativa* subsp. *japonica*.
+This directory contains the accession-pinned biological inputs and compact
+provenance records for the REACTR publication-readiness study.
+
+## Fixed NCBI references
+
+| Role | Species | Taxonomy ID | RefSeq accession |
+|---|---|---:|---|
+| Base/reference | *Arabidopsis thaliana* | 3702 | **GCF_000001735.4 (TAIR10.1)** |
+| Target | *Oryza sativa* subsp. *japonica* | 39947 | **GCF_001433935.1 (IRGSP-1.0)** |
+
+Do not resolve species names to newer assemblies or substitute accession
+versions.
 
 ## Freeze the NCBI inputs
 
-Install NCBI Datasets CLI v2, `unzip`, and the repository's development
-dependencies. From the repository root run:
+Install NCBI Datasets CLI v2, `unzip`, and PyYAML. NCBI's official CLI
+installation instructions are at
+https://www.ncbi.nlm.nih.gov/datasets/docs/v2/command-line-start/.
+
+From the repository root:
 
 ```bash
-python study/scripts/freeze_ncbi_assemblies.py
+python -m pip install PyYAML
+curl --fail --location \
+  https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
+  --output datasets
+chmod +x datasets
+./datasets version
+python study/scripts/freeze_ncbi_assemblies.py --datasets ./datasets
 ```
 
-The command requests genome, GFF3, RNA, CDS, and protein files for the exact
-versioned accessions. It verifies that each extracted NCBI assembly report
-contains the requested accession and records CLI version, UTC retrieval time,
-commands, archive and extracted-file sizes, source URLs, and SHA-256 values.
+The freezer retrieves genome FASTA, GFF3, RNA FASTA, CDS FASTA, and protein
+FASTA for both exact accessions. It verifies the assembly report's exact
+accession, taxonomy ID, and assembly name; requires all five non-empty data
+file types; verifies the NCBI package MD5 inventory when supplied; and records
+byte sizes and SHA-256 values for the archive and every extracted file.
 
-The default output is `study/data/raw/`. It is intentionally ignored by Git:
-do not commit the large archives or biological sequence files. Commit the
-generated compact `study/manifests/datasets.yaml` and
-`study/manifests/checksums.sha256` after reviewing them. Preserve the original
-archives and extracted package in durable storage and retain the manifest and
-checksums alongside that archive.
+The workflow `.github/workflows/freeze-study-ncbi.yml` performs this retrieval
+for the `study/issue-84-*` pull-request branch and commits only compact
+manifests. Large ZIP archives and extracted sequence/annotation files remain
+outside Git. The versioned NCBI assembly pages and FTP directories are recorded
+in the manifest. GitHub Actions artifacts are only a temporary inspection
+convenience, not the durable archive.
 
 ## Layout
 
-- `data/raw/arabidopsis/`: NCBI package for GCF_000001735.4.
-- `data/raw/rice/`: NCBI package for GCF_001433935.1.
-- `manifests/datasets.yaml`: retrieval provenance and per-file inventory.
-- `manifests/checksums.sha256`: archive and extracted-file SHA-256 checksums.
-- `scripts/freeze_ncbi_assemblies.py`: deterministic accession-pinned retrieval.
+- `data/raw/arabidopsis/`: NCBI package for GCF_000001735.4 (ignored by Git).
+- `data/raw/rice/`: NCBI package for GCF_001433935.1 (ignored by Git).
+- `manifests/datasets.yaml`: retrieval metadata, assembly identity, file
+  inventory, source URLs, byte sizes and SHA-256 values.
+- `manifests/checksums.sha256`: SHA-256 checksums for original archives and
+  extracted package files.
+- `scripts/freeze_ncbi_assemblies.py`: accession-pinned retrieval/validation.
+
+## Reverification
+
+After re-downloading the exact packages, run from the repository root:
+
+```bash
+sha256sum -c study/manifests/checksums.sha256
+```
+
+If NCBI changes package metadata or a checksum differs, do not update the
+manifest silently. Determine whether the biological payload or only package
+metadata changed and document the discrepancy.
