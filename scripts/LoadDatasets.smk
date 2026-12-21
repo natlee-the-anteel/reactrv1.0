@@ -59,6 +59,7 @@ rule all:
         config["flash_fry_index"],
 
         expand(config["group_pairs"], genome=GENOME),
+        expand(config["gene_type"], genome=GENOME),
         config["combo_gff"],
         config["combo_collin"],
         config["all_pair"],
