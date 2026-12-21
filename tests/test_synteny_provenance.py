@@ -95,16 +95,16 @@ def test_synthetic_mcscanx_collinearity_keeps_self_pairs_and_orthologs_distinct(
     base_b = base.add("base", "protein", "NP_BB.1")
 
     target_self = parse_collinearity_lines([
-        "## Alignment 1: score=100 e_value=1e-10 N=1\\n",
-        f"  0-1: {target_a} {target_b} 1e-20\\n",
+        "## Alignment 1: score=100 e_value=1e-10 N=1\n",
+        f"  0-1: {target_a} {target_b} 1e-20\n",
     ])
     base_self = parse_collinearity_lines([
-        "## Alignment 2: score=90 e_value=1e-8 N=1\\n",
-        f"  0-1: {base_a} {base_b} 1e-18\\n",
+        "## Alignment 2: score=90 e_value=1e-8 N=1\n",
+        f"  0-1: {base_a} {base_b} 1e-18\n",
     ])
     cross_species = parse_collinearity_lines([
-        "## Alignment 3: score=110 e_value=1e-12 N=1\\n",
-        f"  0-1: {target_a} {base_a} 1e-25\\n",
+        "## Alignment 3: score=110 e_value=1e-12 N=1\n",
+        f"  0-1: {target_a} {base_a} 1e-25\n",
     ])
 
     assert [(a, b) for a, b, _ in target_self] == [(target_a, target_b)]
