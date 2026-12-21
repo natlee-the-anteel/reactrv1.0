@@ -15,7 +15,7 @@ records and no external binaries or network access:
 ```bash
 snakemake -s .test/fixture/Snakefile -c 1 -d .test/fixture --forceall
 cat .test/fixture/results/summary.txt
-# records=2
+# 2
 ```
 
 These are structural/offline smoke tests, not full biological validation or
