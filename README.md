@@ -186,7 +186,9 @@ python bin/run_report.py \
   --manifest data/genome/base/provenance_manifest.json
 ```
 
-The report summarizes the recorded assemblies, input checksums, software, databases, and workflow revision. Performance metrics are explicitly marked unavailable unless measured and recorded separately. See [run provenance](docs/run_provenance.md), [report generation](docs/inputs_outputs.md), and the [validation summary](docs/validation/REACTR-Validation-Summary-Table.pdf).
+The report summarizes the recorded assemblies, input checksums, software, databases, and workflow revision. Performance metrics are explicitly marked unavailable unless measured and recorded separately. See [run provenance](docs/run_provenance.md) and [report generation](docs/inputs_outputs.md).
+
+The archived [validation summary](docs/validation/REACTR-Validation-Summary-Table.pdf) is retained under `docs/validation/`. The legacy project README also referenced a [Harvard Dataverse collection](https://dataverse.harvard.edu/dataverse/reactr) for raw and example outputs. Verify the collection's current records, files, and DOI before citing it as a reproducible case study; its availability and contents were not independently verified in this review.
 
 ## Testing and validation
 
