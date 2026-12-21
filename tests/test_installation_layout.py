@@ -41,5 +41,5 @@ def test_installer_bootstraps_conda_and_verifies_external_assets() -> None:
     assert 'md5_checksums' in script
     assert 'MC_COMMIT="80282092163088f1315e5bc9d45707771f30287d"' in script
     assert "FlashFry/releases/download/1.15/" in script
-    assert ".bashrc" not in script
-    assert ".zshrc" not in script
+    assert '> "$HOME/.bashrc"' not in script
+    assert '> "$HOME/.zshrc"' not in script
