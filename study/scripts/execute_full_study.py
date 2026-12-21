@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""Run the pinned two-species REACTR study with fail-closed provenance capture.
+
+This runner never substitutes fixtures or retries with changed scientific
+parameters. It records an exact blocker and exits before biological execution
+when frozen study inputs or preflight checks are unavailable.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import platform
+import shlex
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def run_command(command: list[str], *, cwd: Path, log_prefix: Path,
+                env: dict[str, str] | None = None) -> dict[str, Any]:
+    """Run once, persist stdout/stderr, and return the observed result."""
+    started = datetime.now(timezone.utc).isoformat()
+    completed = subprocess.run(
+        command, cwd=cwd, env=env, text=True, stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE, check=False,
+    )
+    stdout_path = log_prefix.with_suffix(".stdout.log")
+    stderr_path = log_prefix.with_suffix(".stderr.log")
+    stdout_path.parent.mkdir(parents=True, exist_ok=True)
+    stdout_path.write_text(completed.stdout, encoding="utf-8")
+    stderr_path.write_text(completed.stderr, encoding="utf-8")
+    return {
+        "command": shlex.join(command),
+        "started_at_utc": started,
+        "completed_at_utc": datetime.now(timezone.utc).isoformat(),
+        "exit_code": completed.returncode,
+        "stdout": str(stdout_path),
+        "stderr": str(stderr_path),
+    }
+
+
+def required_inputs(root: Path) -> list[Path]:
+    return [
+        root / "study/manifests/datasets.yaml",
+        root / "study/manifests/checksums.sha256",
+        root / "study/data/processed/query_families.fasta",
+        root / "study/data/processed/orthodb_provenance.json",
+    ]
+
+
+def write_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def execute(args: argparse.Namespace) -> int:
+    root = args.repo_root.resolve()
+    run_root = args.run_root.resolve()
+    run_dir = run_root / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    run_dir.mkdir(parents=True, exist_ok=False)
+    log_dir = run_dir / "logs"
+    log_dir.mkdir()
+    manifest: dict[str, Any] = {
+        "schema_version": "1.0.0",
+        "study": "REACTR Arabidopsis–rice two-species workflow",
+        "status": "started",
+        "started_at_utc": datetime.now(timezone.utc).isoformat(),
+        "repository": {
+            "commit": _git(root, "rev-parse", "HEAD"),
+            "branch": _git(root, "branch", "--show-current"),
+            "dirty": bool(_git(root, "status", "--porcelain")),
+        },
+        "study_selectors": {
+            "base": {"taxon_id": 3702, "assembly_accession": "GCF_000001735.4"},
+            "target": {"taxon_id": 39947, "assembly_accession": "GCF_001433935.1"},
+        },
+        "scientific_parameters_changed": False,
+        "cores": args.cores,
+        "commands": [],
+        "stages": [],
+        "blockers": [],
+    }
+    try:
+        freeze_path = run_dir / "environment"
+        freeze_path.mkdir()
+        freeze = run_command([sys.executable, "-m", "pip", "freeze"], cwd=root,
+                             log_prefix=freeze_path / "pip-freeze")
+        manifest["environment_export"] = freeze
+        manifest["environment"] = {
+            "python": sys.version,
+            "platform": platform.platform(),
+        }
+        for tool, command in {
+            "snakemake": ["snakemake", "--version"],
+            "datasets": ["datasets", "--version"],
+        }.items():
+            try:
+                result = subprocess.run(command, cwd=root, text=True, capture_output=True, check=False)
+                manifest["environment"][tool] = {
+                    "version": result.stdout.strip() or result.stderr.strip(),
+                    "exit_code": result.returncode,
+                }
+            except FileNotFoundError:
+                manifest["environment"][tool] = {"available": False}
+
+        # Offline validation is always first and is never replaced by a fixture-only claim.
+        quick = run_command(
+            [sys.executable, "bin/validate_reactr.py", "--profile", "quick",
+             "--output-dir", str((root / "study/results/quick-validation").resolve())],
+            cwd=root, log_prefix=log_dir / "quick-validation",
+        )
+        manifest["commands"].append(quick)
+        manifest["stages"].append({"name": "offline_quick_validation",
+                                   "status": "passed" if quick["exit_code"] == 0 else "failed"})
+        if quick["exit_code"] != 0:
+            manifest["blockers"].append({
+                "stage": "offline_quick_validation",
+                "reason": "The repository quick-validation runner returned a non-zero exit code.",
+                "exit_code": quick["exit_code"],
+                "stdout": quick["stdout"], "stderr": quick["stderr"],
+            })
+            manifest["status"] = "blocked"
+            return 2
+
+        missing = [str(path.relative_to(root)) for path in required_inputs(root) if not path.is_file()]
+        if missing:
+            manifest["blockers"].append({
+                "stage": "frozen_input_preflight",
+                "reason": "Required frozen biological inputs are absent; no real workflow was started.",
+                "missing_inputs": missing,
+            })
+            manifest["stages"].append({"name": "frozen_input_preflight", "status": "blocked"})
+            manifest["status"] = "blocked"
+            return 2
+
+        prepare = run_command(
+            [sys.executable, "study/scripts/prepare_study_config.py"],
+            cwd=root, log_prefix=log_dir / "prepare-study-config",
+        )
+        manifest["commands"].append(prepare)
+        manifest["stages"].append({"name": "study_config_generation",
+                                   "status": "passed" if prepare["exit_code"] == 0 else "failed"})
+        if prepare["exit_code"] != 0:
+            manifest["blockers"].append({"stage": "study_config_generation",
+                                         "reason": "Study configuration generation failed.",
+                                         "exit_code": prepare["exit_code"],
+                                         "stdout": prepare["stdout"], "stderr": prepare["stderr"]})
+            manifest["status"] = "blocked"
+            return 2
+
+        config = root / "study/config/reactr.yaml"
+        if not config.is_file():
+            raise FileNotFoundError(f"Study config generator did not create {config}")
+        manifest["config"] = {"path": str(config.relative_to(root)), "sha256": sha256(config)}
+        manifest["inputs"] = {
+            str(path.relative_to(root)): {"bytes": path.stat().st_size, "sha256": sha256(path)}
+            for path in required_inputs(root)
+        }
+
+        # A clean, dedicated work directory isolates all workflow products from the checkout.
+        work_dir = run_dir / "work"
+        work_dir.mkdir()
+        snakefile = root / "workflow/Snakefile"
+        common = ["snakemake", "--snakefile", str(snakefile), "--directory", str(work_dir),
+                  "--configfile", str(config), "--cores", str(args.cores), "--printshellcmds"]
+        dry_run = run_command(common + ["--dry-run"], cwd=root, log_prefix=log_dir / "snakemake-dry-run")
+        manifest["commands"].append(dry_run)
+        manifest["stages"].append({"name": "snakemake_dry_run",
+                                   "status": "passed" if dry_run["exit_code"] == 0 else "failed"})
+        if dry_run["exit_code"] != 0:
+            manifest["blockers"].append({"stage": "snakemake_dry_run",
+                                         "reason": "Snakemake dry-run failed; real workflow was not started.",
+                                         "exit_code": dry_run["exit_code"],
+                                         "stdout": dry_run["stdout"], "stderr": dry_run["stderr"]})
+            manifest["status"] = "blocked"
+            return 2
+
+        real_run = run_command(common + ["--rerun-incomplete"], cwd=root,
+                               log_prefix=log_dir / "snakemake-full-run")
+        manifest["commands"].append(real_run)
+        manifest["stages"].append({"name": "full_two_species_workflow",
+                                   "status": "passed" if real_run["exit_code"] == 0 else "failed"})
+        if real_run["exit_code"] != 0:
+            manifest["blockers"].append({
+                "stage": "full_two_species_workflow",
+                "reason": "Snakemake returned a non-zero exit code; inspect preserved logs and resume command.",
+                "exit_code": real_run["exit_code"],
+                "resume_command": shlex.join(common + ["--rerun-incomplete"]),
+                "stdout": real_run["stdout"], "stderr": real_run["stderr"],
+            })
+            manifest["status"] = "failed"
+            return 1
+
+        manifest["status"] = "completed"
+        manifest["outputs"] = {"workflow_work_directory": str(work_dir)}
+        return 0
+    except Exception as exc:
+        manifest["status"] = "failed"
+        manifest["blockers"].append({"stage": "runner", "reason": f"{type(exc).__name__}: {exc}"})
+        return 1
+    finally:
+        manifest["completed_at_utc"] = datetime.now(timezone.utc).isoformat()
+        manifest["run_directory"] = str(run_dir)
+        write_json(run_dir / "run_manifest.json", manifest)
+        (run_dir / "reproduction.txt").write_text(
+            "Run from the repository root with the pinned study inputs and installed dev/runtime tools:\n"
+            f"{shlex.join([sys.executable, 'study/scripts/execute_full_study.py', '--cores', str(args.cores)])}\n"
+            "If the full Snakemake stage failed, inspect logs/sn akemake-full-run.*.log and resume only "
+            "with the exact recorded command and unchanged study config/inputs.\n".replace("sn akemake", "snakemake"),
+            encoding="utf-8",
+        )
+
+
+def _git(root: Path, *args: str) -> str | None:
+    try:
+        result = subprocess.run(["git", *args], cwd=root, text=True,
+                                capture_output=True, check=True)
+        return result.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo-root", type=Path, default=Path("."))
+    parser.add_argument("--run-root", type=Path, default=Path("study/runs/full"))
+    parser.add_argument("--cores", type=int, default=4)
+    args = parser.parse_args()
+    if args.cores < 1:
+        parser.error("--cores must be at least 1")
+    return execute(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

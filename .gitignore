@@ -18,3 +18,9 @@ validation-results/
 # Ignore local test and validation caches
 .pytest_cache/
 .test/fixture/results/
+
+# Generated full-study run outputs and quick-validation reports
+study/runs/full/
+study/results/quick-validation/
+study/config/reactr.yaml
+study/manifests/run_manifest.yaml
