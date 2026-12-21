@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "status": "public_sequence_excerpt_fixture",
+  "organism": "Arabidopsis thaliana",
+  "taxon_id": 3702,
+  "locus": "AT1G01010",
+  "transcript_id": "AT1G01010.1",
+  "gene_symbol": "NAC001",
+  "source": "PlantTFDB / PlantRegMap v5.0 sequence display",
+  "source_url": "https://planttfdb.gao-lab.org/tf.php?did=AT1G01010.1&sp=Ath",
+  "cross_references": {
+    "genbank_mrna": ["AF439834.1", "BT001115.1"],
+    "refseq_mrna": "NM_099983.2",
+    "refseq_protein": "NP_171609.1"
+  },
+  "files": {
+    "public_at1g01010_transcript.fasta": "07108f12a379228aeb00205e6990fce159b2540ca26426ce4997ef161c49cff6",
+    "public_at1g01010_cds.fasta": "a32438dfd2656213605273574dd1cdac6970d4c3601b8a6a477a68e38c865676",
+    "public_at1g01010_protein.fasta": "42cb651330f30c794b4f1c5d67c9a4f7c9d2605378cc2afcd72f4ae8b0d91c31"
+  },
+  "sequence_scope": "First 60 transcript/CDS nucleotides and corresponding first 20 amino acids only; partial fixture, not a full gene model.",
+  "limitations": [
+    "The fixture is a short public sequence excerpt, not a complete transcript, CDS, or protein.",
+    "The source cross-references may reflect differing annotation releases.",
+    "No genomic FASTA/GFF3 is bundled, so the fixture does not independently test genomic exon reconstruction.",
+    "Exact sequence agreement is software/reference concordance, not biological validation."
+  ]
+}
