@@ -79,7 +79,7 @@ def compare_sequences(predicted: dict[str, str], reference: dict[str, str], kind
             "exact_match_rate": exact / total if total else None, "categories": reasons}, rows
 
 
-def translation_qc(cds_records: dict[str, str], reference_proteins: dict[str, str]) -> list[dict]:
+def translation_qc(cds_records: dict[str, str], reference_proteins: dict[str, str],\n                   partial_ids: set[str] | None = None) -> list[dict]:\n    partial_ids = partial_ids or set()
     rows = []
     for identifier, sequence in sorted(cds_records.items()):
         translated = str(Seq(sequence).translate(to_stop=False))
@@ -91,7 +91,7 @@ def translation_qc(cds_records: dict[str, str], reference_proteins: dict[str, st
             "frame_remainder": len(sequence) % 3,
             "internal_stop_codons": internal_stops,
             "terminal_stop_present": terminal_stop,
-            "terminal_completeness_assessable": expected is not None,
+            "terminal_completeness_assessable": expected is not None and identifier not in partial_ids,
             "reference_protein_exact_after_terminal_stop_removal":
                 (translated[:-1] if terminal_stop else translated) == expected if expected is not None else None,
             "status": ("frame_issue" if len(sequence) % 3 else
