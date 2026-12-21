@@ -5,7 +5,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bin"))
 from species_id_map import IdentifierMap
-from synteny_provenance import restore_cross_species_pair
+from synteny_provenance import restore_cross_species_pair, selected_protein_ids
 
 
 def test_cross_species_ortholog_pair_restores_original_protein_ids():
@@ -39,3 +39,28 @@ def test_unknown_mcscanx_identifier_fails_closed():
     target.add("target", "protein", "XP_1")
     with pytest.raises(ValueError, match="absent from both species maps"):
         restore_cross_species_pair("not-mapped", "XP_1", target, base)
+
+
+def test_longest_isoform_gene_ids_restore_to_selected_protein_ids(tmp_path):
+    target, base = IdentifierMap(), IdentifierMap()
+    gene = target.add("target", "gene", "geneA")
+    protein = target.add("target", "protein", "XP_A.1")
+    base_protein = base.add("base", "protein", "NP_B.1")
+    audit = tmp_path / "isoforms.tsv"
+    audit.write_text(
+        "gene_transformed\tprotein_original\tstatus\n"
+        f"{gene}\tXP_A.1\tselected\n",
+        encoding="utf-8",
+    )
+    selected = selected_protein_ids(audit)
+    assert restore_cross_species_pair(
+        gene, base_protein, target, base, target_isoforms=selected
+    ) == ("XP_A.1", "NP_B.1")
+
+
+def test_missing_selected_isoform_mapping_fails_closed():
+    target, base = IdentifierMap(), IdentifierMap()
+    gene = target.add("target", "gene", "geneA")
+    base_protein = base.add("base", "protein", "NP_B.1")
+    with pytest.raises(ValueError, match="selected protein"):
+        restore_cross_species_pair(gene, base_protein, target, base)
