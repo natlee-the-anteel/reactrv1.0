@@ -1,0 +1,8 @@
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12.10
+  - primer3=2.6.1
+  - blast=2.16.0
+  - openjdk=8
