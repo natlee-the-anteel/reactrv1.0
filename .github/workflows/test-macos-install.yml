@@ -68,7 +68,7 @@ jobs:
       - name: Run setup.sh
         run: bash setup.sh
 
-      - name: Verify key binaries are on PATH
+      - name: Verify controller and external assets
         run: |
           source "$HOME/miniforge3/etc/profile.d/conda.sh"
           conda activate reactr
