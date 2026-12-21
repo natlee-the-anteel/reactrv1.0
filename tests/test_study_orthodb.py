@@ -43,6 +43,10 @@ def test_taxon_members_parses_actual_v11_organism_gene_records():
         39947: ["39947_0:001f03"],
     }
 
+    # Taxid/version parsing must extract 3702 and 39947 from exact v11 organism IDs.
+    assert module.fasta_taxid("3702_0:003d67") == 3702
+    assert module.fasta_taxid("39947_0:001f03") == 39947
+
 
 def test_taxon_members_keeps_non_study_species_and_target_species():
     payload = {"data": [
