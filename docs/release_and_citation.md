@@ -12,11 +12,12 @@ that this repository is listed.
 
 ## Citation metadata
 The repository's `CITATION.cff` powers GitHub's citation interface. The
-README DOI badge and DOI in `CITATION.cff` currently contain different Zenodo
-identifiers. Neither was changed because the canonical concept DOI and
-version DOI could not be independently verified from available repository
-metadata. Resolve this discrepancy against the Zenodo record before the next
-publication/release, then synchronize the badge and `CITATION.cff`.
+former README DOI badge and the current `CITATION.cff` contain different
+Zenodo identifiers. The badge has been removed rather than displaying an
+unverified identifier. The Zenodo records could not be independently resolved
+during this review, so the DOI in `CITATION.cff` was not guessed or replaced.
+Verify the concept DOI and version DOI against the live Zenodo record before
+the next publication/release, then synchronize the citation metadata.
 
 A concept DOI identifies the software project across versions; a version DOI
 identifies one immutable archived release. Cite a version DOI for a specific
