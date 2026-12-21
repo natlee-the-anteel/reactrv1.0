@@ -16,7 +16,7 @@ from Bio.Seq import Seq
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "bin"))
-from species_id_map import gff3_hierarchy, IdentifierMap
+from species_id_map import IdentifierMap
 
 
 def read_fasta(path: Path) -> dict[str, str]:
@@ -104,34 +104,63 @@ def translation_qc(cds_records: dict[str, str], reference_proteins: dict[str, st
 
 def mapping_check(gff3: Path | None, expected_path: Path | None,
                   id_map_path: Path | None) -> tuple[dict, list[dict]]:
+    from urllib.parse import unquote
+
     exceptions: list[dict] = []
     counts = {"unmapped": 0, "multiply_mapped": 0, "conflicting": 0}
     if gff3 and expected_path:
-        protein_to_gene, protein_to_transcript, transcript_to_genes = gff3_hierarchy(gff3)
+        genes = set()
+        transcript_parents: dict[str, set[str]] = {}
+        protein_pairs: dict[str, set[tuple[str, str]]] = {}
+        features = []
+        for line_no, raw in enumerate(gff3.read_text(encoding="utf-8").splitlines(), 1):
+            if not raw or raw.startswith("#"):
+                continue
+            fields = raw.split("\\t")
+            if len(fields) != 9:
+                raise ValueError(f"{gff3}:{line_no}: expected 9 GFF3 columns")
+            attrs = {}
+            for token in fields[8].split(";"):
+                if "=" in token:
+                    key, value = token.split("=", 1)
+                    attrs[unquote(key)] = unquote(value)
+            features.append((fields[2].lower(), attrs))
+            if fields[2].lower() == "gene" and attrs.get("ID"):
+                genes.add(attrs["ID"])
+        for feature_type, attrs in features:
+            if feature_type in {"mrna", "transcript", "ncrna", "lncrna", "rrna", "trna",
+                                "snrna", "snorna", "scrna", "mirna", "pseudogenic_transcript"}:
+                if attrs.get("ID"):
+                    transcript_parents[attrs["ID"]] = set(filter(None, attrs.get("Parent", "").split(",")))
+        for feature_type, attrs in features:
+            if feature_type != "cds":
+                continue
+            parents = set(filter(None, attrs.get("Parent", "").split(",")))
+            proteins = set(filter(None, attrs.get("protein_id", attrs.get("proteinId", "")).split(",")))
+            for transcript in parents:
+                for protein in proteins:
+                    for gene in transcript_parents.get(transcript, set()):
+                        protein_pairs.setdefault(protein, set()).add((transcript, gene))
         expected = read_table(expected_path, {"protein_id", "transcript_id", "gene_id"})
         for row in expected:
             pid, tid, gid = row["protein_id"], row["transcript_id"], row["gene_id"]
-            actual_gene = protein_to_gene.get(pid)
-            actual_tx = protein_to_transcript.get(pid)
+            pairs = protein_pairs.get(pid, set())
             reason = None
-            if not actual_gene or not actual_tx:
+            if not pairs:
                 reason = "unmapped"
-            elif actual_gene != gid or actual_tx != tid:
+            elif len(pairs) > 1:
+                reason = "multiply_mapped"
+            elif next(iter(pairs)) != (tid, gid):
                 reason = "conflicting"
             if reason:
                 counts[reason] += 1
                 exceptions.append({"id": pid, "expected_transcript": tid,
-                                   "observed_transcript": actual_tx or "",
-                                   "expected_gene": gid, "observed_gene": actual_gene or "",
+                                   "observed_transcript": ",".join(sorted(p[0] for p in pairs)),
+                                   "expected_gene": gid,
+                                   "observed_gene": ",".join(sorted(p[1] for p in pairs)),
                                    "reason": reason})
-        for tid, genes in sorted(transcript_to_genes.items()):
-            if len(set(genes)) > 1:
-                counts["multiply_mapped"] += 1
-                exceptions.append({"id": tid, "reason": "multiply_mapped",
-                                   "observed_gene": ",".join(sorted(set(genes)))})
     if id_map_path:
         id_map = IdentifierMap.read(id_map_path)
-        # A serialized map is valid only if each row can be restored to its source tuple.
         for transformed in sorted(id_map._reverse):
             try:
                 species, kind, original = id_map.restore(transformed)
@@ -142,75 +171,3 @@ def mapping_check(gff3: Path | None, expected_path: Path | None,
                 exceptions.append({"id": transformed, "reason": "conflicting", "detail": str(exc)})
     return {"counts": counts, "exception_count": len(exceptions)}, exceptions
 
-
-def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--predicted-cds", type=Path, required=True)
-    parser.add_argument("--reference-cds", type=Path, required=True)
-    parser.add_argument("--reference-cds-sha256", required=True)
-    parser.add_argument("--predicted-proteins", type=Path)
-    parser.add_argument("--reference-proteins", type=Path)
-    parser.add_argument("--reference-proteins-sha256")
-    parser.add_argument("--aliases", type=Path, help="TSV columns alias and canonical_id")
-    parser.add_argument("--gff3", type=Path)
-    parser.add_argument("--expected-mappings", type=Path, help="TSV columns protein_id, transcript_id, gene_id")
-    parser.add_argument("--id-map", type=Path, help="Serialized reversible species ID map")
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args(argv)
-    try:
-        if digest(args.reference_cds).lower() != args.reference_cds_sha256.lower():
-            raise ValueError("reference CDS checksum mismatch")
-        if bool(args.predicted_proteins) != bool(args.reference_proteins):
-            raise ValueError("predicted and reference proteins must be supplied together")
-        if args.reference_proteins and not args.reference_proteins_sha256:
-            raise ValueError("--reference-proteins-sha256 is required with protein FASTA")
-        if args.reference_proteins and digest(args.reference_proteins).lower() != args.reference_proteins_sha256.lower():
-            raise ValueError("reference protein checksum mismatch")
-        aliases = {}
-        if args.aliases:
-            for row in read_table(args.aliases, {"alias", "canonical_id"}):
-                if row["alias"] in aliases and aliases[row["alias"]] != row["canonical_id"]:
-                    raise ValueError(f"conflicting alias: {row['alias']}")
-                aliases[row["alias"]] = row["canonical_id"]
-        pred_cds, ref_cds = read_fasta(args.predicted_cds), read_fasta(args.reference_cds)
-        cds_metrics, cds_exceptions = compare_sequences(pred_cds, ref_cds, "cds", aliases)
-        report = {"schema_version": "1.0.0", "interpretation":
-                  "Exact agreement with the supplied versioned reference is not proof of biological validity.",
-                  "sequence_comparisons": {"cds": cds_metrics},
-                  "translation_qc": translation_qc(pred_cds, read_fasta(args.reference_proteins))
-                  if args.reference_proteins else [],
-                  "inputs": {"reference_cds": str(args.reference_cds),
-                             "reference_cds_sha256": digest(args.reference_cds)}}
-        exceptions = [{"kind": "cds", **row} for row in cds_exceptions if row["status"] != "exact_match"]
-        if args.predicted_proteins:
-            pred_prot, ref_prot = read_fasta(args.predicted_proteins), read_fasta(args.reference_proteins)
-            metrics, rows = compare_sequences(pred_prot, ref_prot, "protein", aliases)
-            report["sequence_comparisons"]["protein"] = metrics
-            exceptions.extend({"kind": "protein", **row} for row in rows if row["status"] != "exact_match")
-        if args.gff3 or args.expected_mappings or args.id_map:
-            if bool(args.gff3) != bool(args.expected_mappings):
-                raise ValueError("--gff3 and --expected-mappings must be supplied together")
-            mapping_metrics, mapping_exceptions = mapping_check(args.gff3, args.expected_mappings, args.id_map)
-            report["mapping"] = mapping_metrics
-            exceptions.extend({"kind": "mapping", **row} for row in mapping_exceptions)
-        report["exception_count"] = len(exceptions)
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        with args.output.with_suffix(".exceptions.tsv").open("w", encoding="utf-8", newline="") as handle:
-            fields = ["kind", "id", "status", "reason", "expected_transcript",
-                      "observed_transcript", "expected_gene", "observed_gene",
-                      "predicted_length", "reference_length", "detail"]
-            writer = csv.DictWriter(handle, fieldnames=fields, delimiter="\t", extrasaction="ignore")
-            writer.writeheader()
-            writer.writerows(exceptions)
-        print(json.dumps({"output": str(args.output), "exception_count": len(exceptions),
-                          "sequence_comparisons": report["sequence_comparisons"]}, sort_keys=True))
-        return 1 if any(x.get("status") not in (None, "exact_match") for x in exceptions) or
-            report.get("mapping", {}).get("exception_count", 0) else 0
-    except (OSError, ValueError, KeyError) as exc:
-        print(f"sequence reference validation failed: {exc}", file=sys.stderr)
-        return 2
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
