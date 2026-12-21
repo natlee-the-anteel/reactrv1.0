@@ -1,0 +1,217 @@
+name: Execute pinned Arabidopsis-rice study
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_real_run:
+        description: "Confirm execution of the full biological workflow (4 cores; may take several hours)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reactr-pinned-study-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  full-study:
+    if: inputs.confirm_real_run == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash -el {0}
+    env:
+      REACTR_ENV_NAME: reactr
+      MINIFORGE_PREFIX: ${{ runner.home }}/miniforge3
+      REACTR_INSTALL_ASSETS: "1"
+
+    steps:
+      - name: Check out exact source revision
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install system utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes build-essential curl unzip zstd
+
+      - name: Cache Conda packages and pinned external assets
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/miniforge3/pkgs
+            preset/pfam
+            preset/FlashFry.jar
+            preset/MCScanX
+            preset/duplicate_gene_classifier
+          key: reactr-study-linux-${{ hashFiles('workflow/envs/**/*.yaml', 'scripts/setup.sh') }}-pfam39-mcscanx8028209
+          restore-keys: |
+            reactr-study-linux-
+
+      - name: Record runner capacity before installation
+        run: |
+          mkdir -p study/runs/full
+          {
+            date -u --iso-8601=seconds
+            uname -a
+            nproc
+            free -h
+            df -h
+          } | tee study/runs/full/runner-before-install.txt
+
+      - name: Install REACTR and all pinned workflow environments
+        run: bash setup.sh
+
+      - name: Record installed environment and verify pinned study inputs
+        run: |
+          conda run --no-capture-output --name reactr python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          import yaml
+
+          root = Path(".")
+          manifest = yaml.safe_load((root / "study/manifests/run_manifest.yaml").read_text())
+          checks = {
+              "config/config.yaml": manifest["inputs"]["config/config.yaml"]["sha256"],
+              "study/data/processed/query_families.fasta": manifest["inputs"]["study/data/processed/query_families.fasta"]["sha256"],
+              "study/manifests/datasets.yaml": manifest["inputs"]["study/manifests/datasets.yaml"]["sha256"],
+              "study/manifests/checksums.sha256": manifest["inputs"]["study/manifests/checksums.sha256"]["sha256"],
+              "study/data/processed/orthodb_provenance.json": manifest["inputs"]["study/data/processed/orthodb_provenance.json"]["sha256"],
+          }
+          for name, expected in checks.items():
+              path = root / name
+              if not path.is_file():
+                  raise SystemExit(f"Required pinned input is missing: {name}")
+              actual = hashlib.sha256(path.read_bytes()).hexdigest()
+              if actual != expected:
+                  raise SystemExit(f"Pinned input checksum mismatch for {name}: {actual} != {expected}")
+              print(f"verified {name}: {actual}")
+          config = yaml.safe_load((root / "study/config/reactr.yaml").read_text())
+          assert config["assembly_accessions"] == {
+              "target": "GCF_001433935.1",
+              "base": "GCF_000001735.4",
+          }, config["assembly_accessions"]
+          assert config["allow_taxon_discovery"] is False
+          assert config["database_versions"]["orthodb"] == "v11.0"
+          print("Pinned Arabidopsis-rice selectors and OrthoDB release verified.")
+          PY
+
+      - name: Record installed environment versions
+        run: |
+          mkdir -p study/runs/full/ci-environment
+          conda env export --name reactr --no-builds > study/runs/full/ci-environment/conda-environment.yml
+          conda list --name reactr --explicit > study/runs/full/ci-environment/conda-explicit.txt
+          conda run --name reactr python --version > study/runs/full/ci-environment/python-version.txt
+          conda run --name reactr snakemake --version > study/runs/full/ci-environment/snakemake-version.txt
+          datasets version > study/runs/full/ci-environment/datasets-version.txt
+          df -h > study/runs/full/ci-environment/disk-before-run.txt
+          free -h > study/runs/full/ci-environment/memory-before-run.txt
+
+      - name: Execute the full pinned two-species study
+        id: study
+        continue-on-error: true
+        run: |
+          conda run --no-capture-output --name reactr python study/scripts/execute_full_study.py --cores 4
+
+      - name: Capture final runner state and build durable archive
+        if: always()
+        id: archive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p study/runs/full
+          RUN_DIR="$(find study/runs/full -mindepth 1 -maxdepth 1 -type d ! -name 'ci-run-*' | sort | tail -n 1)"
+          if [[ -z "$RUN_DIR" ]]; then
+            RUN_DIR="study/runs/full/ci-run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+            mkdir -p "$RUN_DIR"
+            printf 'Runner did not start; inspect earlier workflow steps.\n' > "$RUN_DIR/EXECUTION_BLOCKED.txt"
+          fi
+          mkdir -p "$RUN_DIR/ci-environment"
+          {
+            date -u --iso-8601=seconds
+            uname -a
+            nproc
+            free -h
+            df -h
+          } > "$RUN_DIR/ci-environment/runner-after-run.txt"
+          if [[ -d study/results/quick-validation ]]; then
+            cp -a study/results/quick-validation "$RUN_DIR/quick-validation"
+          fi
+          if [[ -d study/runs/full/ci-environment ]]; then
+            cp -an study/runs/full/ci-environment/. "$RUN_DIR/ci-environment/" || true
+          fi
+          cat > "$RUN_DIR/ARCHIVE-README.txt" <<EOF
+          REACTR pinned Arabidopsis-rice full-study attempt
+          Repository: ${GITHUB_REPOSITORY}
+          Source commit: ${GITHUB_SHA}
+          Actions run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          Run attempt: ${GITHUB_RUN_ATTEMPT}
+          Trigger: workflow_dispatch (explicit real-run confirmation)
+          Study config: study/config/reactr.yaml
+          Base: Arabidopsis thaliana, GCF_000001735.4
+          Target: Oryza sativa subsp. japonica, GCF_001433935.1
+          OrthoDB: v11.0
+          Requested cores: 4
+          This archive includes the runner's observed status, logs, environment exports,
+          resource snapshots, and workflow work directory when execution reached it.
+          A failed or blocked run is retained as such; it is not represented as a success.
+          EOF
+          find "$RUN_DIR" -type f -printf '%P\t%s bytes\n' | sort > "$RUN_DIR/file-inventory.tsv"
+          (cd "$RUN_DIR" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS)
+          ARCHIVE="$RUN_DIR/../reactr-study-run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.tar.zst"
+          tar --use-compress-program="zstd -T0 -3" -cf "$ARCHIVE" -C "$(dirname "$RUN_DIR")" "$(basename "$RUN_DIR")"
+          split -b 1500m "$ARCHIVE" "$ARCHIVE.part-"
+          rm -f "$ARCHIVE"
+          shopt -s nullglob
+          PARTS=( "$ARCHIVE".part-* )
+          if (( ${#PARTS[@]} == 0 )); then
+            echo "Archive creation produced no parts." >&2
+            exit 1
+          fi
+          TAG="reactr-study-run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          NOTES="$RUN_DIR/RELEASE-NOTES.md"
+          {
+            echo "REACTR full-study execution archive"
+            echo
+            echo "- Source commit: ${GITHUB_SHA}"
+            echo "- Actions run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "- Attempt: ${GITHUB_RUN_ATTEMPT}"
+            echo "- Archive format: zstd-compressed tar split into <= 1500 MB assets"
+            echo "- Run directory: ${RUN_DIR}"
+            echo
+            echo "The archive preserves the observed outcome, including failure/blocker details."
+          } > "$NOTES"
+          gh release create "$TAG" "${PARTS[@]}" --title "REACTR study run ${GITHUB_RUN_ID} (attempt ${GITHUB_RUN_ATTEMPT})" --notes-file "$NOTES"
+          echo "run_dir=$RUN_DIR" >> "$GITHUB_OUTPUT"
+          echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "archive_parts=${#PARTS[@]}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload convenience copy to Actions artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reactr-study-run-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            study/runs/full/**
+            study/results/quick-validation/**
+          if-no-files-found: warn
+          retention-days: 90
+          compression-level: 0
+
+      - name: Fail the job if study execution or archival failed
+        if: always()
+        run: |
+          if [[ "${{ steps.study.outcome }}" != "success" ]]; then
+            echo "The biological study did not complete successfully. Its observed state has been archived."
+            exit 1
+          fi
+          if [[ "${{ steps.archive.outcome }}" != "success" ]]; then
+            echo "The run archive was not published successfully."
+            exit 1
+          fi
