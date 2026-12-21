@@ -221,7 +221,8 @@ entry points. The Snakemake Workflow Catalog entry point is
 are in `config/README.md` and `workflow/schemas/config.schema.yaml`.
 Catalog usage metadata is provided in `.snakemake-workflow-catalog.yml`.
 See [methods](docs/methods.md), [input/output specifications](docs/inputs_outputs.md),
-[troubleshooting](docs/troubleshooting.md), and
+[troubleshooting](docs/troubleshooting.md),
+[optional tools and licenses](docs/optional_tools_and_licenses.md), and
 [release/citation guidance](docs/release_and_citation.md).
 
 ## Run summary and provenance
