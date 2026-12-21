@@ -91,7 +91,11 @@ jobs:
               if actual != expected:
                   raise SystemExit(f"Pinned input checksum mismatch for {name}: {actual} != {expected}")
               print(f"verified {name}: {actual}")
-          config = yaml.safe_load((root / "study/config/reactr.yaml").read_text())
+          config_path = root / "study/config/reactr.yaml"
+          config_sha = hashlib.sha256(config_path.read_bytes()).hexdigest()
+          if config_sha != manifest["config"]["sha256"]:
+              raise SystemExit(f"Pinned study config checksum mismatch: {config_sha} != {manifest['config']['sha256']}")
+          config = yaml.safe_load(config_path.read_text())
           assert config["assembly_accessions"] == {
               "target": "GCF_001433935.1",
               "base": "GCF_000001735.4",
@@ -126,7 +130,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p study/runs/full
-          RUN_DIR="$(find study/runs/full -mindepth 1 -maxdepth 1 -type d ! -name 'ci-run-*' | sort | tail -n 1)"
+          RUN_DIR="$(find study/runs/full -mindepth 1 -maxdepth 1 -type d -regextype posix-extended -regex '.*/[0-9]{8}T[0-9]{6}Z' | sort | tail -n 1)"
           if [[ -z "$RUN_DIR" ]]; then
             RUN_DIR="study/runs/full/ci-run-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
             mkdir -p "$RUN_DIR"
