@@ -27,6 +27,7 @@ def test_successful_check_and_reports(tmp_path):
         assert report["counts"]["PASS"] == 1
         assert (runner.out / "validation_report.json").is_file()
         assert (runner.out / "validation_report.md").is_file()
+        assert "check\\tstatus" in (runner.out / "validation_results.tsv").read_text()
         assert (runner.out / "validation.log").is_file()
         assert "ok" in (runner.out / "success.log").read_text()
         validate_report(json.loads((runner.out / "validation_report.json").read_text()))
