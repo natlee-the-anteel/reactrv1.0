@@ -35,7 +35,7 @@ rule extract_filtered_target_hits:
 
         # Build BLAST DB if needed.
         if not os.path.exists(f"{params.db_prefix}.pin"):
-            shell(f"makeblastdb -in {input.db} -dbtype prot -out {params.db_prefix}")
+            shell(f"makeblastdb -in {input.db} -dbtype prot -out {params.db_prefix} -num_threads {threads}")
 
         # Run the genuine submitted-query vs target-proteome BLASTP search.
         shell(
@@ -135,7 +135,7 @@ rule blastp_base:
     shell:
         """
         if [ ! -f {params.db_name}.pin ]; then
-            makeblastdb -in {input.db} -dbtype prot -out {params.db_name}
+            makeblastdb -in {input.db} -dbtype prot -out {params.db_name} -num_threads {threads}
         fi
         blastp -query {input.query} -db {params.db_name} -out {output.out} -outfmt 6 -evalue 1e-5 -max_target_seqs 5 -num_threads {threads}
         """
