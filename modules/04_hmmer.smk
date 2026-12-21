@@ -31,12 +31,12 @@ rule run_hmmer_on_query:
                 payload["reason"] = reason
             with open(output.skipped, "w") as status_file:
                 json.dump(payload, status_file, sort_keys=True)
-                status_file.write("\\n")
+                status_file.write("\n")
 
         def skip(reason):
             for path in [output.tbl, output.domtbl, output.hits]:
                 with open(path, "w") as out:
-                    out.write(f"# HMMER skipped: {reason}\\n")
+                    out.write(f"# HMMER skipped: {reason}\n")
             write_status("skipped", reason)
             print(f"[HMMER] Skipping: {reason}")
 
