@@ -59,4 +59,8 @@ rule all:
         # Dynamic checkpoints expand downstream jobs after each generator completes.
         expand("output/{query}/.domain_analysis_done", query=QUERIES),
         expand("output/{query}/.pair_analysis_done", query=QUERIES),
+
+        # Global, species-scoped duplication analyses (independent of query families).
+        expand(config["within_species_pairs"], genome=GROUPS),
+        expand(config["gene_type"], genome=GROUPS),
         

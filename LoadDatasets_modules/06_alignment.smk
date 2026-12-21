@@ -1,8 +1,8 @@
 # LoadDatasets_modules/06_alignment.smk
-# Purpose: Perform bidirectional BLAST alignments for ortholog identification
+# Purpose: Keep within-species paralogy searches separate from cross-species orthology.
 
 rule diamond_make_db:
-    """Create DIAMOND BLAST database from cleaned proteome FASTA."""
+    """Create one DIAMOND database per species-scoped, remapped proteome."""
     input:
         fasta=config["clean_faa"]
     output:
@@ -11,51 +11,60 @@ rule diamond_make_db:
     shell:
         """
         mkdir -p data/blast
-        if [ ! -f {output.db} ]; then
-            diamond makedb --in {input.fasta} -d {output.db}
-        fi
+        diamond makedb --in {input.fasta} -d {output.db}
         """
 
-rule diamond_blastp:
-    """Run DIAMOND BLAST for fast protein similarity search.
-    
-    Compares query proteome against reference database.
-    Parameters:
-    - e-value: 1e-3 (significance threshold)
-    - max-target-seqs: 500 (keep top 500 hits per query)
-    - --more-sensitive: More accurate but slower than default
-    """
+rule diamond_self_blastp:
+    """Search each species against itself; this is the only BLAST input to its duplicate MCScanX run."""
     input:
-        query=config["query_clean"],
-        db=config["blast_db"]
+        query=lambda wc: config["clean_faa"].format(species=wc.genome),
+        db=lambda wc: config["blast_dmnd"].format(species=wc.genome)
     output:
-        out=config["output_diamond"]
+        out=config["group_blast"]
     threads: 8
     params:
         evalue=1e-3,
-        max_target_seqs=500,
-        sensitive="--more-sensitive"
+        max_target_seqs=500
+    shell:
+        """
+        mkdir -p data/mcscanx
+        diamond blastp --query {input.query} --db {input.db} --out {output.out} \
+            --evalue {params.evalue} --max-target-seqs {params.max_target_seqs} \
+            --outfmt 6 --more-sensitive --threads {threads}
+        """
+
+rule diamond_target_vs_base:
+    """Cross-species target-to-base similarity; never used for within-species duplication calls."""
+    input:
+        query=lambda wc: config["clean_faa"].format(species="target"),
+        db=lambda wc: config["blast_dmnd"].format(species="base")
+    output:
+        out=config["target_vs_base"]
+    threads: 8
     shell:
         """
         mkdir -p data/blast
-        diamond blastp \
-            --query {input.query} \
-            --db {input.db} \
-            --out {output.out} \
-            --evalue {params.evalue} \
-            --max-target-seqs {params.max_target_seqs} \
-            --outfmt 6 \
-            {params.sensitive} \
-            --threads {threads}
+        diamond blastp --query {input.query} --db {input.db} --out {output.out} \
+            --evalue 1e-3 --max-target-seqs 500 --outfmt 6 --more-sensitive --threads {threads}
+        """
+
+rule diamond_base_vs_target:
+    """Cross-species base-to-target similarity; retained in its own output namespace."""
+    input:
+        query=lambda wc: config["clean_faa"].format(species="base"),
+        db=lambda wc: config["blast_dmnd"].format(species="target")
+    output:
+        out=config["base_vs_target"]
+    threads: 8
+    shell:
+        """
+        mkdir -p data/blast
+        diamond blastp --query {input.query} --db {input.db} --out {output.out} \
+            --evalue 1e-3 --max-target-seqs 500 --outfmt 6 --more-sensitive --threads {threads}
         """
 
 rule combine_blast:
-    """Merge bidirectional BLAST results for synteny analysis.
-    
-    Combines:
-    - target_vs_base: Target proteins queried against base database
-    - base_vs_target: Base proteins queried against target database
-    """
+    """Combine only the two directed cross-species searches for orthology/synteny."""
     input:
         blast1=config["target_vs_base"],
         blast2=config["base_vs_target"]

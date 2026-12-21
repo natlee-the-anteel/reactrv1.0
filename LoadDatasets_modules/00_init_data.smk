@@ -6,7 +6,7 @@ from subprocess import run
 
 # Define analysis groups (target species vs reference/base species)
 groups = ["target", "base"]
-GENOME = ["target_base"]
+GENOME = groups
 
 # Helper function to extract all queries
 def get_queries():
