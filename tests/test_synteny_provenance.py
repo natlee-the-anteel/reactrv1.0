@@ -1,0 +1,41 @@
+from pathlib import Path
+import sys
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bin"))
+from species_id_map import IdentifierMap
+from synteny_provenance import restore_cross_species_pair
+
+
+def test_cross_species_ortholog_pair_restores_original_protein_ids():
+    target, base = IdentifierMap(), IdentifierMap()
+    target_id = target.add("target", "protein", "XP_TARGET.1")
+    base_id = base.add("base", "protein", "NP_BASE.2")
+    assert restore_cross_species_pair(target_id, base_id, target, base) == (
+        "XP_TARGET.1", "NP_BASE.2"
+    )
+
+
+def test_reverse_order_cross_species_pair_is_supported():
+    target, base = IdentifierMap(), IdentifierMap()
+    target_id = target.add("target", "protein", "XP_TARGET.1")
+    base_id = base.add("base", "protein", "NP_BASE.2")
+    assert restore_cross_species_pair(base_id, target_id, target, base) == (
+        "NP_BASE.2", "XP_TARGET.1"
+    )
+
+
+def test_within_species_paralog_pair_cannot_enter_cross_species_outputs():
+    target, base = IdentifierMap(), IdentifierMap()
+    first = target.add("target", "protein", "XP_1")
+    second = target.add("target", "protein", "XP_2")
+    with pytest.raises(ValueError, match="exactly one target and one base"):
+        restore_cross_species_pair(first, second, target, base)
+
+
+def test_unknown_mcscanx_identifier_fails_closed():
+    target, base = IdentifierMap(), IdentifierMap()
+    target.add("target", "protein", "XP_1")
+    with pytest.raises(ValueError, match="absent from both species maps"):
+        restore_cross_species_pair("not-mapped", "XP_1", target, base)
