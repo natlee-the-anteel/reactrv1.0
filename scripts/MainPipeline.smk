@@ -25,6 +25,18 @@ include: "../modules/12_crispr.smk"
 # MAIN AGGREGATION RULE
 # ============================================================================
 
+rule gene_model_qc:
+    input:
+        gff=config["target_gff"],
+        cds=config["target_cds"]
+    output:
+        report="output/gene_model_qc.json"
+    run:
+        import sys
+        sys.path.insert(0, "bin")
+        from scientific_qc import write_gene_model_qc
+        write_gene_model_qc(input.gff, input.cds, output.report)
+
 rule discover_domain_outputs:
     input:
         lambda wildcards: checkpoint_domain_outputs(wildcards)
@@ -39,6 +51,7 @@ rule discover_pair_outputs:
 
 rule all:
     input:
+        "output/gene_model_qc.json",
         # Setup and query generation (per query)
         expand(config["setup_marker"], query=QUERIES),
         expand(config["secondary_query"], query=QUERIES),
