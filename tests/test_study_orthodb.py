@@ -23,6 +23,12 @@ def test_search_group_id_accepts_documented_response_shapes():
     assert module.group_id(("123at33090", "annotation")) == "123at33090"
 
 
+def test_search_group_id_rejects_path_like_values():
+    import pytest
+    with pytest.raises(ValueError, match="unsafe group ID"):
+        module.group_id("../not-a-safe-path")
+
+
 def test_taxon_members_parses_v11_species_to_gene_lists():
     payload = {"data": {"3702": ["3702_0:000001"], "39947": ["39947_0:000002"]}}
     assert module.taxon_members(payload) == {
