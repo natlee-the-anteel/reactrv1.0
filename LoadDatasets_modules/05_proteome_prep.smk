@@ -14,7 +14,6 @@ rule make_proteome_db:
         """
 
 rule clean_fasta:
-    conda: "../workflow/envs/sequence.yaml"
     """Apply the configured isoform policy and map protein sequences for MCScanX."""
     input:
         fasta=lambda wc: f"data/proteome/{wc.group}/proteins.faa",
