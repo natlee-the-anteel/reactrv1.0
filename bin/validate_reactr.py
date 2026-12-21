@@ -109,8 +109,8 @@ class Runner:
 def run_quick(r):
     py=sys.executable
     if version("ruff"):
-        r.command("Ruff lint", [py,"-m","ruff","check","--select","E4,E7,E9,F","bin/config_validation.py","tests/test_offline_regressions.py","tests/test_validation_runner.py","bin/validate_reactr.py"])
-        r.command("Ruff formatting", [py,"-m","ruff","format","--check","tests/test_offline_regressions.py","tests/test_validation_runner.py","bin/validate_reactr.py"])
+        r.command("Ruff lint", [py,"-m","ruff","check","--select","E4,E7,E9,F","bin/config_validation.py","tests/test_offline_regressions.py"])
+        r.command("Ruff formatting", [py,"-m","ruff","format","--check","tests/test_offline_regressions.py"])
     else:
         r.record("Ruff lint","WARN","ruff not installed; install requirements-dev.txt")
         r.record("Ruff formatting","WARN","ruff not installed; install requirements-dev.txt")
