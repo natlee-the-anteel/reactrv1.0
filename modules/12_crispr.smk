@@ -12,19 +12,25 @@ rule discover_and_score_grna:
     output:
         discovery = config["gRNA_discovery"],
         scored = config["crispr"],
+    threads: 1
+    resources:
+        mem_mb=config.get("resources", {}).get("flashfry_mem_mb", 6144),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("flashfry_runtime_min", 120)
     params:
-        db_prefix = config["flash_fry_index"]
+        db_prefix = config["flash_fry_index"],
+        heap_mb = config.get("flashfry_heap_mb", 4096)
     shell:
         """
         # Step A: Discover candidates in the spliced CDS sequences
-        java -Xmx4g -jar preset/FlashFry.jar discover \
+        java -Xmx{params.heap_mb}m -jar preset/FlashFry.jar discover \
             --database {params.db_prefix} \
             --fasta {input.cds} \
             --output {output.discovery}
 
         # Step B: Score candidates (Doench for efficiency, Hsu for off-targets)
         # 'dangerous' flag checks for poly-T (terminators) and high GC content
-        java -Xmx4g -jar preset/FlashFry.jar score \
+        java -Xmx{params.heap_mb}m -jar preset/FlashFry.jar score \
             --input {output.discovery} \
             --output {output.scored} \
             --database {params.db_prefix} \

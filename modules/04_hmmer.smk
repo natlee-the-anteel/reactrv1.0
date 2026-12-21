@@ -4,6 +4,10 @@
 # ============================================================================
 
 rule run_hmmer_on_query:
+    resources:
+        mem_mb=config.get("resources", {}).get("hmmscan_mem_mb", 4096),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("hmmscan_runtime_min", 120)
     input:
         fasta=config["secondary_query"],
         pfam=config["pfam"]
@@ -119,6 +123,11 @@ rule combine_hits_and_query:
             SeqIO.write(kept_records, out_f, "fasta")
 
 rule run_hmmer:
+    threads: 4
+    resources:
+        mem_mb=config.get("resources", {}).get("hmmscan_mem_mb", 4096),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("hmmscan_runtime_min", 120)
     conda: "../workflow/envs/sequence.yaml"
     input:
         fasta=config["combo_hits"],
@@ -127,7 +136,7 @@ rule run_hmmer:
         out=config["hmmer_scan"]
     shell:
         """
-        hmmscan --cpu 8 --tblout {output.out} {input.pfam_db} {input.fasta}
+        hmmscan --cpu {threads} --tblout {output.out} {input.pfam_db} {input.fasta}
         """
 
 checkpoint split_by_domain:

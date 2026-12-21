@@ -23,6 +23,10 @@ rule gff_to_bed:
     '''
 
 rule parse_gff:
+    resources:
+        mem_mb=config.get("resources", {}).get("annotation_mem_mb", 8192),
+        disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
+        runtime=config.get("resources", {}).get("annotation_runtime_min", 240)
     """Create species-scoped MCScanX coordinates and a reversible ID map."""
     input:
         gff=config["filtered_group"],

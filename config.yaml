@@ -186,3 +186,27 @@ mcscanx:
   g: -1      # -g: gap penalty
   m: 25      # -m: maximum gaps allowed
   e: 1.0e-5  # -e: alignment significance E-value
+
+# Scheduler-facing resource requests. These are conservative starting values,
+# not benchmark-derived guarantees; tune them from representative run metrics.
+flashfry_heap_mb: 4096
+resources:
+  default_disk_mb: 10240
+  blast_mem_mb: 4096
+  blast_runtime_min: 120
+  diamond_mem_mb: 8192
+  diamond_runtime_min: 240
+  hmmscan_mem_mb: 4096
+  hmmscan_runtime_min: 120
+  alignment_mem_mb: 4096
+  alignment_runtime_min: 120
+  iqtree_mem_mb: 8192
+  iqtree_runtime_min: 240
+  gmap_mem_mb: 4096
+  gmap_runtime_min: 120
+  gmap_index_mem_mb: 8192
+  index_runtime_min: 240
+  mcscanx_mem_mb: 4096
+  mcscanx_runtime_min: 240
+  flashfry_mem_mb: 6144
+  flashfry_runtime_min: 120
