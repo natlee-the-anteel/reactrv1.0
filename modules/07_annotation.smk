@@ -4,7 +4,7 @@
 # ============================================================================
 
 rule extract_cds_for_domain:
-    conda: "workflow/envs/annotation.yaml"
+    conda: "../workflow/envs/annotation.yaml"
     input:
         domain_fasta=config["domain_fasta"],
         cds_fasta=config["target_cds"]
@@ -25,7 +25,7 @@ rule extract_cds_for_domain:
 
 
 rule extract_annotations_by_domain:
-    conda: "workflow/envs/annotation.yaml"
+    conda: "../workflow/envs/annotation.yaml"
     input:
         gmap_gff=config["gmap_annotation"],
         gff_db=config["target_annotation"]
@@ -96,7 +96,7 @@ rule extract_annotations_by_domain:
         sys.stderr.write(f"[STEP 3] Success! Wrote {output.gff}\n\n")
 
 rule extract_selected_genes:
-    conda: "workflow/envs/annotation.yaml"
+    conda: "../workflow/envs/annotation.yaml"
     input:
         gmap_gff=config["gmap_annotation"]
     output:
@@ -108,7 +108,7 @@ rule extract_selected_genes:
         """
 
 rule extract_promoters:
-    conda: "workflow/envs/annotation.yaml"
+    conda: "../workflow/envs/annotation.yaml"
     input:
         genome=config["target_genome"],
         gff_db=config["target_annotation"],
@@ -180,7 +180,7 @@ rule extract_promoters:
         sys.stderr.write(f"Done! Wrote {len(output_records)} promoters to {output.promoters}\n")
 
 rule meme_promoters:
-    conda: "workflow/envs/annotation.yaml"
+    conda: "../workflow/envs/annotation.yaml"
     input:
         fasta=config["promoters"]
     output:
