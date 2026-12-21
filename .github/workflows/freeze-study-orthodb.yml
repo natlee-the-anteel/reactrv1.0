@@ -156,7 +156,7 @@ jobs:
 
           def read_tsv(path):
               with path.open(newline="", encoding="utf-8") as handle:
-                  return list(csv.DictReader(handle, delimiter="\\t"))
+                  return list(csv.DictReader(handle, delimiter="\t"))
 
           groups = read_tsv(root / "orthodb_groups.tsv")
           references = read_tsv(root / "orthodb_reference.tsv")
