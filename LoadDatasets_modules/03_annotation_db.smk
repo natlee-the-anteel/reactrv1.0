@@ -2,7 +2,7 @@
 # Purpose: Build annotation databases for efficient lookup
 
 rule build_gff_db:
-    conda: "workflow/envs/sequence.yaml"
+    conda: "../workflow/envs/sequence.yaml"
     """Create gffutils SQLite database from filtered GFF3.
     
     Enables fast queries of genes, mRNA, and CDS features
@@ -36,7 +36,7 @@ rule build_gff_db:
             raise
 
 rule samtools_index:
-    conda: "workflow/envs/sequence.yaml"
+    conda: "../workflow/envs/sequence.yaml"
     """Create samtools FAI index for fast random access to genome sequences."""
     input:
         config["target_genome"]
