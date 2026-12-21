@@ -23,7 +23,6 @@ rule gff_to_bed:
     '''
 
 rule parse_gff:
-    conda: "../workflow/envs/sequence.yaml"
     """Create species-scoped MCScanX coordinates and a reversible ID map."""
     input:
         gff=config["filtered_group"],
