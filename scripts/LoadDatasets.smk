@@ -26,6 +26,7 @@ include: "../LoadDatasets_modules/05_proteome_prep.smk"
 include: "../LoadDatasets_modules/06_alignment.smk"
 include: "../LoadDatasets_modules/07_synteny.smk"
 include: "../LoadDatasets_modules/08_indexing.smk"
+include: "../LoadDatasets_modules/09_provenance.smk"
 
 rule all:
     """
@@ -45,6 +46,7 @@ rule all:
         expand(config["genome_group"], group=groups),
         expand(config["proteome_group"], group=groups),
         expand(config["annotation_group"], group=groups),
+        expand("data/genome/{group}/provenance_manifest.json", group=groups),
         expand(config["cds_group"], group=groups),
 
         expand(config["filtered_group"], group=groups),
