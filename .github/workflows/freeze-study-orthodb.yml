@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   freeze:
-    if: github.event_name == 'pull_request' && startsWith(github.event.pull_request.head.ref, 'study/issue-85-')
+    if: github.event_name == 'pull_request' && startsWith(github.event.pull_request.head.ref, 'study/issue-85-') && github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -52,7 +52,47 @@ jobs:
           test -s study/manifests/datasets.yaml
           test -s study/manifests/checksums.sha256
 
+      - name: Check committed OrthoDB snapshot
+        id: snapshot
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("study/data/processed")
+          names = [
+              "orthodb_groups.tsv",
+              "orthodb_gene_map.tsv",
+              "orthodb_reference.tsv",
+              "query_families.fasta",
+          ]
+          provenance_path = root / "orthodb_provenance.json"
+          valid = provenance_path.is_file() and provenance_path.stat().st_size > 0
+          try:
+              provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
+              outputs = provenance["outputs"]
+              for name in names:
+                  path = root / name
+                  record = outputs[name]
+                  if not path.is_file() or path.stat().st_size == 0:
+                      valid = False
+                      break
+                  digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                  if digest != record["sha256"] or path.stat().st_size != record["bytes"]:
+                      valid = False
+                      break
+          except (OSError, ValueError, KeyError, TypeError):
+              valid = False
+
+          print(f"Committed OrthoDB snapshot valid: {valid}")
+          with open("$GITHUB_OUTPUT", "a", encoding="utf-8") as output:
+              output.write(f"valid={'true' if valid else 'false'}\\n")
+          PY
+
       - name: Install NCBI Datasets CLI v2
+        if: steps.snapshot.outputs.valid != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -65,6 +105,7 @@ jobs:
           echo "$RUNNER_TEMP/ncbi-datasets" >> "$GITHUB_PATH"
 
       - name: Download the exact accession-pinned protein FASTAs
+        if: steps.snapshot.outputs.valid != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -94,6 +135,7 @@ jobs:
           echo "RICE_PROTEINS=$DATA_DIR/rice/protein.faa" >> "$GITHUB_ENV"
 
       - name: Verify protein FASTAs against the frozen NCBI manifest
+        if: steps.snapshot.outputs.valid != 'true'
         shell: bash
         run: |
           python - <<'PY'
@@ -123,6 +165,7 @@ jobs:
           PY
 
       - name: Freeze OrthoDB v11 groups and exact protein mappings
+        if: steps.snapshot.outputs.valid != 'true'
         run: |
           python study/scripts/freeze_orthodb_v11.py \
             --arabidopsis-proteins "$ARABIDOPSIS_PROTEINS" \
@@ -138,6 +181,7 @@ jobs:
         run: |
           python - <<'PY'
           import csv
+          import hashlib
           import json
           from pathlib import Path
 
@@ -173,6 +217,13 @@ jobs:
           fasta_records = sum(1 for line in (root / "query_families.fasta").read_text().splitlines() if line.startswith(">"))
           if fasta_records != len(references):
               raise SystemExit("Query FASTA count does not match orthodb_reference.tsv")
+          outputs = provenance["outputs"]
+          for name in required[:-1]:
+              path = root / name
+              record = outputs[name]
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              if digest != record["sha256"] or path.stat().st_size != record["bytes"]:
+                  raise SystemExit(f"Output checksum mismatch: {path}")
           selection = provenance["selection"]
           print(json.dumps(selection, indent=2))
           if selection["selected_groups"] < 10:
