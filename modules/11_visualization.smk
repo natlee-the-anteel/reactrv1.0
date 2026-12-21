@@ -4,7 +4,6 @@
 # ============================================================================
 
 rule plot_chromosomes:
-    conda: "../workflow/envs/annotation.yaml"
     input:
         gff = config["target_gff"],
         candidates = config["domain_fasta"],
@@ -94,7 +93,6 @@ rule plot_chromosomes:
         gv.savefig(output[0])
 
 rule plot_gene_structure:
-    conda: "../workflow/envs/annotation.yaml"
     input:
         gff = config["target_gff"],
         candidates = config["domain_fasta"]
