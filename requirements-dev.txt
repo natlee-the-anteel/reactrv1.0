@@ -2,3 +2,4 @@
 # Install with: python -m pip install -r requirements-dev.txt
 pytest==9.2.0
 biopython==1.89
+PyYAML==6.0.3
