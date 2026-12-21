@@ -49,12 +49,12 @@ rule duplicate_gene_classifier:
         preset/duplicate_gene_classifier data/mcscanx/{wildcards.genome}
         """
 
-rule extract_wgd_pairs:
-    """Export within-species collinear pairs with block provenance; never used as ortholog pairs."""
+rule extract_within_species_pairs:
+    """Export within-species collinear pairs with block provenance; not a WGD assertion."""
     input:
         collinearity=config["group_collin"]
     output:
-        pairs=config["group_pairs"]
+        pairs=config["within_species_pairs"]
     run:
         os.makedirs(os.path.dirname(output.pairs) or ".", exist_ok=True)
         records = parse_collinearity_file(input.collinearity)
