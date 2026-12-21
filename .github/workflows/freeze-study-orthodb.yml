@@ -80,13 +80,15 @@ jobs:
           unzip -q -o "$RUNNER_TEMP/GCF_000001735.4-protein.zip" -d "$RUNNER_TEMP/ncbi-arabidopsis"
           unzip -q -o "$RUNNER_TEMP/GCF_001433935.1-protein.zip" -d "$RUNNER_TEMP/ncbi-rice"
 
-          mapfile -t ARAB_FILES < <(find "$RUNNER_TEMP/ncbi-arabidopsis" -type f -name protein.faa)
-          mapfile -t RICE_FILES < <(find "$RUNNER_TEMP/ncbi-rice" -type f -name protein.faa)
-          [[ "\${#ARAB_FILES[@]}" -eq 1 ]]
-          [[ "\${#RICE_FILES[@]}" -eq 1 ]]
+          ARAB_FILE="$(find "$RUNNER_TEMP/ncbi-arabidopsis" -type f -name protein.faa -print -quit)"
+          RICE_FILE="$(find "$RUNNER_TEMP/ncbi-rice" -type f -name protein.faa -print -quit)"
+          ARAB_COUNT="$(find "$RUNNER_TEMP/ncbi-arabidopsis" -type f -name protein.faa | wc -l)"
+          RICE_COUNT="$(find "$RUNNER_TEMP/ncbi-rice" -type f -name protein.faa | wc -l)"
+          [[ "$ARAB_COUNT" -eq 1 && -n "$ARAB_FILE" ]]
+          [[ "$RICE_COUNT" -eq 1 && -n "$RICE_FILE" ]]
 
-          install -m 0644 "\${ARAB_FILES[0]}" "$DATA_DIR/arabidopsis/protein.faa"
-          install -m 0644 "\${RICE_FILES[0]}" "$DATA_DIR/rice/protein.faa"
+          install -m 0644 "$ARAB_FILE" "$DATA_DIR/arabidopsis/protein.faa"
+          install -m 0644 "$RICE_FILE" "$DATA_DIR/rice/protein.faa"
 
           echo "ARABIDOPSIS_PROTEINS=$DATA_DIR/arabidopsis/protein.faa" >> "$GITHUB_ENV"
           echo "RICE_PROTEINS=$DATA_DIR/rice/protein.faa" >> "$GITHUB_ENV"
