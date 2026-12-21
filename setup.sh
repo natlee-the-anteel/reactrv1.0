@@ -32,7 +32,8 @@ if [[ -z "$CONDA_EXE" ]]; then
         curl --fail --location --retry 3 --retry-delay 2 \
             "https://github.com/conda-forge/miniforge/releases/latest/download/$MINIFORGE_FILE" \
             --output "$INSTALLER"
-        bash "$INSTALLER" -b -p "$MINIFORGE_PREFIX"
+        chmod +x "$INSTALLER"
+        "$INSTALLER" -b -p "$MINIFORGE_PREFIX"
         CONDA_EXE="$MINIFORGE_PREFIX/bin/conda"
         trap - EXIT
         rm -f "$INSTALLER"
