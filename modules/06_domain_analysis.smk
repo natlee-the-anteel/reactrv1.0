@@ -4,7 +4,7 @@
 # ============================================================================
 
 rule meme_per_domain:
-    conda: "workflow/envs/annotation.yaml"
+    conda: "../workflow/envs/annotation.yaml"
     input:
         fasta = config["domain_fasta"]
     output:
@@ -31,7 +31,7 @@ rule meme_per_domain:
         """
 
 rule compute_protein_properties_per_domain:
-    conda: "workflow/envs/annotation.yaml"
+    conda: "../workflow/envs/annotation.yaml"
     input:
         fasta=config["domain_fasta"]
     output:
@@ -59,7 +59,7 @@ rule compute_protein_properties_per_domain:
                     out_f.write(f"{rec.id}\tNA\tNA\n")
 
 rule calculate_extra_properties:
-    conda: "workflow/envs/annotation.yaml"
+    conda: "../workflow/envs/annotation.yaml"
     input:
         config["domain_fasta"]
     output:
