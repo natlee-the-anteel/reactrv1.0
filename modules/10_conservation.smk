@@ -5,7 +5,7 @@
 
 checkpoint calculate_conservation_and_kaks_input:
     input:
-        wgd=config["mcscanx_wgd_pairs"],
+        orthology=config["all_pair"],
         unique=config["unique_pairs"]
     output:
         filtered=config["filtered_pairs"],
@@ -32,7 +32,7 @@ checkpoint calculate_conservation_and_kaks_input:
 
         # 2. Filter MCScanX: Keep pair if BOTH genes are in the Registry
         conserved_pairs = []
-        with open(input.wgd) as f:
+        with open(input.orthology) as f:
             for line in f:
                 parts = line.strip().split()
                 if len(parts) < 2: continue
@@ -52,12 +52,12 @@ checkpoint calculate_conservation_and_kaks_input:
                 # Format for Snakemake wildcards {pair}
                 out_list.write(f"{g1}_vs_{g2}\n")
 
-        # 4. Global Stats for the paper
+        # 4. Global cross-species conservation statistics
         total_pairs = len(conserved_pairs)
         with open(output.stats, "w") as f:
-            f.write(f"Species-Agnostic Conservation Analysis\n")
+            f.write(f"Cross-Species Synteny-Conservation Analysis\n")
             f.write(f"Total Family Members in Registry: {len(family_registry)}\n")
-            f.write(f"Pairs maintained in Syntenic Blocks: {total_pairs}\n")
+            f.write(f"Cross-species orthology pairs in syntenic blocks: {total_pairs}\n")
         
         print(f"SUCCESS: Found {total_pairs} conserved pairs.")
 
