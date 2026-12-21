@@ -7,7 +7,7 @@ and resources use documented units. Validate using the command in
 [config/README.md](../config/README.md).
 
 ## Snakemake cannot find an input
-Run `snakemake --dry-run` from the repository root. Complete dataset
+Run `snakemake -s workflow/Snakefile --dry-run` from the repository root. Complete dataset
 preparation before invoking the main analysis stage separately. Prefer the
 root `Snakefile` for the combined DAG.
 
