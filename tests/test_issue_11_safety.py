@@ -21,6 +21,6 @@ def test_hmmer_status_distinguishes_all_terminal_outcomes():
 
 def test_domain_checkpoint_owns_its_output_directory_without_sweeping_files():
     source = (ROOT / "modules" / "04_hmmer.smk").read_text()
-    assert 'domains=directory("output/{query}/hmmer/domains")' in source
+    assert 'domains=directory("output/{query}/hmmer/domain_fastas")' in source
     assert "os.remove(f)" not in source
     assert 'os.remove(os.path.join(domain_dir, fname))' not in source
