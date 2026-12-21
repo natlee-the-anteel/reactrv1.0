@@ -173,9 +173,17 @@ def execute(args: argparse.Namespace) -> int:
         work_dir = run_dir / "work"
         work_dir.mkdir()
         snakefile = root / "workflow/Snakefile"
+        # Force the generated study config through the same selector used by
+        # the root Snakefile, and activate each rule's pinned Conda environment.
+        # Passing only --configfile is insufficient when the Snakefile also has
+        # a configfile directive; the environment variable makes selection explicit.
+        workflow_env = os.environ.copy()
+        workflow_env["REACTR_CONFIG_FILE"] = str(config.resolve())
         common = ["snakemake", "--snakefile", str(snakefile), "--directory", str(work_dir),
-                  "--configfile", str(config), "--cores", str(args.cores), "--printshellcmds"]
-        dry_run = run_command(common + ["--dry-run"], cwd=root, log_prefix=log_dir / "snakemake-dry-run")
+                  "--configfile", str(config), "--use-conda", "--conda-frontend", "mamba",
+                  "--cores", str(args.cores), "--printshellcmds"]
+        dry_run = run_command(common + ["--dry-run"], cwd=root,
+                              log_prefix=log_dir / "snakemake-dry-run", env=workflow_env)
         manifest["commands"].append(dry_run)
         manifest["stages"].append({"name": "snakemake_dry_run",
                                    "status": "passed" if dry_run["exit_code"] == 0 else "failed"})
@@ -188,7 +196,7 @@ def execute(args: argparse.Namespace) -> int:
             return 2
 
         real_run = run_command(common + ["--rerun-incomplete"], cwd=root,
-                               log_prefix=log_dir / "snakemake-full-run")
+                               log_prefix=log_dir / "snakemake-full-run", env=workflow_env)
         manifest["commands"].append(real_run)
         manifest["stages"].append({"name": "full_two_species_workflow",
                                    "status": "passed" if real_run["exit_code"] == 0 else "failed"})
