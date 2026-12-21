@@ -21,6 +21,9 @@ def sample(root):
    m=p.memory_info();t=p.cpu_times();rss+=m.rss;cpu+=t.user+t.system
   except (psutil.NoSuchProcess,psutil.AccessDenied,psutil.ZombieProcess):pass
  return rss,cpu
+def fs_context(path):
+ st=os.statvfs(path)
+ return {"path":str(path.resolve()),"total_bytes":st.f_blocks*st.f_frsize,"free_bytes":st.f_bavail*st.f_frsize,"device":str(os.stat(path).st_dev)}
 def run(cmd,out):
  peak=[0,0.0];stop=threading.Event();start=time.monotonic()
  with (out/"stdout.log").open("w") as so,(out/"stderr.log").open("w") as se:
@@ -44,7 +47,7 @@ def main():
  a.output.mkdir(parents=True,exist_ok=True);jp=a.output/"measurements.jsonl";cp=a.output/"measurements.csv";records=[]
  try:rev=subprocess.check_output(["git","-C",str(ROOT),"rev-parse","HEAD"],text=True).strip()
  except (OSError,subprocess.CalledProcessError):rev="unavailable"
- env={"workflow_revision":rev,"host":socket.gethostname(),"cpu_model":platform.processor() or "unknown","cores":psutil.cpu_count(),"ram_bytes":psutil.virtual_memory().total,"os":platform.platform(),"python":platform.python_version()}
+ env={"workflow_revision":rev,"host":socket.gethostname(),"cpu_model":platform.processor() or "unknown","cores":psutil.cpu_count(),"ram_bytes":psutil.virtual_memory().total,"os":platform.platform(),"python":platform.python_version(),"filesystem":fs_context(a.output)}
  try:env["snakemake"]=subprocess.check_output(["snakemake","--version"],text=True,stderr=subprocess.STDOUT).strip()
  except (OSError,subprocess.CalledProcessError):env["snakemake"]="unavailable"
  for w in ws:
