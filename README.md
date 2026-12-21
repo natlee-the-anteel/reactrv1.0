@@ -186,7 +186,7 @@ python bin/run_report.py \
   --manifest data/genome/base/provenance_manifest.json
 ```
 
-The report summarizes the recorded assemblies, input checksums, software, databases, and workflow revision. Performance metrics are explicitly marked unavailable unless measured and recorded separately. See [run provenance](docs/run_provenance.md) and [report generation](docs/inputs_outputs.md).
+The report summarizes the recorded assemblies, input checksums, software, databases, and workflow revision. Performance metrics are explicitly marked unavailable unless measured and recorded separately. See [run provenance](docs/run_provenance.md), [report generation](docs/inputs_outputs.md), and the [validation summary](docs/validation/REACTR-Validation-Summary-Table.pdf).
 
 ## Testing and validation
 
@@ -223,8 +223,9 @@ Start with the [documentation index](docs/README.md). The main repository areas 
 | `profiles/` | Local and Slurm execution profile templates |
 | `tests/` | Unit/regression tests and small synthetic fixtures |
 | `docs/` | Installation, methods, input/output, validation, and operational documentation |
+| `docs/validation/` | Validation summary document and supporting materials |
 | `benchmarks/` | Benchmark result template and measurement records |
-| `RuleGraphs/` | Workflow diagrams |
+| `docs/diagrams/` | Dataset-preparation and main-workflow diagrams |
 
 ## Citation and licensing
 
