@@ -37,7 +37,8 @@ def test_assembly_accessions_can_resolve_both_species():
     config = {
         "assembly_accessions": {"target": "GCA_1", "base": "GCA_2"},
         "queries": VALID["queries"],
-        "mcscanx": VALID["mcscanx"],\n        "thresholds": VALID["thresholds"],
+        "mcscanx": VALID["mcscanx"],
+        "thresholds": VALID["thresholds"],
     }
     validate_user_config(config)
 
