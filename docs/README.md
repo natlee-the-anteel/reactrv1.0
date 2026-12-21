@@ -14,6 +14,7 @@ Use this index to find the user guide and technical references.
 
 - [Methods and module reference](methods.md) — map of data-preparation and analysis modules.
 - [CDS reconstruction](cds_reconstruction.md) — strand order, GFF3 phase, identifiers, and biological limitations.
+- [Independent sequence reference validation](sequence_reference_validation.md) — checksum-pinned transcript/CDS/protein comparisons, translation QC, mapping exceptions, and limitations.
 - [Isoform handling](isoform_handling.md) — GFF3 hierarchy, preserve/longest policies, and audit mapping.
 - [Target-side BLAST](target_blast.md) — result filters, validation, and no-hit behavior.
 - [MCScanX parameters](mcscanx_parameters.md) — pinned version and verified command-line semantics.
