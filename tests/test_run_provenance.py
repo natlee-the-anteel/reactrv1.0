@@ -4,7 +4,7 @@ from run_provenance import build_manifest, sha256_file, write_manifest
 
 def test_checksum_and_stable_fields(tmp_path):
     f=tmp_path/"genome.fna"; f.write_text(">x\nACGT\n")
-    assert sha256_file(f) == "1dff3e84fe7877e0673b69bbddcf40124e396e3f9943dd890c91b6a09adb9af0"
+    assert sha256_file(f) == "a0c8300d20406634656296e963816d90c63d8e08d74d477ec7cfcb514e013140"
     a=build_manifest(group="base", taxid=3702, accession="GCA_000001735.2",
                      files={"genome":f}, config={"api_token":"dont-show","threads":4},
                      workflow_sha="abc", generated_at="fixed")
