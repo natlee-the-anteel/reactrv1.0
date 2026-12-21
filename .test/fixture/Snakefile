@@ -1,0 +1,11 @@
+rule all:
+    input:
+        "results/summary.txt"
+
+rule summarize:
+    input:
+        "data/sequences.tsv"
+    output:
+        "results/summary.txt"
+    shell:
+        "awk 'NR > 1 { n++ } END { print \"records=\" (n + 0) }' {input} > {output}"
