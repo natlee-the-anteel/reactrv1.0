@@ -85,10 +85,17 @@ class Runner:
           "environment":{"python":sys.version.split()[0],"platform":platform.platform(),
           "tools":{"pytest":version("pytest"),"snakemake":version("snakemake"),"PyYAML":version("PyYAML"),"ruff":version("ruff")}},
           "checks":self.checks,"counts":counts,
+          "fixture_identifiers":[".test/fixture/data/sequences.tsv","tests/fixtures/offline/sequences.tsv"],
           "interpretation":{"validated":["software correctness","workflow fixture execution","output structure"],
           "not_validated":["biological validity","independent reference agreement","large-scale performance"]}}
         validate_report(report)
         (self.out/"validation_report.json").write_text(json.dumps(report,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+        with (self.out/"validation_results.tsv").open("w",encoding="utf-8") as handle:
+            handle.write("check\tstatus\trequired\tduration_seconds\tmessage\tlog_file\n")
+            for check in self.checks:
+                fields=[check["name"],check["status"],str(check["required"]),str(check["duration_seconds"]),
+                        check["message"].replace("\\t"," ").replace("\\n"," "),check["log_file"] or ""]
+                handle.write("\\t".join(fields)+"\\n")
         lines=["# REACTR validation report","",f"- Overall: **{overall}**",f"- Profile: {self.profile}",
           f"- Started: {started}",f"- Duration: {elapsed:.2f}s",f"- Commit: {commit or 'unavailable'}",
           f"- Working tree dirty: {dirty}",f"- Configuration SHA-256: {report['configuration_sha256'] or 'unavailable'}",
