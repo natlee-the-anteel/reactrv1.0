@@ -170,5 +170,6 @@ def test_raw_fasta_cache_is_revalidated(tmp_path):
 
 def test_request_interval_rejects_unsafe_rate():
     import pytest
-    with pytest.raises(SystemExit):
-        module.main()
+    with pytest.raises(ValueError, match="at least 1.0"):
+        module.validate_request_interval(0.9)
+    module.validate_request_interval(1.0)
