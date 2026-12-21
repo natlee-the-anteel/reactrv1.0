@@ -2,7 +2,7 @@
 # Purpose: Download and extract genomes, proteomes, and annotations from NCBI
 
 rule download_and_extract_data:
-    conda: "workflow/envs/sequence.yaml"
+    conda: "../workflow/envs/sequence.yaml"
     """Download genome, proteome, and annotation from NCBI datasets API.
     
     Includes robust retry logic (5 attempts) and post-processing:
