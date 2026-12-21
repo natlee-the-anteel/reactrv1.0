@@ -64,3 +64,22 @@ def test_missing_selected_isoform_mapping_fails_closed():
     base_protein = base.add("base", "protein", "NP_B.1")
     with pytest.raises(ValueError, match="[Ss]elected protein"):
         restore_cross_species_pair(gene, base_protein, target, base)
+
+
+def test_synthetic_paralogs_and_orthologs_stay_in_separate_comparison_types():
+    target, base = IdentifierMap(), IdentifierMap()
+    target_a = target.add("target", "protein", "XP_TA.1")
+    target_b = target.add("target", "protein", "XP_TB.1")
+    base_a = base.add("base", "protein", "NP_BA.1")
+    base_b = base.add("base", "protein", "NP_BB.1")
+
+    # Known within-species paralog candidates are rejected by the cross-species exporter.
+    with pytest.raises(ValueError, match="exactly one target and one base"):
+        restore_cross_species_pair(target_a, target_b, target, base)
+    with pytest.raises(ValueError, match="exactly one target and one base"):
+        restore_cross_species_pair(base_a, base_b, target, base)
+
+    # The known between-species ortholog candidate is accepted and restored.
+    assert restore_cross_species_pair(target_a, base_a, target, base) == (
+        "XP_TA.1", "NP_BA.1"
+    )
