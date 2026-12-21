@@ -33,7 +33,9 @@ if [[ -z "$CONDA_EXE" ]]; then
         curl --fail --location --retry 3 --retry-delay 2 \
             "https://github.com/conda-forge/miniforge/releases/latest/download/$MINIFORGE_FILE" \
             --output "$INSTALLER"
-        bash "$INSTALLER" -b -p "$MINIFORGE_PREFIX"
+        # The CI package cache may create this prefix directory before Miniforge is installed.
+        # -u allows the installer to populate that existing cache-only directory.
+        bash "$INSTALLER" -b -u -p "$MINIFORGE_PREFIX"
         CONDA_EXE="$MINIFORGE_PREFIX/bin/conda"
         trap - EXIT
         rm -rf "$INSTALL_DIR"

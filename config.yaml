@@ -7,6 +7,9 @@ assembly_accessions:
   target: GCA_020921065.1 #blueberry
   base: GCA_000001735.2               #Arabidopsis thaliana TAIR10 (2009)
 
+allow_taxon_discovery: false  # set true only for exploratory runs without an explicit accession
+database_versions: {}  # e.g. { pfam: '39.0' }
+
 # MULTI-QUERY SUPPORT
 # Define multiple queries as a dictionary. Each query has a name and sequence content.
 # The pipeline will run analysis for each query in parallel.
