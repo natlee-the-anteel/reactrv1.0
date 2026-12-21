@@ -10,7 +10,7 @@ rule msa_per_domain:
         split_done=config["hmmer_done"],
     output:
         aligned=config["msa_aligned"]
-    threads: 4
+    threads: config["thresholds"]["iqtree"]["threads"]
     shell:
         """
         muscle -quiet -align {input.domain_fasta} -output {output.aligned}.tmp -threads {threads}
@@ -51,7 +51,7 @@ rule iqtree_per_domain:
 
         kept_records = []
         collapsed = []
-        collapse_threshold = 0.995
+        collapse_threshold = config["thresholds"]["iqtree"]["duplicate_identity"]
 
         for record in records:
             seq = str(record.seq)
@@ -97,7 +97,7 @@ rule iqtree_per_domain:
                 [
                     "iqtree",
                     "-m", "TEST",
-                    "-bb", "1000",
+                    "-bb", str(config["thresholds"]["iqtree"]["ultrafast_bootstrap_replicates"]),
                     "-nt", str(threads),
                     "-s", reduced_aln,
                     "-pre", os.path.join(outdir, wildcards.domain),
