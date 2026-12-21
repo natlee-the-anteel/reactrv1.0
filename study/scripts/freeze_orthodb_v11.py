@@ -384,6 +384,21 @@ def map_group_members(
                         "The /orthologs response lists this member ID more than once.",
                         expected_occurrences=occurrences,
                     ))
+                if len(fasta_matches) > 1:
+                    for header, sequence in fasta_matches:
+                        rows.append(_mapping_row(
+                            gid, member_id, taxid, "duplicate_member_in_orthodb_fasta",
+                            "The /fasta response also contains this duplicated member ID; all copies excluded.",
+                            fasta_header=header,
+                            digest=sha256_bytes(sequence.encode("ascii")),
+                            expected_occurrences=occurrences,
+                        ))
+                elif not fasta_matches:
+                    rows.append(_mapping_row(
+                        gid, member_id, taxid, "missing_from_orthodb_fasta",
+                        "Duplicated /orthologs member ID is absent from /fasta.",
+                        expected_occurrences=occurrences,
+                    ))
                 continue
             if not fasta_matches:
                 rows.append(_mapping_row(
