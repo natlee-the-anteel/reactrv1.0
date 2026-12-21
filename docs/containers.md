@@ -2,8 +2,8 @@
 
 REACTR provides both an OCI/Docker image and an Apptainer definition. Both
 recipes use the same pinned micromamba base-image manifest and install the
-versioned packages in `environment.yaml` plus the pinned offline-validation
-tools in `requirements-dev.txt`. The image contains REACTR code and software,
+versioned packages in `workflow/envs/controller.yaml` plus the pinned offline-validation
+tools in `dev/requirements-dev.txt`. The image contains REACTR code and software,
 not research datasets or optional/restricted tools.
 
 ## Build an OCI image
@@ -59,8 +59,8 @@ alongside the source commit; registry tags alone are not content-addressed
 references.
 
 The base image is pinned by OCI manifest digest in both recipes. Direct
-runtime dependencies are exact-version pins in `environment.yaml`, and
-development/validation dependencies are pinned in `requirements-dev.txt`.
+runtime dependencies are exact-version pins in `workflow/envs/controller.yaml`, and
+development/validation dependencies are pinned in `dev/requirements-dev.txt`.
 Conda channels can change package availability; for bit-for-bit rebuilds,
 retain the built OCI digest or SIF and archive the resolved package metadata
 with the release. Do not describe a rebuild from mutable upstream package

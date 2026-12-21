@@ -11,7 +11,9 @@ CORE_FILES = (
     "README.md",
     "Snakefile",
     "config.yaml",
-    "environment.yaml",
+    "workflow/envs/controller.yaml",
+    "dev/requirements-dev.txt",
+    "scripts/setup.sh",
     "scripts/MainPipeline.smk",
     "scripts/LoadDatasets.smk",
     "modules/00_init.smk",
@@ -30,3 +32,12 @@ def test_core_workflow_files_exist(relative_path: str) -> None:
 def test_test_fixture_guidance_exists() -> None:
     """Keep fixture conventions discoverable to future contributors."""
     assert (REPOSITORY_ROOT / "tests" / "README.md").is_file()
+
+
+def test_repository_layout_keeps_only_documented_root_manifests() -> None:
+    """Runtime/development manifests and installer logic have canonical homes."""
+    assert not (REPOSITORY_ROOT / "environment.yaml").exists()
+    assert not (REPOSITORY_ROOT / "requirements-dev.txt").exists()
+    assert (REPOSITORY_ROOT / "setup.sh").is_file()
+    assert (REPOSITORY_ROOT / "scripts" / "setup.sh").is_file()
+    assert (REPOSITORY_ROOT / "docs" / "repository_layout.md").is_file()

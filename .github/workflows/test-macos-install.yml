@@ -5,7 +5,8 @@ on:
     branches: [main]
     paths:
       - setup.sh
-      - environment.yaml
+      - scripts/setup.sh
+      - dev/requirements-dev.txt
       - workflow/envs/**
       - modules/**
       - LoadDatasets_modules/**
@@ -17,18 +18,13 @@ on:
       - scripts/**
       - workflow/Snakefile
       - workflow/schemas/**
-      - workflow/envs/**
-      - modules/**
-      - LoadDatasets_modules/**
-      - setup.sh
-      - environment.yaml
-      - tests/**
       - .github/workflows/test-macos-install.yml
   pull_request:
     branches: [main]
     paths:
       - setup.sh
-      - environment.yaml
+      - scripts/setup.sh
+      - dev/requirements-dev.txt
       - workflow/envs/**
       - modules/**
       - LoadDatasets_modules/**
@@ -40,12 +36,6 @@ on:
       - scripts/**
       - workflow/Snakefile
       - workflow/schemas/**
-      - workflow/envs/**
-      - modules/**
-      - LoadDatasets_modules/**
-      - setup.sh
-      - environment.yaml
-      - tests/**
       - .github/workflows/test-macos-install.yml
   schedule:
     - cron: "17 6 * * 1"
@@ -76,7 +66,7 @@ jobs:
           path: |
             ~/miniforge3/pkgs
             .snakemake/conda
-          key: reactr-conda-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('environment.yaml', 'workflow/envs/*.yaml') }}
+          key: reactr-conda-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workflow/envs/controller.yaml', 'workflow/envs/*.yaml', 'dev/requirements-dev.txt') }}
           restore-keys: |
             reactr-conda-${{ runner.os }}-${{ runner.arch }}-
 
@@ -89,7 +79,7 @@ jobs:
             preset/MCScanX
             preset/duplicate_gene_classifier
             preset/pfam
-          key: reactr-assets-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('environment.yaml', 'setup.sh') }}
+          key: reactr-assets-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workflow/envs/controller.yaml', 'workflow/envs/*.yaml', 'setup.sh', 'scripts/setup.sh', 'dev/requirements-dev.txt') }}
 
       - name: Run setup.sh
         run: bash setup.sh

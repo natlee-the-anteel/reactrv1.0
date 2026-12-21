@@ -23,12 +23,13 @@ available in the repository's expected paths.
 
 Snakemake 8 executes `run:` blocks in the controller process, so the
 Biopython, pandas, annotation/visualization libraries, and subprocess tools
-used by those blocks remain in `environment.yaml`. Rules using `shell:`
+used by those blocks remain in `workflow/envs/controller.yaml`. Rules using `shell:`
 declare focused environments under `workflow/envs/`. Setup creates and
 validates those shell-rule environments with Snakemake's
 `--conda-create-envs-only` mode without executing analysis rules. Run
 workflows with `--use-conda` so shell rules execute in their declared
-environments.
+environments. The root `setup.sh` remains a compatibility wrapper; the
+implementation is maintained in `scripts/setup.sh`.
 
 ## Containers
 

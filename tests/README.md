@@ -5,14 +5,14 @@
 Use the same Snakemake version as the supported runtime:
 
 ```bash
-python -m pip install -r requirements-dev.txt
-bash -n setup.sh
+python -m pip install -r dev/requirements-dev.txt
+bash -n setup.sh scripts/setup.sh
 ruff check --select E4,E7,E9,F bin/config_validation.py tests/test_offline_regressions.py
 ruff format --check tests/test_offline_regressions.py
 python -m pytest -q
 ```
 
-`requirements-dev.txt` pins Snakemake to the same version as `environment.yaml`. The CI workflow checks this explicitly, validates both production configuration copies, generates the Workflow Catalog rulegraph, and executes both tiny local Snakemake fixtures.
+`dev/requirements-dev.txt` pins Snakemake to the same version as `workflow/envs/controller.yaml`. The CI workflow checks this explicitly, validates both production configuration copies, generates the Workflow Catalog rulegraph, and executes both tiny local Snakemake fixtures.
 
 ## One-command validation
 

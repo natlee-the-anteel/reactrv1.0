@@ -12,8 +12,7 @@ From: mambaorg/micromamba:2.10.0@sha256:e1476182cd40eb1f7c0cfae4adec9bfd78f3d7f0
     LICENSE /opt/reactr/LICENSE
     Snakefile /opt/reactr/Snakefile
     config.yaml /opt/reactr/config.yaml
-    environment.yaml /opt/reactr/environment.yaml
-    requirements-dev.txt /opt/reactr/requirements-dev.txt
+    dev/requirements-dev.txt /opt/reactr/dev/requirements-dev.txt
     setup.sh /opt/reactr/setup.sh
     bin /opt/reactr/bin
     config /opt/reactr/config
@@ -28,8 +27,8 @@ From: mambaorg/micromamba:2.10.0@sha256:e1476182cd40eb1f7c0cfae4adec9bfd78f3d7f0
 
 %post
     export MAMBA_ROOT_PREFIX=/opt/conda
-    /bin/micromamba create --yes --name reactr --file /opt/reactr/environment.yaml
-    /bin/micromamba run --name reactr python -m pip install --no-cache-dir -r /opt/reactr/requirements-dev.txt
+    /bin/micromamba create --yes --name reactr --file /opt/reactr/workflow/envs/controller.yaml
+    /bin/micromamba run --name reactr python -m pip install --no-cache-dir -r /opt/reactr/dev/requirements-dev.txt
     /bin/micromamba clean --all --yes
 
 %environment

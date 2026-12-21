@@ -196,8 +196,8 @@ The archived [validation summary](docs/validation/REACTR-Validation-Summary-Tabl
 Install the development dependencies and run the local checks:
 
 ```bash
-python -m pip install -r requirements-dev.txt
-bash -n setup.sh
+python -m pip install -r dev/requirements-dev.txt
+bash -n setup.sh scripts/setup.sh
 ruff check --select E4,E7,E9,F bin/config_validation.py tests/test_offline_regressions.py
 ruff format --check tests/test_offline_regressions.py
 python -m pytest -q
@@ -217,27 +217,28 @@ A passing offline CI run validates code-level contracts and the tested workflow 
 
 Install the development dependencies and run the offline quick profile:
 
-    python -m pip install -r requirements-dev.txt
+    python -m pip install -r dev/requirements-dev.txt
     python bin/validate_reactr.py --profile quick
 
 Each run writes uniquely named JSON, Markdown, and log artifacts under validation-results/. The quick profile runs the regression suite, config validation, Snakemake rulegraph checks, and deterministic workflow fixtures without downloading NCBI data or large databases. It validates software and workflow behavior, not biological accuracy. See [automated validation](docs/automated_validation.md) for prerequisites, report semantics, and limitations.
 
 ## Documentation and repository map
 
-Start with the [documentation index](docs/README.md). The main repository areas are:
+Start with the [documentation index](docs/README.md) and [repository layout guide](docs/repository_layout.md). The main repository areas are:
 
 | Path | Purpose |
 | --- | --- |
-| `workflow/` | Snakemake Workflow Catalog entry point, rule environments, and configuration schema |
+| `workflow/` | Snakemake Workflow Catalog entry point, controller/rule environments, and configuration schema |
 | `modules/` | Main query/domain analysis rules |
 | `LoadDatasets_modules/` | Genome/proteome retrieval, preparation, synteny, indexing, and provenance rules |
-| `scripts/` | Stage-specific workflow entry points and shared workflow helpers |
+| `scripts/` | Installer implementation, stage-specific workflow entry points, and shared helpers |
 | `bin/` | Validation, parsing, identifier, provenance, reporting, and safety utilities |
 | `config/` | Catalog-facing configuration and user guide; root `config.yaml` remains for compatibility |
 | `profiles/` | Local and Slurm execution profile templates |
 | `tests/` | Unit/regression tests and small synthetic fixtures |
 | `docs/` | Installation, methods, input/output, validation, and operational documentation |
 | `docs/validation/` | Validation summary document and supporting materials |
+| `dev/` | Pinned development and validation dependencies |
 | `benchmarks/` | Benchmark result template and measurement records |
 | `docs/diagrams/` | Dataset-preparation and main-workflow diagrams |
 

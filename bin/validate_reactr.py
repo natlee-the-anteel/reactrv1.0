@@ -126,18 +126,18 @@ def run_quick(r):
         r.command("Ruff lint", [py,"-m","ruff","check","--select","E4,E7,E9,F","bin/config_validation.py","tests/test_offline_regressions.py"])
         r.command("Ruff formatting", [py,"-m","ruff","format","--check","tests/test_offline_regressions.py"])
     else:
-        r.record("Ruff lint","WARN","ruff not installed; install requirements-dev.txt")
-        r.record("Ruff formatting","WARN","ruff not installed; install requirements-dev.txt")
+        r.record("Ruff lint","WARN","ruff not installed; install dev/requirements-dev.txt")
+        r.record("Ruff formatting","WARN","ruff not installed; install dev/requirements-dev.txt")
     r.command("Python syntax compilation",[py,"-m","compileall","-q","bin","tests"])
     if version("pytest"): r.command("Pytest suite",[py,"-m","pytest","-q"],timeout=600)
-    else: r.record("Pytest suite","FAIL","pytest missing; install requirements-dev.txt")
+    else: r.record("Pytest suite","FAIL","pytest missing; install dev/requirements-dev.txt")
     if version("PyYAML"):
         code=("from pathlib import Path; import sys,yaml; sys.path.insert(0,'bin'); "
           "from config_validation import validate_user_config; "
           "a=yaml.safe_load(Path('config.yaml').read_text()); b=yaml.safe_load(Path('config/config.yaml').read_text()); "
           "assert a==b,'config copies differ'; validate_user_config(a); validate_user_config(b)")
         r.command("Configuration validation",[py,"-c",code])
-    else: r.record("Configuration validation","FAIL","PyYAML missing; install requirements-dev.txt")
+    else: r.record("Configuration validation","FAIL","PyYAML missing; install dev/requirements-dev.txt")
     if shutil.which("snakemake"):
         r.command("Snakemake catalog rulegraph",["snakemake","-s","workflow/Snakefile","-c","1","-d",".test","--forceall","--rulegraph"],180)
         ok=r.command("Deterministic workflow fixture",["snakemake","-s",".test/fixture/Snakefile","-c","1","-d",".test/fixture","--forceall"],180)
@@ -153,7 +153,7 @@ def run_quick(r):
                  "non-empty fixture summary" if ok and result.is_file() and result.stat().st_size else "fixture summary missing or empty")
     else:
         for name in ("Snakemake catalog rulegraph","Deterministic workflow fixture","Independent offline workflow fixture"):
-            r.record(name,"FAIL","Snakemake missing; install requirements-dev.txt")
+            r.record(name,"FAIL","Snakemake missing; install dev/requirements-dev.txt")
         for name in ("Fixture output integrity","Offline fixture output integrity"):
             r.record(name,"SKIP","workflow engine unavailable")
 

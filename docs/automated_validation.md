@@ -6,7 +6,7 @@ REACTR provides a deterministic offline quick profile for routine development an
 
 Use Python 3.12 and install the pinned development dependencies:
 
-    python -m pip install -r requirements-dev.txt
+    python -m pip install -r dev/requirements-dev.txt
 
 The quick profile uses pytest, PyYAML, Ruff, and Snakemake. It does not invoke the production bioinformatics tools, download NCBI data, or require Pfam or other large databases.
 
