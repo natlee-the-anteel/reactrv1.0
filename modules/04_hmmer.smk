@@ -135,7 +135,7 @@ checkpoint split_by_domain:
         combined_fasta=config["combo_hits"],
         query_fasta=config["secondary_query"]
     output:
-        domains=directory("output/{query}/hmmer/domains"),
+        domains=directory("output/{query}/hmmer/domain_fastas"),
         done=config["hmmer_done"],
         manifest=config["domain_manifest"]
     run:
@@ -143,13 +143,12 @@ checkpoint split_by_domain:
         import re
         from collections import defaultdict
         from Bio import SeqIO
-        from glob import glob
 
         def gene_key(seq_id):
             base = seq_id.split(".")[0]
             return re.sub(r"(X\d+)$", "", base)
 
-        domain_dir = os.path.dirname(output.done)
+        domain_dir = output.domains
         os.makedirs(domain_dir, exist_ok=True)
 
         # Load sequences
