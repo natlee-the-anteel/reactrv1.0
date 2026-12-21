@@ -14,6 +14,10 @@ python -m pytest -q
 
 `requirements-dev.txt` pins Snakemake to the same version as `environment.yaml`. The CI workflow checks this explicitly, validates both production configuration copies, generates the Workflow Catalog rulegraph, and executes both tiny local Snakemake fixtures.
 
+## One-command validation
+
+Run the complete offline quick profile from the repository root with `python bin/validate_reactr.py --profile quick`. It runs the suite, config checks, Snakemake rulegraph generation, and deterministic fixtures, then writes JSON/Markdown reports and logs to a unique directory under `validation-results/`. See `docs/automated_validation.md` for report semantics and scope.
+
 ## Fixture conventions
 
 - Keep unit-test fixtures small, deterministic, and local. Tests must not download genomes, query NCBI, or depend on external databases.

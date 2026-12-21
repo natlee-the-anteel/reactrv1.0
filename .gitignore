@@ -12,3 +12,9 @@ preset/
 # Ignore python cache
 __pycache__/
 *.pyc
+# Ignore generated automated validation reports
+validation-results/
+
+# Ignore local test and validation caches
+.pytest_cache/
+.test/fixture/results/
