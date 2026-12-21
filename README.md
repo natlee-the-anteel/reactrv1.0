@@ -29,11 +29,15 @@ DOWNLOAD AND INSTALL INSTRUCTIONS:
     git clone https://github.com/natlee-the-anteel/reactrv1.0.git
     cd reactrv1.0
     bash setup.sh
+    conda activate reactr
+    snakemake --use-conda --conda-frontend mamba --cores 8
 
-This handles Miniforge installation, environment creation, PATH setup, and 
-downloading/building the non-conda dependencies (FlashFry, MCScanX, Pfam-A). 
-It's safe to re-run if a step fails partway — it skips anything already 
-completed.
+The installer creates or updates a small workflow-controller environment. Rule
+dependencies are maintained separately under `workflow/envs/` and are created
+by Snakemake on demand. Large reference databases and optional/licensed tools
+are installed separately. The installer is idempotent and does not edit shell
+startup files. See [installation details](docs/installation.md) for local and
+HPC/container setup.
 
 Supported platforms: macOS (Apple Silicon) and Linux (x86_64). 
 Windows users: run via WSL2 (Windows Subsystem for Linux), which behaves 
