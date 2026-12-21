@@ -139,6 +139,8 @@ def mapping_check(gff3: Path | None, expected_path: Path | None,
                     key, value = token.split("=", 1)
                     attrs[unquote(key)] = unquote(value)
             features.append((fields[2].lower(), attrs))
+        gene_ids = {attrs["ID"] for feature_type, attrs in features
+                    if feature_type == "gene" and attrs.get("ID")}
         for feature_type, attrs in features:
             if feature_type in {"mrna", "transcript", "ncrna", "lncrna", "rrna", "trna",
                                 "snrna", "snorna", "scrna", "mirna", "pseudogenic_transcript"}:
@@ -152,7 +154,8 @@ def mapping_check(gff3: Path | None, expected_path: Path | None,
             for transcript in parents:
                 for protein in proteins:
                     for gene in transcript_parents.get(transcript, set()):
-                        protein_pairs.setdefault(protein, set()).add((transcript, gene))
+                        if gene in gene_ids:
+                            protein_pairs.setdefault(protein, set()).add((transcript, gene))
         expected = read_table(expected_path, {"protein_id", "transcript_id", "gene_id"})
         for row in expected:
             pid, tid, gid = row["protein_id"], row["transcript_id"], row["gene_id"]
