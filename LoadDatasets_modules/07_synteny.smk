@@ -4,11 +4,20 @@
 import os
 import sys
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(workflow.snakefile), "..", "bin")))
+from pathlib import Path
+_bin_candidates = [
+    Path.cwd() / "bin",
+    Path(os.path.dirname(workflow.snakefile)) / ".." / "bin",
+    Path(os.path.dirname(workflow.snakefile)) / "bin",
+]
+for _candidate in _bin_candidates:
+    if (_candidate / "mcscanx_config.py").is_file():
+        sys.path.insert(0, str(_candidate.resolve()))
+        break
 from mcscanx_config import mcscanx_option_args, validate_mcscanx_config
 from mcscanx_collinearity import parse_collinearity_file
 from species_id_map import IdentifierMap
-from synteny_provenance import restore_cross_species_pair
+from synteny_provenance import restore_cross_species_pair, selected_protein_ids
 
 validate_mcscanx_config(config.get("mcscanx", {}))
 
@@ -74,7 +83,9 @@ rule extract_all_pairs:
     input:
         collinearity=config["combo_collin"],
         target_map=lambda wc: config["species_map"].format(group="target"),
-        base_map=lambda wc: config["species_map"].format(group="base")
+        base_map=lambda wc: config["species_map"].format(group="base"),
+        target_isoform_map=lambda wc: config["isoform_map"].format(group="target"),
+        base_isoform_map=lambda wc: config["isoform_map"].format(group="base")
     output:
         pairs=config["all_pair"]
     run:
@@ -82,11 +93,14 @@ rule extract_all_pairs:
         records = parse_collinearity_file(input.collinearity)
         target_map = IdentifierMap.read(input.target_map)
         base_map = IdentifierMap.read(input.base_map)
+        target_isoforms = selected_protein_ids(input.target_isoform_map)
+        base_isoforms = selected_protein_ids(input.base_isoform_map)
 
         with open(output.pairs, "w", encoding="utf-8") as handle:
             handle.write("gene1\\tgene2\\n")
             for gene1, gene2, _block in records:
                 original1, original2 = restore_cross_species_pair(
-                    gene1, gene2, target_map, base_map
+                    gene1, gene2, target_map, base_map,
+                    target_isoforms=target_isoforms, base_isoforms=base_isoforms
                 )
                 handle.write(f"{original1}\\t{original2}\\n")
