@@ -62,5 +62,5 @@ def test_missing_selected_isoform_mapping_fails_closed():
     target, base = IdentifierMap(), IdentifierMap()
     gene = target.add("target", "gene", "geneA")
     base_protein = base.add("base", "protein", "NP_B.1")
-    with pytest.raises(ValueError, match="selected protein"):
+    with pytest.raises(ValueError, match="[Ss]elected protein"):
         restore_cross_species_pair(gene, base_protein, target, base)
