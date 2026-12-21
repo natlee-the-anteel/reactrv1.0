@@ -1,0 +1,26 @@
+"""Tiny deterministic workflow used by CI; it never accesses the network."""
+
+from pathlib import Path
+
+FIXTURE_ROOT = Path(config["fixture_root"])
+
+rule all:
+    input:
+        "results/fixture-summary.txt"
+
+rule summarize_fixture:
+    input:
+        FIXTURE_ROOT / "sequences.tsv"
+    output:
+        "results/fixture-summary.txt"
+    run:
+        rows = [line.split("\t") for line in Path(input[0]).read_text().splitlines() if line]
+        if not rows:
+            raise ValueError("offline fixture must contain at least one sequence")
+        identifiers = [row[0] for row in rows]
+        if any(len(row) != 2 for row in rows) or len(set(identifiers)) != len(identifiers):
+            raise ValueError("offline fixture rows must have unique IDs and two columns")
+        Path(output[0]).parent.mkdir(parents=True, exist_ok=True)
+        Path(output[0]).write_text(
+            f"records={len(rows)}\nids={','.join(identifiers)}\n"
+        )

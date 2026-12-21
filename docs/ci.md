@@ -1,35 +1,21 @@
 # GitHub Actions CI
 
-REACTR uses two CI layers so ordinary code changes get fast feedback without
-reinstalling the complete bioinformatics toolchain.
+REACTR separates fast deterministic validation from resource-intensive integration checks.
 
-## Fast validation
+## Offline regression CI
 
-`Fast validation` runs on every pull request and push to `main`. It checks
-the setup shell script's syntax and runs the offline pytest suite using the
-small development dependency set in `requirements-dev.txt`.
+`Offline regression and CI` runs on pushes and pull requests targeting `main`, and can be started manually. It installs the small development dependency set, checks shell syntax, validates `config.yaml`, runs Ruff lint and formatting checks, executes the pytest regression suite, and runs a tiny fixture-based Snakemake workflow. The fixture uses only `tests/fixtures/offline/sequences.tsv`; no network calls, NCBI downloads, large databases, or external bioinformatics executables are required. Test logs and JUnit results are uploaded even when a preceding step fails.
 
-## Full installation checks
+The pytest suite covers deterministic parser and transformation behavior, including sequence/GFF3/CDS handling, identifiers, BLAST tabular no-hit and error states, collinearity helpers, configuration, provenance, and scientific QC. Workflow-source assertions cover integration wiring that cannot be exercised without the external tools.
 
-The Linux and macOS installation workflows run when `setup.sh`,
-`environment.yaml`, or the corresponding installation workflow changes.
-They also run weekly (Monday) and can be started manually with
-`workflow_dispatch`. The workflows retain the complete platform install and
-macOS executable checks.
+## Installation checks
 
-## Caches
+The Linux and macOS installation workflows run when `setup.sh`, `environment.yaml`, or the corresponding installation workflow changes. They also run weekly and can be started manually. These jobs retain platform-specific installation and executable checks.
 
-- Conda packages are cached separately by operating system, architecture, and
-  the hash of `environment.yaml`. A compatible older package cache may be
-  restored after the environment file changes; Conda still resolves and installs
-  the declared environment.
-- Downloaded external assets (Pfam-A and its indexes, FlashFry, and compiled
-  MCScanX binaries) are cached by operating system, architecture, and hashes
-  of `environment.yaml` and `setup.sh`.
-- The external-asset cache has an explicit `v1` epoch. Bump that epoch in both
-  installation workflows when changing an upstream source in a way that should
-  force a fresh download or rebuild.
+## Real-data integration
 
-GitHub caches are an optimization, not required inputs. A cache miss or eviction
-must still result in a correct full installation. GitHub-hosted runner caches
-are subject to repository cache size and retention limits.
+`Test Linux Full Pipeline` is intentionally `workflow_dispatch` only. It downloads real reference data and executes the dataset-loading and analysis pipelines, so it is not part of pull-request CI. It has a five-hour timeout and uploads output diagnostics.
+
+## Interpretation
+
+A passing offline workflow means the checked-in deterministic tests and the tiny local Snakemake graph pass. It is not evidence that NCBI access, large databases, external executables, full-scale resource usage, or biological conclusions have been validated.
