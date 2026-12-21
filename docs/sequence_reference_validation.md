@@ -27,7 +27,7 @@ The bundled Arabidopsis fixture is deliberately only a 60-nt transcript excerpt,
 - DNA sequence comparison normalizes case and U → T; protein comparison normalizes case only.
 - Each ID is categorized as exact match, length mismatch, sequence mismatch, missing prediction, or missing reference. Exact-match rates use the union of normalized IDs as the denominator.
 - Translation QC reports CDS frame remainder, internal stops, terminal-stop presence, and reference-protein agreement. Terminal completeness is assessable only for models not listed by `--partial-model-ids`.
-- Optional GFF3 checks require `--gff3` and `--expected-mappings` together. The expected TSV columns are `protein_id`, `transcript_id`, and `gene_id`. Unmapped, multiply mapped, and conflicting rows are retained as exceptions.
+- Optional GFF3 checks require `--gff3`, `--expected-mappings`, and `--expected-mappings-sha256` together. The expected TSV columns are `protein_id`, `transcript_id`, and `gene_id`. Unmapped, multiply mapped, and conflicting rows (including transcript parents without gene features) are retained as exceptions. A public AT1G01010.1 cross-reference table is included in the fixture directory; GFF3 checks still require a matching GFF3 and exact ID contract.
 - Optional `--id-map` reads the reversible species identifier map and verifies that serialized transformed IDs restore to their original species/type/ID tuple.
 
 A checksum mismatch stops the run. Exit status is 0 when comparisons and mappings have no exceptions, 1 when exception rows exist, and 2 for invalid input or failed checksum verification.
