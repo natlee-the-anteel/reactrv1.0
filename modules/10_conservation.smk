@@ -4,7 +4,6 @@
 # ============================================================================
 
 checkpoint calculate_conservation_and_kaks_input:
-    conda: "../workflow/envs/phylogeny.yaml"
     input:
         orthology=config["all_pair"],
         unique=config["unique_pairs"]
@@ -63,7 +62,6 @@ checkpoint calculate_conservation_and_kaks_input:
         print(f"SUCCESS: Found {total_pairs} conserved pairs.")
 
 rule extract_pair_cds:
-    conda: "../workflow/envs/phylogeny.yaml"
     input:
         cds_base = config["base_cds"],
         cds_target = config["target_cds"]
@@ -90,7 +88,6 @@ rule extract_pair_cds:
             SeqIO.write(records, output[0], "fasta")
 
 rule codon_align_pair:
-    conda: "../workflow/envs/phylogeny.yaml"
     input:
         cds_fasta = config["pair_cds"]
     output:
@@ -146,7 +143,6 @@ rule codon_align_pair:
                 os.remove(tmp_prot_path)
 
 rule codon_to_axt:
-    conda: "../workflow/envs/phylogeny.yaml"
     input:
         codon = config["cds_align"]
     output:
