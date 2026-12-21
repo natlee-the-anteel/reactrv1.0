@@ -1,0 +1,47 @@
+schema_version: 1.0.0
+study: REACTR Arabidopsis–rice fixed-assembly study
+created_at_utc: '2026-12-21T22:33:16.658555+00:00'
+workflow_commit: 0db40081e4dc3cb81d9861990be83662fa619965
+assemblies:
+  base:
+    species: Arabidopsis thaliana
+    taxid: 3702
+    accession: GCF_000001735.4
+  target:
+    species: Oryza sativa subsp. japonica
+    taxid: 39947
+    accession: GCF_001433935.1
+assembly_discovery: false
+isoform_policy: preserve
+orthodb_release: v11.0
+query_family_count: 20
+config:
+  path: study/config/reactr.yaml
+  sha256: a4559e3737508d743164737e664b233628b438b75671a277e19b56b74f28014a
+inputs:
+  config/config.yaml:
+    bytes: 12813
+    sha256: e90262001817ccf27fca19426de989852a76efb2617c376b63eefc5917bb0b7f
+  study/data/processed/query_families.fasta:
+    bytes: 9743
+    sha256: b0dfa068a2cb12df61ae55046c2765d54ffd6c09c312d42a1a6f1c7fb71628aa
+  study/manifests/datasets.yaml:
+    bytes: 7746
+    sha256: 6b5edb1728547ac3178365153ecd052de0679c27eeb57d749b23590362ea6e82
+  study/manifests/checksums.sha256:
+    bytes: 2705
+    sha256: 64d238f7e5cdd2a1e54f5a8295c217d36730ff8b51abf04392b88e1e8eb26bd1
+  study/data/processed/orthodb_provenance.json:
+    bytes: 45099
+    sha256: 046a695ce451cf141d52a352c67c91decc1411695a5030b7988ecfeeceff34ee
+tool_versions:
+  python: 3.12.16
+  pyyaml: 6.0.3
+  snakemake: 8.25.5
+preflight_commands:
+  config_validation: /opt/hostedtoolcache/Python/3.12.16/x64/bin/python -c import
+    yaml,sys; from pathlib import Path; sys.path.insert(0,'bin'); from config_validation
+    import validate_user_config; validate_user_config(yaml.safe_load(Path(sys.argv[1]).read_text()))
+    study/config/reactr.yaml
+  snakemake_dry_run: snakemake -s workflow/Snakefile --configfile study/config/reactr.yaml
+    --dry-run
