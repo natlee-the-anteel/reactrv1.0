@@ -1,0 +1,27 @@
+group_id	arabidopsis_member_count	rice_member_count	fasta_record_count	arabidopsis_unique_mappings	rice_unique_mappings	missing_from_orthodb_fasta	duplicate_member_in_orthologs_response	duplicate_member_in_orthodb_fasta	fasta_member_not_listed_by_orthologs	unmatched	ambiguous_sequence_match	incomplete_sequence	qualifies	exclusion_reason
+0at33090	3	3	6	0	0	0	0	0	0	0	6	0	False	no_complete_unique_mapping_in_both_species
+100017at33090	1	1	2	0	1	0	0	0	0	0	1	0	False	no_complete_unique_mapping_in_both_species
+100042at33090	1	1	2	1	0	0	0	0	0	0	1	0	False	no_complete_unique_mapping_in_both_species
+100096at33090	3	3	6	3	3	0	0	0	0	0	0	0	True	
+10017at33090	2	1	3	0	0	0	0	0	0	0	3	0	False	no_complete_unique_mapping_in_both_species
+100197at33090	1	1	2	1	1	0	0	0	0	0	0	0	True	
+100206at33090	1	2	3	1	2	0	0	0	0	0	0	0	True	
+100327at33090	2	1	3	2	1	0	0	0	0	0	0	0	True	
+100343at33090	1	2	3	1	2	0	0	0	0	0	0	0	True	
+100359at33090	1	1	2	1	1	0	0	0	0	0	0	0	True	
+100426at33090	3	2	5	3	2	0	0	0	0	0	0	0	True	
+100466at33090	3	3	6	2	3	0	0	0	0	0	1	0	True	
+10050at33090	4	4	8	4	4	0	0	0	0	0	0	0	True	
+100595at33090	1	1	2	1	1	0	0	0	0	0	0	0	True	
+100614at33090	2	2	4	2	2	0	0	0	0	0	0	0	True	
+100665at33090	1	2	3	1	2	0	0	0	0	0	0	0	True	
+100797at33090	1	1	2	1	1	0	0	0	0	0	0	0	True	
+100838at33090	1	1	2	1	1	0	0	0	0	0	0	0	True	
+100925at33090	2	2	4	0	0	0	0	0	0	0	4	0	False	no_complete_unique_mapping_in_both_species
+100at33090	3	5	8	3	5	0	0	0	0	0	0	0	True	
+10104at33090	4	3	7	3	3	0	0	0	0	0	1	0	True	
+101136at33090	1	1	2	1	0	0	0	0	0	0	1	0	False	no_complete_unique_mapping_in_both_species
+101288at33090	1	1	2	1	1	0	0	0	0	0	0	0	True	
+1012at33090	3	4	7	2	3	0	0	0	0	0	1	1	True	
+10135at33090	2	2	4	1	2	0	0	0	0	0	1	0	True	
+101379at33090	3	1	4	2	1	0	0	0	0	0	1	0	True	
