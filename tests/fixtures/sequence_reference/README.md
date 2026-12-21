@@ -6,4 +6,4 @@ The sequences are transcribed from the publicly displayed cDNA, CDS, and protein
 
 Only short sequence excerpts are redistributed here for a software validation fixture. Verify the upstream record and its current version before using this fixture for scientific evaluation. The independent source records are not guaranteed to represent the same assembly annotation release; this fixture checks sequence normalization and translation only. It does not provide genomic coordinates/GFF3 or independently validate exon reconstruction.
 
-Expected SHA-256 values are recorded in `manifest.json`. Synthetic tests separately exercise multi-exon and negative-strand reconstruction, mapping exceptions, phase, and reversible IDs.
+A small cross-reference table (`public_at1g01010_mapping.tsv`) records the public protein → transcript → gene identifiers; its SHA-256 is also pinned. Expected SHA-256 values are recorded in `manifest.json`. Synthetic tests separately exercise multi-exon and negative-strand reconstruction, mapping exceptions, phase, and reversible IDs.
