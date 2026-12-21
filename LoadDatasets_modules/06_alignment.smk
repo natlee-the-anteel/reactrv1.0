@@ -2,7 +2,7 @@
 # Purpose: Keep within-species paralogy searches separate from cross-species orthology.
 
 rule diamond_make_db:
-    conda: "workflow/envs/sequence.yaml"
+    conda: "../workflow/envs/sequence.yaml"
     """Create one DIAMOND database per species-scoped, remapped proteome."""
     input:
         fasta=config["clean_faa"]
@@ -16,7 +16,7 @@ rule diamond_make_db:
         """
 
 rule diamond_self_blastp:
-    conda: "workflow/envs/sequence.yaml"
+    conda: "../workflow/envs/sequence.yaml"
     """Search each species against itself; this is the only BLAST input to its duplicate MCScanX run."""
     input:
         query=lambda wc: config["clean_faa"].format(species=wc.genome),
@@ -36,7 +36,7 @@ rule diamond_self_blastp:
         """
 
 rule diamond_target_vs_base:
-    conda: "workflow/envs/sequence.yaml"
+    conda: "../workflow/envs/sequence.yaml"
     """Cross-species target-to-base similarity; never used for within-species duplication calls."""
     input:
         query=lambda wc: config["clean_faa"].format(species="target"),
@@ -52,7 +52,7 @@ rule diamond_target_vs_base:
         """
 
 rule diamond_base_vs_target:
-    conda: "workflow/envs/sequence.yaml"
+    conda: "../workflow/envs/sequence.yaml"
     """Cross-species base-to-target similarity; retained in its own output namespace."""
     input:
         query=lambda wc: config["clean_faa"].format(species="base"),
@@ -68,7 +68,7 @@ rule diamond_base_vs_target:
         """
 
 rule combine_blast:
-    conda: "workflow/envs/sequence.yaml"
+    conda: "../workflow/envs/sequence.yaml"
     """Combine only the two directed cross-species searches for orthology/synteny."""
     input:
         blast1=config["target_vs_base"],
