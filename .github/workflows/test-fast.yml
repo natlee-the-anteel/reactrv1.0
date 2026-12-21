@@ -38,3 +38,15 @@ jobs:
 
       - name: Run offline tests
         run: python -m pytest -q
+
+      - name: Validate Snakemake Workflow Catalog configuration
+        run: |
+          python -c 'import yaml; from pathlib import Path; import sys; sys.path.insert(0, "bin"); from config_validation import validate_user_config; validate_user_config(yaml.safe_load(Path("config/config.yaml").read_text()))'
+
+      - name: Generate catalog rulegraph
+        run: snakemake -s workflow/Snakefile -c 1 -d .test --forceall --rulegraph
+
+      - name: Execute deterministic catalog fixture
+        run: |
+          snakemake -s .test/fixture/Snakefile -c 1 -d .test/fixture --forceall
+          test "$(cat .test/fixture/results/summary.txt)" = "2"
