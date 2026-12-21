@@ -130,7 +130,7 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
         str(args.output_config),
     ]
     dry_run_command = [
-        "snakemake", "-s", "workflow/Snakefile", "--dry-run", "--forceall",
+        "snakemake", "-s", "workflow/Snakefile", "--dry-run", "--forceall", "--cores", "1", "all",
     ]
     manifest = {
         "schema_version": "1.0.0",
