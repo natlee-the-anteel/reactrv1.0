@@ -15,7 +15,8 @@ rule extract_filtered_target_hits:
         tmp_blast=lambda wc: config["target_tmp"].format(query=wc.query),
         evalue_thresh=config["thresholds"]["blast"]["target_evalue"],
         min_identity=config["thresholds"]["blast"]["target_min_identity"],
-        max_hits=config["thresholds"]["blast"]["target_max_hits_per_query"],\n        max_target_seqs=config["thresholds"]["blast"]["target_max_target_seqs"],
+        max_hits=config["thresholds"]["blast"]["target_max_hits_per_query"],
+        max_target_seqs=config["thresholds"]["blast"]["target_max_target_seqs"],
     run:
         import os
         import sys
@@ -123,7 +124,9 @@ rule blastp_base:
     output:
         out=config["base_blast"]
     params:
-        db_name=config["base_prot_prefix"],\n        evalue=config["thresholds"]["blast"]["base_evalue"],\n        max_target_seqs=config["thresholds"]["blast"]["base_max_target_seqs"]
+        db_name=config["base_prot_prefix"],
+        evalue=config["thresholds"]["blast"]["base_evalue"],
+        max_target_seqs=config["thresholds"]["blast"]["base_max_target_seqs"]
     shell:
         """
         if [ ! -f {params.db_name}.pin ]; then
