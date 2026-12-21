@@ -40,6 +40,13 @@ def validate_report(report):
 class Runner:
     def __init__(self, root, out, profile):
         self.root, self.out, self.profile = root.resolve(), out.resolve(), profile
+        commit = git(self.root, "rev-parse", "HEAD")
+        inside = git(self.root, "rev-parse", "--is-inside-work-tree")
+        self.repository = {
+            "commit": commit,
+            "branch": git(self.root, "branch", "--show-current"),
+            "working_tree_dirty": bool(git(self.root, "status", "--porcelain")) if inside else None,
+        }
         self.out.mkdir(parents=True, exist_ok=False)
         self.log = (self.out/"validation.log").open("w", encoding="utf-8")
         self.checks = []
@@ -76,8 +83,8 @@ class Runner:
         counts={s:sum(c["status"]==s for c in self.checks) for s in STATUSES}
         failed=any(c["required"] and c["status"] in ("FAIL","SKIP") for c in self.checks)
         overall="FAIL" if failed else ("WARN" if counts["WARN"] else "PASS")
-        commit=git(self.root,"rev-parse","HEAD")
-        dirty=bool(git(self.root,"status","--porcelain")) if git(self.root,"rev-parse","--is-inside-work-tree") else None
+        commit=self.repository["commit"]
+        dirty=self.repository["working_tree_dirty"]
         report={"schema_version":"1.0","project":"REACTR","profile":self.profile,"overall_status":overall,
           "started_at":started,"completed_at":datetime.now(timezone.utc).isoformat(),
           "duration_seconds":round(elapsed,3),"repository":{"commit":commit,"branch":git(self.root,"branch","--show-current"),
