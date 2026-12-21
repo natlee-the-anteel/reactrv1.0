@@ -80,3 +80,29 @@ def test_manifest_includes_download_provenance(tmp_path):
     )
     assert manifest["assembly"]["resolved_assembly_accession"] == "GCA_123.1"
     assert manifest["download"] == download
+
+
+def test_taxon_discovery_rejects_ambiguous_assembly_report(tmp_path):
+    import pytest
+
+    extracted = tmp_path / "extracted"
+    data = extracted / "ncbi_dataset" / "data"
+    data.mkdir(parents=True)
+    (data / "data_report.json").write_text(json.dumps({
+        "reports": [
+            {"assembly_info": {"assembly_accession": "GCA_123.1"}},
+            {"assembly_info": {"assembly_accession": "GCA_456.1"}},
+        ]
+    }))
+    bundle = tmp_path / "bundle.zip"
+    bundle.write_bytes(b"fixture bundle")
+    with pytest.raises(ValueError, match="exactly one assembly"):
+        write_download_record(
+            tmp_path / "download_provenance.json",
+            bundle_path=bundle,
+            extracted_dir=extracted,
+            requested_accession=None,
+            taxid=123,
+            download_started_at="fixed",
+            download_completed_at="fixed",
+        )
