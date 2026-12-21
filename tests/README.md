@@ -6,10 +6,17 @@ From the repository root:
 
 ```bash
 python -m pip install -r requirements-dev.txt
-python -m pytest
+python -m pytest -q
+ruff check --select E4,E7,E9,F bin/config_validation.py tests/test_offline_regressions.py
+ruff format --check tests/test_offline_regressions.py
+python -c 'import yaml; from pathlib import Path; import sys; sys.path.insert(0, "bin"); from config_validation import validate_user_config; validate_user_config(yaml.safe_load(Path("config.yaml").read_text()))'
 ```
 
 Pytest discovers tests under `tests/` using the repository-root `pytest.ini`.
+The offline CI workflow also runs the tiny Snakemake fixture in
+`tests/fixtures/offline/`; it consumes only a checked-in synthetic TSV and writes
+one small summary file. It does not invoke NCBI, BLAST, HMMER, or download any
+reference data.
 
 ## Fixture conventions
 
@@ -22,6 +29,8 @@ Pytest discovers tests under `tests/` using the repository-root `pytest.ini`.
 - Keep licensing/provenance clear if a fixture is derived from a real public dataset. Prefer newly constructed synthetic sequences for unit tests.
 - Test both normal and edge cases, including empty input, missing IDs, duplicate IDs, and malformed records where relevant.
 
-## Current baseline
+## Coverage and limitations
 
-The repository smoke test checks that core workflow entry points and configuration files are present. The CDS reconstruction tests additionally use synthetic FASTA/GFF3 records to cover plus/minus multi-exon ordering, translation, initial and internal phase behavior, multiple IDs/parents, missing sequence IDs, malformed phase, and FASTA output. These tests do not replace validation against representative real NCBI annotations or a full Snakemake integration run.
+The suite includes deterministic tests for FASTA/GFF3 and CDS reconstruction, BLAST outfmt-6 parsing (including no-hit and malformed-input states), species-scoped identifiers and GFF3 hierarchy, MCScanX/collinearity helpers, configuration validation, provenance, archive safety, and scientific QC. Tests for promoter extraction, annotation database handling, and other workflow wiring guard critical integration assumptions without running external scientific binaries.
+
+These checks validate parsing, transformations, configuration contracts, and small local workflow wiring. They do not establish biological correctness against representative real genomes, validate external tool installations, or replace a full real-data run. The full pipeline remains a separate manually triggered workflow because it downloads reference data and consumes substantial time, disk, and compute resources.
