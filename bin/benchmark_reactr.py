@@ -35,7 +35,7 @@ def run(cmd,out):
   r,c=sample(root);peak[0]=max(peak[0],r);peak[1]=max(peak[1],c)
  logs=(out/"stderr.log").read_text(errors="replace")+"\n"+(out/"stdout.log").read_text(errors="replace")
  jobs=len(re.findall(r"^\s*\[?\d+ of \d+\]?\s+steps?\s+\(\d+\)",logs,re.M)) or len(re.findall(r"^rule\s+[^:]+:",logs,re.M))
- return {"wall_seconds":round(wall,3),"cpu_hours":round(peak[1]/3600,6),"peak_rss_mib":round(peak[0]/1048576,3),"job_count":jobs,"exit_status":code,"stdout_log":str((out/"stdout.log").relative_to(ROOT)),"stderr_log":str((out/"stderr.log").relative_to(ROOT))}
+ return {"wall_seconds":round(wall,3),"cpu_hours":round(peak[1]/3600,6),"peak_rss_mib":round(peak[0]/1048576,3),"job_count":jobs,"exit_status":code,"stdout_log":str((out/"stdout.log").resolve()),"stderr_log":str((out/"stderr.log").resolve())}
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument("--manifest",type=Path,required=True);p.add_argument("--output",type=Path,default=ROOT/"benchmark-results");p.add_argument("--workload",action="append");p.add_argument("--replicates",type=int,default=3);p.add_argument("--cache-state",choices=["cold","warm","unspecified"],default="unspecified");p.add_argument("--dry-run",action="store_true");a=p.parse_args()
  if a.replicates<1:p.error("--replicates must be >=1")
