@@ -20,7 +20,8 @@ rule iqtree_per_domain:
         aln=config["msa_aligned"]
     output:
         tree=config["tree"],
-        skipped=config["tree_skip"]
+        skipped=config["tree_skip"],
+        analysis_aln="output/{query}/domain_sorted/tree/{domain}/{domain}.phylo.fasta"
     log:
         config["tree_log"]
     threads: 4
@@ -31,11 +32,12 @@ rule iqtree_per_domain:
         outdir = os.path.dirname(output.tree)
         os.makedirs(outdir, exist_ok=True)
         phylo = config.get("phylogeny", {})
-        analysis_aln = input.aln
         if phylo.get("trimming", {}).get("enabled", False):
-            analysis_aln = output.tree + ".trimmed.fasta"
-            subprocess.run(["trimal", "-in", input.aln, "-out", analysis_aln, "-automated1"], check=True)
-        records = list(SeqIO.parse(analysis_aln, "fasta"))
+            subprocess.run(["trimal", "-in", input.aln, "-out", output.analysis_aln, "-automated1"], check=True)
+        else:
+            import shutil
+            shutil.copyfile(input.aln, output.analysis_aln)
+        records = list(SeqIO.parse(output.analysis_aln, "fasta"))
         outgroup = str(phylo.get("outgroup", "")).strip()
         if outgroup and outgroup not in {record.id for record in records}:
             raise ValueError(f"Configured outgroup {outgroup!r} is absent from the analysis alignment")
