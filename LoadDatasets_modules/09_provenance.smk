@@ -8,7 +8,7 @@ rule write_run_provenance:
     output:
         manifest="data/genome/{group}/provenance_manifest.json",
     params:
-        taxid=lambda wc: config["taxon_ids"][wc.group],
+        taxid=lambda wc: config.get("taxon_ids", {}).get(wc.group),
         accession=lambda wc: config.get("assembly_accessions", {}).get(wc.group),
     run:
         import json, os, sys
