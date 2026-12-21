@@ -85,7 +85,7 @@ def test_malformed_report_inputs_are_rejected():
 def test_invalid_status_is_rejected(tmp_path):
     runner = make_runner(tmp_path)
     try:
-        with pytest.raises(ValueError, match="Invalid check status"):
+        with pytest.raises(ValueError, match="invalid status"):
             runner.record("bad", "SUCCESS")
     finally:
         runner.log.close()
