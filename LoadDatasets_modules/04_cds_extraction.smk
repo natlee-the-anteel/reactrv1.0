@@ -27,11 +27,11 @@ def _write_reconstructed_cds(genome_fasta, gff_path, output_path):
 
 
 rule extract_group_cds:
+    """Create the reusable CDS FASTA for one downloaded species/group."""
     resources:
         mem_mb=config.get("resources", {}).get("cds_mem_mb", 4096),
         disk_mb=config.get("resources", {}).get("default_disk_mb", 10240),
         runtime=config.get("resources", {}).get("cds_runtime_min", 120)
-    """Create the reusable CDS FASTA for one downloaded species/group."""
     input:
         genome=config["genome_group"],
         annotation=config["annotation_group"]

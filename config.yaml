@@ -192,6 +192,14 @@ mcscanx:
 flashfry_heap_mb: 4096
 resources:
   default_disk_mb: 10240
+  download_mem_mb: 2048
+  download_disk_mb: 51200
+  download_runtime_min: 240
+  annotation_mem_mb: 8192
+  annotation_runtime_min: 240
+  cds_mem_mb: 4096
+  cds_runtime_min: 120
+  index_mem_mb: 2048
   blast_mem_mb: 4096
   blast_runtime_min: 120
   diamond_mem_mb: 8192
