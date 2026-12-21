@@ -126,7 +126,9 @@ def parse_fasta(text: str) -> list[tuple[str, str]]:
     if not records:
         raise ValueError("No FASTA records found")
     for header, sequence in records:
-        if not sequence or not AA.fullmatch(sequence):
+        # X is a valid ambiguous amino-acid symbol. A terminal stop marker is
+        # accepted, but an internal stop is not a valid translated protein.
+        if not sequence or not AA.fullmatch(sequence) or "*" in sequence[:-1]:
             raise ValueError(f"Invalid amino-acid FASTA sequence for {header!r}")
     return records
 
