@@ -1,13 +1,23 @@
 # Catalog smoke test
 
-The catalog requests a rulegraph with this directory as the working directory.
-The local config mirrors the root compatibility config so parsing uses the
-same defaults without downloading reference data or running external tools.
+The catalog requests a rulegraph with `.test` as its working directory.
+The `workflow/Snakefile` entry point loads the catalog config in
+`config/config.yaml` and does not download reference data when generating a
+rulegraph.
 
 ```bash
 snakemake -s workflow/Snakefile -c 1 -d .test --forceall --rulegraph
 ```
 
-This is a parse/rulegraph smoke test, not a full biological validation or
-benchmark. A complete run requires network access, NCBI data, indexes, and
+A separate deterministic execution fixture uses only two synthetic sequence
+records and no external binaries or network access:
+
+```bash
+snakemake -s .test/fixture/Snakefile -c 1 -d .test/fixture --forceall
+cat .test/fixture/results/summary.txt
+# records=2
+```
+
+These are structural/offline smoke tests, not full biological validation or
+benchmarks. A complete run requires network access, NCBI data, indexes, and
 external tools described in the installation guide.
