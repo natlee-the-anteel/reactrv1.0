@@ -2,7 +2,6 @@
 # Purpose: Build annotation databases for efficient lookup
 
 rule build_gff_db:
-    conda: "../workflow/envs/sequence.yaml"
     """Create gffutils SQLite database from filtered GFF3.
     
     Enables fast queries of genes, mRNA, and CDS features
