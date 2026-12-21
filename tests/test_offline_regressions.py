@@ -1,13 +1,12 @@
 """Cross-cutting offline regression checks for the CI contract."""
 
 from pathlib import Path
-import sys
 
 import yaml
 
+from bin.config_validation import validate_user_config
+
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "bin"))
-from config_validation import validate_user_config
 
 
 def test_checked_in_config_passes_early_validation():
