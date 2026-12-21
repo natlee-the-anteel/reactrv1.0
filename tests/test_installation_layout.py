@@ -62,7 +62,7 @@ def test_pipeline_rule_groups_are_connected_to_conda_environments() -> None:
     }
     for relative_path, env_name in groups.items():
         source = (ROOT / relative_path).read_text()
-        assert re.search(rf'^\\s+conda:\\s+"\\.\\./workflow/envs/{env_name}\\.yaml"', source, re.MULTILINE)
+        assert re.search(rf'^\s+conda:\s+"\.\./workflow/envs/{env_name}\.yaml"', source, re.MULTILINE)
     indexing = (ROOT / "LoadDatasets_modules/08_indexing.smk").read_text()
     assert '../workflow/envs/annotation.yaml' in indexing
     assert '../workflow/envs/crispr.yaml' in indexing
