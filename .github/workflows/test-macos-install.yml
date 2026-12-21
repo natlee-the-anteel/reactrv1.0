@@ -6,12 +6,20 @@ on:
     paths:
       - setup.sh
       - environment.yaml
+      - workflow/envs/**
+      - modules/**
+      - LoadDatasets_modules/**
+      - tests/**
       - .github/workflows/test-macos-install.yml
   pull_request:
     branches: [main]
     paths:
       - setup.sh
       - environment.yaml
+      - workflow/envs/**
+      - modules/**
+      - LoadDatasets_modules/**
+      - tests/**
       - .github/workflows/test-macos-install.yml
   schedule:
     - cron: "17 6 * * 1"
@@ -39,8 +47,10 @@ jobs:
       - name: Cache Conda packages
         uses: actions/cache@v6
         with:
-          path: ~/miniforge3/pkgs
-          key: reactr-conda-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('environment.yaml') }}
+          path: |
+            ~/miniforge3/pkgs
+            ~/.cache/snakemake/conda
+          key: reactr-conda-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('environment.yaml', 'workflow/envs/*.yaml') }}
           restore-keys: |
             reactr-conda-${{ runner.os }}-${{ runner.arch }}-
 
@@ -60,13 +70,11 @@ jobs:
 
       - name: Verify key binaries are on PATH
         run: |
-          export PATH="$GITHUB_WORKSPACE/bin:$GITHUB_WORKSPACE/preset:$PATH"
-          CONDA_BASE="$(conda info --base)"
-          source "$CONDA_BASE/etc/profile.d/conda.sh"
+          source "$HOME/miniforge3/etc/profile.d/conda.sh"
           conda activate reactr
           command -v snakemake
-          command -v diamond
-          command -v iqtree
-          command -v meme
+          snakemake --list >/dev/null
           test -x "$GITHUB_WORKSPACE/preset/MCScanX"
           test -x "$GITHUB_WORKSPACE/preset/duplicate_gene_classifier"
+          test -s "$GITHUB_WORKSPACE/preset/FlashFry.jar"
+          test -s "$GITHUB_WORKSPACE/preset/pfam/Pfam-A.hmm"
