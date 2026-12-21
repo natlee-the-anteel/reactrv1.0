@@ -171,6 +171,14 @@ Validation/Case studies Walkthough
 --------------------------------------------------------------------------------------------
 See the REACTR Validation Summary Table (a pdf in the repo root) for a summary with % homologs identified, Robinson Foulds distance matrices, and false isoform rates. Raw and example outputs can be found here: https://dataverse.harvard.edu/dataverse/reactr
 
+### GFF3 hierarchy and isoform handling
+
+REACTR preserves all proteome isoforms by default. The GFF3 parser resolves
+CDS → RNA transcript → gene relationships and emits a reversible isoform audit
+table. Set `isoform_policy: longest` in `config.yaml` only when a workflow stage
+must use one deterministic representative protein per gene. See
+[GFF3 hierarchy and isoform handling](docs/isoform_handling.md).
+
 Acknowledgements
 --------------------------------------------------------------
 The author conducted consultation calls with Prof. Zhiyong Wang, Dr. Jeffrey Groh, Shane Brubaker, and Dr. Lindy Jensen for advice on infrastructure changes, though this release does not necessarily reflect their views, nor does their inclusion constitute an endorsement of this code's content. The author would also like to thank Prof. Morton Nielson at the Technical University of Denmark for granting access to Deeploc (subcellular localization prediction). 
