@@ -293,6 +293,26 @@ def main(argv: list[str] | None = None) -> int:
       "study_interpretation":"Same-assembly reconstruction/consistency check against NCBI annotation; not independent experimental validation or proof of biological correctness.",
       **result["summary"],"inputs":result["inputs"]}
     (out/f"{prefix}_summary.json").write_text(json.dumps(summary,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+    other = "rice" if prefix == "arabidopsis" else "arabidopsis"
+    other_path = out/f"{other}_summary.json"
+    if other_path.is_file():
+        other_summary = json.loads(other_path.read_text(encoding="utf-8"))
+        species_summaries = [summary, other_summary]
+        additive = ("prediction_records","reference_cds_records","unique_one_to_one_mappings",
+            "exact_sequence_matches","sequence_mismatches","prediction_records_unmapped",
+            "reference_cds_records_unmapped","frame_failures_among_mapped",
+            "internal_stop_records_among_mapped","translation_protein_mismatches","rna_missing",
+            "gene_missing_from_gff3","transcript_gene_relationship_mismatches","exception_count")
+        aggregate = {key:sum(item.get(key,0) for item in species_summaries) for key in additive}
+        aggregate.update({
+            "schema_version":"1.0.0",
+            "species_included":sorted(item["species"] for item in species_summaries),
+            "mapping_coverage_of_predictions": aggregate["unique_one_to_one_mappings"] / aggregate["prediction_records"] if aggregate["prediction_records"] else None,
+            "mapping_coverage_of_reference_cds": aggregate["unique_one_to_one_mappings"] / aggregate["reference_cds_records"] if aggregate["reference_cds_records"] else None,
+            "exact_match_rate_among_mapped": aggregate["exact_sequence_matches"] / aggregate["unique_one_to_one_mappings"] if aggregate["unique_one_to_one_mappings"] else None,
+            "interpretation":"Aggregate of species-specific same-assembly reconstruction/consistency checks; not independent experimental validation."
+        })
+        (out/"aggregate_summary.json").write_text(json.dumps(aggregate,indent=2,sort_keys=True)+"\\n",encoding="utf-8")
     print(json.dumps(result["summary"],indent=2,sort_keys=True))
     return 0 if not result["exceptions"] else 1
 
