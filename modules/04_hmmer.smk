@@ -4,7 +4,7 @@
 # ============================================================================
 
 rule run_hmmer_on_query:
-    conda: "workflow/envs/sequence.yaml"
+    conda: "../workflow/envs/sequence.yaml"
     input:
         fasta=config["secondary_query"],
         pfam=config["pfam"]
@@ -97,7 +97,7 @@ rule run_hmmer_on_query:
             write_status("no_hit", "no Pfam hits detected")
 
 rule combine_hits_and_query:
-    conda: "workflow/envs/sequence.yaml"
+    conda: "../workflow/envs/sequence.yaml"
     input:
         hits=config["hit_seqs"],
         query=config["secondary_query"]
@@ -121,7 +121,7 @@ rule combine_hits_and_query:
             SeqIO.write(kept_records, out_f, "fasta")
 
 rule run_hmmer:
-    conda: "workflow/envs/sequence.yaml"
+    conda: "../workflow/envs/sequence.yaml"
     input:
         fasta=config["combo_hits"],
         pfam_db=config["pfam"]
@@ -133,7 +133,7 @@ rule run_hmmer:
         """
 
 checkpoint split_by_domain:
-    conda: "workflow/envs/sequence.yaml"
+    conda: "../workflow/envs/sequence.yaml"
     input:
         hmmer_tbl=config["hmmer_scan"],
         combined_fasta=config["combo_hits"],
@@ -223,7 +223,7 @@ checkpoint split_by_domain:
                 f.write(domain + "\n")
 
 rule split_query_by_domain:
-    conda: "workflow/envs/sequence.yaml"
+    conda: "../workflow/envs/sequence.yaml"
     input:
         hmmer_tbl=config["sort_text"],
         combined_fasta=config["hmmer_hits"]
