@@ -123,10 +123,10 @@ log "Validating controller imports and core executables"
     "import Bio, pandas, gffutils, snakemake; print('Python runtime imports: OK')"
 "$CONDA_EXE" run --name "$ENV_NAME" snakemake --version
 (cd "$REACTR_DIR" && "$CONDA_EXE" run --name "$ENV_NAME" snakemake --list >/dev/null)
-for tool in blastp makeblastdb hmmscan hmmpress diamond muscle iqtree meme gmap gmap_build primer3_core primersearch java datasets samtools bedtools pal2nal.pl; do
-    "$CONDA_EXE" run --name "$ENV_NAME" bash -c "command -v '$tool' >/dev/null" \
-        || fail "Required executable '$tool' is missing from environment '$ENV_NAME'."
-done
+# Resolve and create every declared rule environment without executing pipeline rules.
+log "Creating and validating all Snakemake rule environments"
+(cd "$REACTR_DIR" && "$CONDA_EXE" run --name "$ENV_NAME" snakemake \
+    --use-conda --conda-frontend mamba --conda-create-envs-only --cores 1)
 [[ "${REACTR_INSTALL_ASSETS:-1}" != "1" ]] || {
     [[ -x "$PRESET/MCScanX" && -x "$PRESET/duplicate_gene_classifier" && -s "$PRESET/FlashFry.jar" && -s "$PRESET/pfam/Pfam-A.hmm" ]] \
         || fail "One or more required external assets are missing."
@@ -143,8 +143,8 @@ Activate in your shell:
 Run from the repository root:
   snakemake --cores 8
 
-The existing workflow currently uses the validated shared runtime environment.
-Rule-level YAMLs are staged under workflow/envs/; rules will only be switched to
-isolated environments after equivalent clean-environment tests pass.
+Snakemake rules use pinned per-rule environments under workflow/envs/.
+The controller environment remains small; Snakemake creates and caches each
+rule environment on demand with --use-conda.
 The installer never modifies .bashrc, .zshrc, or other shell startup files.
 EOF
