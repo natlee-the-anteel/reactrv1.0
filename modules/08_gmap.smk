@@ -4,7 +4,7 @@
 # ============================================================================
 
 rule gmap_per_domain:
-    conda: "workflow/envs/annotation.yaml"
+    conda: "../workflow/envs/annotation.yaml"
     input:
         cds=config["domain_cds"]
     output:
