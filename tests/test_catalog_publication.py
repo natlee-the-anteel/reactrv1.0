@@ -55,3 +55,9 @@ def test_report_generator_uses_manifest_metadata(tmp_path):
     assert "GCA_123.1" in markdown.read_text()
     assert "abc123" in markdown.read_text()
     assert json.loads(metadata.read_text())["performance_metrics"]["status"] == "not_recorded"
+
+
+def test_offline_catalog_fixture_is_self_contained():
+    fixture = ROOT / ".test" / "fixture"
+    assert (fixture / "Snakefile").is_file()
+    assert (fixture / "data" / "sequences.tsv").read_text().count("\\n") == 3
