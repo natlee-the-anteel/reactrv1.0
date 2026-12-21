@@ -156,6 +156,8 @@ filtered_target: "data/genome/target/annotation.filtered.gff3"
 base_genome: "data/genome/base/genome.fna"
 filtered_based: "data/genome/base/annotation.filtered.gff3"
 scan_combo: "data/mcscanx/{group}.gff"
+isoform_policy: "preserve"  # preserve all isoforms; use "longest" for one deterministic representative per gene
+isoform_map: "data/mcscanx/{group}.isoform_map.tsv"
 remapped_gff: "data/mcscanx/{group}.remapped.gff3"
 species_map: "data/mcscanx/{group}.species_prefix_map.tsv"
 filtered_target_gff: "data/mcscanx/target.gff"
