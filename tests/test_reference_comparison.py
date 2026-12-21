@@ -45,3 +45,10 @@ from compare_reference import compare, main, read_aliases
     assert main(["--predictions",str(p),"--reference",str(ref),"--reference-sha256",digest,"--output",str(out)]) == 0
     assert json.loads(out.read_text())["metrics"]["f1"] == 1.0
     assert main(["--predictions",str(p),"--reference",str(ref),"--reference-sha256","0"*64,"--output",str(out)]) == 2
+
+
+def test_f1_is_null_when_one_metric_denominator_is_empty():
+    r = compare(rows([("g1", "F1")]), [])
+    assert r["metrics"]["precision"] == 0.0
+    assert r["metrics"]["recall"] is None
+    assert r["metrics"]["f1"] is None
