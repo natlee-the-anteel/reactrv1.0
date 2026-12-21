@@ -83,16 +83,16 @@ rule extract_all_pairs:
         base_map = IdentifierMap.read(input.base_map)
 
         def restore(identifier):
-            for species, mapping in (("target", target_map), ("base", base_map)):
+            for expected_species, mapping in (("target", target_map), ("base", base_map)):
                 try:
-                    mapped_species, _kind, original = mapping.restore(identifier)
+                    species, _kind, original = mapping.restore(identifier)
                 except KeyError:
                     continue
-                if mapped_species != species:
+                if species != expected_species:
                     raise ValueError(
-                        f"Identifier {identifier!r} is stored under unexpected species {mapped_species!r}"
+                        f"Identifier {identifier!r} is stored under unexpected species {species!r}"
                     )
-                return original
+                return species, original
             raise ValueError(
                 f"Cross-species MCScanX identifier {identifier!r} is absent from both species maps"
             )
@@ -100,11 +100,9 @@ rule extract_all_pairs:
         with open(output.pairs, "w", encoding="utf-8") as handle:
             handle.write("gene1\tgene2\n")
             for gene1, gene2, _block in records:
-                original1, original2 = restore(gene1), restore(gene2)
-                # Cross-species records must contain one ID from each species.
-                in_target_1 = gene1 in target_map.forward.values()
-                in_target_2 = gene2 in target_map.forward.values()
-                if in_target_1 == in_target_2:
+                species1, original1 = restore(gene1)
+                species2, original2 = restore(gene2)
+                if {species1, species2} != {"target", "base"}:
                     raise ValueError(
                         f"Expected one target and one base ID in cross-species pair: {gene1}, {gene2}"
                     )
