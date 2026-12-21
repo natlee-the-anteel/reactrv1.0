@@ -15,7 +15,7 @@ rule download_and_extract_data:
         annotation=config["annotation_group"],
         download_record="data/genome/{group}/download_provenance.json",
     params:
-        taxon_id=lambda wc: config["taxon_ids"][wc.group]
+        taxon_id=lambda wc: config.get("taxon_ids", {}).get(wc.group)
     threads: 1
     run:
         import os, shutil, subprocess, time
