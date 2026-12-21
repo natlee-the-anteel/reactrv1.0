@@ -13,7 +13,7 @@ cd reactrv1.0
 bash setup.sh
 source "$HOME/miniforge3/etc/profile.d/conda.sh"
 conda activate reactr
-snakemake --cores 8
+snakemake --use-conda --conda-frontend mamba --cores 8
 ```
 
 If Conda is already installed outside `$HOME/miniforge3`, activate its shell
@@ -54,7 +54,7 @@ export CONDA_ENVS_PATH="$SCRATCH/reactr-conda/envs"
 export SNAKEMAKE_CONDA_PREFIX="$SCRATCH/reactr-conda/snakemake"
 bash setup.sh
 conda activate reactr
-snakemake --cores 8
+snakemake --use-conda --conda-frontend mamba --cores 8
 ```
 
 For containers, build a site-approved image with the validated runtime and
