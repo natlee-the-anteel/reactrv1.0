@@ -33,3 +33,10 @@ def test_runner_never_claims_parameter_changes():
     assert '"scientific_parameters_changed": False' in source
     assert '"--dry-run"' in source
     assert '"--rerun-incomplete"' in source
+
+
+def test_runner_uses_pinned_config_and_rule_conda_environments():
+    import inspect
+    source = inspect.getsource(MODULE.execute)
+    assert 'workflow_env["REACTR_CONFIG_FILE"] = str(config.resolve())' in source
+    assert '"--use-conda", "--conda-frontend", "mamba"' in source
