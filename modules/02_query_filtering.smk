@@ -13,9 +13,9 @@ rule extract_filtered_target_hits:
     params:
         db_prefix=config["target_prot_prefix"],
         tmp_blast=lambda wc: config["target_tmp"].format(query=wc.query),
-        evalue_thresh=1e-10,
-        min_identity=15,   # percent identity threshold
-        max_hits=5,        # max hits per submitted query
+        evalue_thresh=config["thresholds"]["blast"]["target_evalue"],
+        min_identity=config["thresholds"]["blast"]["target_min_identity"],
+        max_hits=config["thresholds"]["blast"]["target_max_hits_per_query"],\n        max_target_seqs=config["thresholds"]["blast"]["target_max_target_seqs"],
     run:
         import os
         import sys
@@ -36,7 +36,7 @@ rule extract_filtered_target_hits:
         shell(
             f"blastp -query {input.query} -db {params.db_prefix} "
             f"-out {params.tmp_blast} -outfmt 6 "
-            f"-evalue {params.evalue_thresh} -max_target_seqs 1000"
+            f"-evalue {params.evalue_thresh} -max_target_seqs {params.max_target_seqs}"
         )
 
         query_ids = {record.id for record in SeqIO.parse(input.query, "fasta")}
@@ -121,13 +121,13 @@ rule blastp_base:
     output:
         out=config["base_blast"]
     params:
-        db_name=config["base_prot_prefix"]
+        db_name=config["base_prot_prefix"],\n        evalue=config["thresholds"]["blast"]["base_evalue"],\n        max_target_seqs=config["thresholds"]["blast"]["base_max_target_seqs"]
     shell:
         """
         if [ ! -f {params.db_name}.pin ]; then
             makeblastdb -in {input.db} -dbtype prot -out {params.db_name}
         fi
-        blastp -query {input.query} -db {params.db_name} -out {output.out} -outfmt 6 -evalue 1e-5 -max_target_seqs 5
+        blastp -query {input.query} -db {params.db_name} -out {output.out} -outfmt 6 -evalue {params.evalue} -max_target_seqs {params.max_target_seqs}
         """
 
 
