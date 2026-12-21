@@ -122,7 +122,7 @@ log "Validating controller imports and core executables"
     "import Bio, pandas, gffutils, snakemake; print('Python runtime imports: OK')"
 "$CONDA_EXE" run --name "$ENV_NAME" snakemake --version
 for tool in blastp makeblastdb hmmscan hmmpress diamond muscle iqtree meme gmap primer3_core primersearch java; do
-    "$CONDA_EXE" run --name "$ENV_NAME" command -v "$tool" >/dev/null \
+    "$CONDA_EXE" run --name "$ENV_NAME" bash -lc "command -v '$tool' >/dev/null" \
         || fail "Required executable '$tool' is missing from environment '$ENV_NAME'."
 done
 [[ "${REACTR_INSTALL_ASSETS:-1}" != "1" ]] || {
