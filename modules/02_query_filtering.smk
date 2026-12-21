@@ -50,7 +50,8 @@ rule extract_filtered_target_hits:
             for line in f:
                 if not line.strip():
                     continue
-                cols = line.rstrip("\\r\\n").split("\\t")
+                cols = line.rstrip("\\r
+").split("\\t")
                 qid, sid = cols[0], cols[1]
                 identity = float(cols[2])
                 evalue = float(cols[10])
@@ -110,7 +111,8 @@ rule extract_filtered_target_hits:
         # Preserve the genuine BLAST rows (not synthesized rows) for downstream hit-ID extraction.
         with open(output.target_blast, "w") as out_tsv:
             for columns in selected_rows:
-                out_tsv.write("\\t".join(columns) + "\\n")
+                out_tsv.write("\\t".join(columns) + "
+")
 
 
 rule blastp_base:
