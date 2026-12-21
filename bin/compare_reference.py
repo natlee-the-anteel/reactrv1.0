@@ -81,8 +81,9 @@ def assignment_pairs(rows: Iterable[dict[str, str]], aliases: dict[str, str],
         family = row["family_id"].strip()
         pairs.add((gene, family))
         families_by_gene[gene].add(family)
-    ambiguous = {gene for gene, families in families_by_gene.items() if len(families) > 1}
-    return pairs, ambiguous
+    # Multiple family memberships for one gene are valid one-to-many
+    # relationships and must be retained, not mislabeled as ambiguity.
+    return pairs, set()
 
 
 def compare(predictions: list[dict[str, str]], reference: list[dict[str, str]],
@@ -92,10 +93,9 @@ def compare(predictions: list[dict[str, str]], reference: list[dict[str, str]],
     pred_pairs, pred_ambiguous = assignment_pairs(predictions, aliases, isoform_pattern)
     ref_pairs, ref_ambiguous = assignment_pairs(reference, aliases, isoform_pattern)
     ambiguous_genes = pred_ambiguous | ref_ambiguous
-    # Exclude every pair for a gene whose reference or predicted family
-    # assignment is internally ambiguous; report exclusions explicitly.
-    pred_eval = {p for p in pred_pairs if p[0] not in ambiguous_genes}
-    ref_eval = {p for p in ref_pairs if p[0] not in ambiguous_genes}
+    # One-to-many family membership remains in the evaluated pair sets.
+    pred_eval = pred_pairs
+    ref_eval = ref_pairs
     tp = pred_eval & ref_eval
     fp = pred_eval - ref_eval
     fn = ref_eval - pred_eval
