@@ -7,7 +7,8 @@ rule design_primers_per_domain:
     input:
         cds_fasta=lambda wildcards: config["domain_cds"].format(query=wildcards.query, domain=wildcards.domain)
     output:
-        primer_file=config["primers"]
+        primer_file=config["primers"],
+        status=config["primers"] + ".status.json"
     wildcard_constraints:
         ptype="|".join(["cloning", "validation", "qpcr"])
     params:
@@ -18,6 +19,9 @@ rule design_primers_per_domain:
         }
     run:
         import os
+        import sys
+        sys.path.insert(0, "bin")
+        from scientific_qc import add_design_status
         import shutil
         from Bio import SeqIO
         from subprocess import run, PIPE
@@ -29,6 +33,7 @@ rule design_primers_per_domain:
         if not seqs:
             print(f"Warning: no CDS sequences for domain {wildcards.domain} → primers will not be designed")
             open(output.primer_file, "w").close()
+            add_design_status(output.primer_file, output.status, "primer")
             return
 
         # Clear file
@@ -64,6 +69,7 @@ rule design_primers_per_domain:
                 with open(output.primer_file, "a") as out_f:
                     out_f.write(f"== {seq_id} ==\n")
                     out_f.write("primer3_core not installed - primer design skipped\n")
+        add_design_status(output.primer_file, output.status, "primer")
 
 rule primers_to_primersearch:
     input:
