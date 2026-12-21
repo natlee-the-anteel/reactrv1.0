@@ -109,14 +109,17 @@ def verify_report(report: Path, accession: str, taxid: int | None = None,
 
 def classify_file(path: Path) -> str | None:
     name = path.name.lower()
-    if name.endswith("genomic.fna"):
-        return "genome"
+    # Test the more specific *_from_genomic suffixes before genomic.fna;
+    # otherwise cds_from_genomic.fna and rna_from_genomic.fna are misclassified
+    # as the whole-genome FASTA.
+    if name.endswith("cds_from_genomic.fna") or name == "cds.fna":
+        return "cds"
+    if name.endswith("rna_from_genomic.fna") or name == "rna.fna":
+        return "rna"
     if name.endswith(("genomic.gff", "genomic.gff3")):
         return "gff3"
-    if name.endswith(("rna.fna", "rna_from_genomic.fna")):
-        return "rna"
-    if name.endswith(("cds.fna", "cds_from_genomic.fna")):
-        return "cds"
+    if name.endswith("genomic.fna"):
+        return "genome"
     if name.endswith("protein.faa"):
         return "protein"
     return None
