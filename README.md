@@ -43,7 +43,7 @@ DOWNLOAD AND INSTALL INSTRUCTIONS:
     bash setup.sh
     source "$HOME/miniforge3/etc/profile.d/conda.sh"
     conda activate reactr
-    snakemake --cores 8
+    snakemake --use-conda --conda-frontend mamba --cores 8
 
 The installer bootstraps Miniforge if needed, creates the pinned runtime,
 installs version-pinned FlashFry and MCScanX assets, and verifies the Pfam 39.0
