@@ -1,8 +1,8 @@
-# Development and test dependencies.
+# Development/test tools. Keep Snakemake aligned with environment.yaml.
 # Install with: python -m pip install -r requirements-dev.txt
 pytest==9.2.0
-biopython==1.89
+biopython==1.85
 pandas==2.3.3
 PyYAML==6.0.3
 ruff==0.14.10
-snakemake==9.14.8
+snakemake==8.25.5
