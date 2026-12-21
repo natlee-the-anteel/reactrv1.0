@@ -39,7 +39,7 @@ def test_shell_rule_environment_specs_are_pinned_and_cover_tools() -> None:
     crispr = {str(dep).split("=")[0] for dep in parsed["crispr"]["dependencies"]}
     assert {"blast", "bedtools", "samtools", "hmmer", "diamond", "gffread"} <= seq
     assert {"gmap", "emboss", "primer3", "meme", "bedtools"} <= ann
-    assert {"muscle", "kakscalculator2"} <= phy
+    assert {"muscle", "kakscalculator2", "trimal"} <= phy
     assert {"openjdk", "blast"} <= crispr
 
 

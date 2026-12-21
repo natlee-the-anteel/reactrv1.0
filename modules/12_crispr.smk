@@ -12,6 +12,7 @@ rule discover_and_score_grna:
     output:
         discovery = config["gRNA_discovery"],
         scored = config["crispr"],
+        status = config["crispr"] + ".status.json",
     params:
         db_prefix = config["flash_fry_index"]
     shell:
@@ -29,4 +30,6 @@ rule discover_and_score_grna:
             --output {output.scored} \
             --database {params.db_prefix} \
             --scoringMetrics doench2014ontarget,hsu2013,dangerous
+
+        python -c "import json,pathlib; pathlib.Path('{output.status}').write_text(json.dumps({'schema_version':'1.0.0','design_type':'gRNA','status':'in_silico_prediction','experimentally_validated':False,'interpretation':'Computational candidates only; scoring does not establish wet-lab efficacy.'},indent=2)+'\\n')"
         """
