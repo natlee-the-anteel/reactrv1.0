@@ -1,0 +1,2 @@
+"""Snakemake Workflow Catalog entry point; root Snakefile stays compatible."""
+include: "../Snakefile"
