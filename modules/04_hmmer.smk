@@ -19,16 +19,25 @@ rule run_hmmer_on_query:
         import tempfile
         from Bio import SeqIO
 
-        os.makedirs(os.path.dirname(output.tbl), exist_ok=True)
+        for path in [output.tbl, output.domtbl, output.hits, output.skipped]:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
 
         records = list(SeqIO.parse(input.fasta, "fasta"))
 
+        def write_status(status, reason=None):
+            import json
+            payload = {"status": status}
+            if reason:
+                payload["reason"] = reason
+            with open(output.skipped, "w") as status_file:
+                json.dump(payload, status_file, sort_keys=True)
+                status_file.write("\\n")
+
         def skip(reason):
-            for f in [output.tbl, output.domtbl, output.hits]:
-                with open(f, "w") as out:
-                    out.write(f"# HMMER skipped: {reason}\n")
-            with open(output.skipped, "w") as out:
-                out.write(reason + "\n")
+            for path in [output.tbl, output.domtbl, output.hits]:
+                with open(path, "w") as out:
+                    out.write(f"# HMMER skipped: {reason}\\n")
+            write_status("skipped", reason)
             print(f"[HMMER] Skipping: {reason}")
 
         # --- HARD GUARDS ---
@@ -62,6 +71,9 @@ rule run_hmmer_on_query:
                 ],
                 check=True
             )
+        except Exception as exc:
+            write_status("failed", str(exc))
+            raise
         finally:
             if os.path.exists(filtered_fasta):
                 os.remove(filtered_fasta)
@@ -78,8 +90,10 @@ rule run_hmmer_on_query:
 
         SeqIO.write(hits, output.hits, "fasta")
 
-        if not hits:
-            skip("no Pfam hits detected")
+        if hits:
+            write_status("success")
+        else:
+            write_status("no_hit", "no Pfam hits detected")
 
 rule combine_hits_and_query:
     input:
@@ -121,6 +135,7 @@ checkpoint split_by_domain:
         combined_fasta=config["combo_hits"],
         query_fasta=config["secondary_query"]
     output:
+        domains=directory("output/{query}/hmmer/domains"),
         done=config["hmmer_done"],
         manifest=config["domain_manifest"]
     run:
@@ -166,9 +181,9 @@ checkpoint split_by_domain:
                 ):
                     domain_hits[domain][gkey] = (seq_id, bitscore)
 
-        # Clean old outputs
-        for f in glob(os.path.join(domain_dir, "*.fasta")):
-            os.remove(f)
+        # The checkpoint owns this query-scoped directory. Do not delete files
+        # from shared output paths; the directory is a declared checkpoint output.
+        generated_domains = []
 
         # Write per-domain FASTAs
         for domain, gene_map in domain_hits.items():
@@ -194,14 +209,12 @@ checkpoint split_by_domain:
             with open(domain_file, "w") as out_f:
                 for sid in final_ids:
                     SeqIO.write(combined_seqs[sid], out_f, "fasta")
+            generated_domains.append(domain)
 
         with open(output.done, "w") as f:
             f.write("done\n")
         os.makedirs(os.path.dirname(output.manifest), exist_ok=True)
-        generated_domains = sorted({
-            os.path.splitext(os.path.basename(filename))[0]
-            for filename in glob(os.path.join(domain_dir, "*.fasta"))
-        })
+        generated_domains = sorted(generated_domains)
         with open(output.manifest, "w") as f:
             for domain in generated_domains:
                 f.write(domain + "\n")
@@ -234,10 +247,8 @@ rule split_query_by_domain:
         # Read all sequences
         seq_records = SeqIO.to_dict(SeqIO.parse(input.combined_fasta, "fasta"))
 
-        # Clean up any old FASTAs
-        for fname in os.listdir(domain_dir):
-            if fname.endswith(".fasta"):
-                os.remove(os.path.join(domain_dir, fname))
+        # Do not delete pre-existing files from shared output directories.
+        # Outputs are written only for domains present in this run.
 
         # Write only domains with 2+ sequences
         for domain, seq_ids in domain_to_seqids.items():
