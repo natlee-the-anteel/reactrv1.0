@@ -1,0 +1,12 @@
+schema_version: "1.0.0"
+comparisons:
+  - name: blueberry_vs_arabidopsis
+    target: blueberry
+    base: arabidopsis
+    method: mcscanx
+    parameters: {s: 5, g: -1, m: 25, e: 1.0e-5}
+  - name: blueberry_vs_tomato
+    target: blueberry
+    base: tomato
+    method: mcscanx
+    parameters: {s: 5, g: -1, m: 25, e: 1.0e-5}
