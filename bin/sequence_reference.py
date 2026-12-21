@@ -232,8 +232,10 @@ def main(argv=None) -> int:
             "interpretation": "Exact agreement with the supplied versioned reference is not proof of biological validity.",
             "sequence_comparisons": {"cds": cds_metrics},
             "translation_qc": translation_qc(
-                pred_cds, read_fasta(args.reference_proteins) if args.reference_proteins else {},
-                set(filter(None, args.partial_model_ids.split(","))),
+                normalize(pred_cds, "cds", aliases),
+                normalize(read_fasta(args.reference_proteins), "protein", aliases)
+                if args.reference_proteins else {},
+                {aliases.get(item, item) for item in filter(None, args.partial_model_ids.split(","))},
             ),
             "inputs": {
                 "reference_cds": str(args.reference_cds),
@@ -243,6 +245,10 @@ def main(argv=None) -> int:
             },
         }
         exceptions = [{"kind": "cds", **row} for row in cds_rows if row["status"] != "exact_match"]
+        exceptions.extend(
+            {"kind": "translation", **row}
+            for row in report["translation_qc"] if row["status"] != "ok"
+        )
         if args.predicted_transcripts:
             pred_tx, ref_tx = read_fasta(args.predicted_transcripts), read_fasta(args.reference_transcripts)
             metrics, rows = compare_sequences(pred_tx, ref_tx, "transcript", aliases)
