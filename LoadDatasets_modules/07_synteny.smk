@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(workflow.snakefile), "..", "bin")))
 from mcscanx_config import mcscanx_option_args, validate_mcscanx_config
+from mcscanx_collinearity import parse_collinearity_file
 
 # Fail before scheduling jobs if user-supplied MCScanX options are invalid.
 validate_mcscanx_config(config.get("mcscanx", {}))
@@ -30,6 +31,7 @@ rule mcscanx:
         """
         preset/MCScanX data/mcscanx/{wildcards.genome} {params.options}
         """
+
 rule duplicate_gene_classifier:
     """Classify genes as duplicated or singleton based on MCScanX output."""
     input:
@@ -44,82 +46,32 @@ rule duplicate_gene_classifier:
         """
 
 rule extract_all_pairs:
-    """Parse MCScanX collinearity file to extract all syntenic gene pairs.
-    
-    Reads collinearity file and extracts all (gene1, gene2) pairs
-    from alignment blocks. Output: TSV with gene1 and gene2 columns.
-    """
+    """Parse MCScanX collinearity output into gene1/gene2 TSV records."""
     input:
         collinearity=config["combo_collin"]
     output:
         pairs=config["all_pair"]
     run:
-        import os
-
-        os.makedirs(os.path.dirname(output.pairs), exist_ok=True)
-        pairs = []
-
-        with open(input.collinearity) as f:
-            for line in f:
-                line = line.strip()
-
-                # Skip headers and alignment titles
-                if (
-                    not line
-                    or line.startswith("#")
-                    or line.startswith("## Alignment")
-                ):
-                    continue
-
-                # Valid gene-pair lines always contain ":"
-                # Example:
-                # 0-  2: XXG40820.1 NP_001323410.1 0.0005
-                if ":" not in line:
-                    continue
-
-                parts = line.split()
-
-                # Defensive check
-                if len(parts) < 4:
-                    continue
-
-                gene1 = parts[2]
-                gene2 = parts[3]
-
-                pairs.append((gene1, gene2))
-
-        if not pairs:
-            raise ValueError(
-                "extract_all_pairs found ZERO pairs — "
-                "parser did not detect any alignment lines"
-            )
-
-        with open(output.pairs, "w") as out:
-            out.write("gene1\tgene2\n")
-            for g1, g2 in pairs:
-                out.write(f"{g1}\t{g2}\n")
-
-        print(f"Extracted {len(pairs)} syntenic gene pairs")
+        os.makedirs(os.path.dirname(output.pairs) or ".", exist_ok=True)
+        records = parse_collinearity_file(input.collinearity)
+        if not records:
+            raise ValueError("extract_all_pairs found ZERO gene pairs in MCScanX output")
+        with open(output.pairs, "w", encoding="utf-8") as handle:
+            handle.write("gene1\tgene2\n")
+            for gene1, gene2, _block in records:
+                handle.write(f"{gene1}\t{gene2}\n")
 
 rule extract_wgd_pairs:
-    """Extract whole-genome duplication (WGD) pairs from collinearity.
-    
-    Identifies genes duplicated by WGD events (large-scale duplications)
-    and classifies them by duplication block.
-    """
+    """Parse MCScanX collinearity output with its alignment/block index."""
     input:
         collinearity=config["group_collin"]
     output:
         pairs=config["group_pairs"]
-    shell:
-        r"""
-        awk '
-        /^## Alignment/ {{
-            block = $3
-            sub(/:$$/, "", block)
-        }}
-        !/^#/ && NF >= 4 {{
-            print $3 "\t" $4 "\t" block
-        }}
-        ' {input.collinearity} > {output.pairs}
-        """
+    run:
+        os.makedirs(os.path.dirname(output.pairs) or ".", exist_ok=True)
+        records = parse_collinearity_file(input.collinearity)
+        if not records:
+            raise ValueError("extract_wgd_pairs found ZERO gene pairs in MCScanX output")
+        with open(output.pairs, "w", encoding="utf-8") as handle:
+            for gene1, gene2, block in records:
+                handle.write(f"{gene1}\t{gene2}\t{block}\n")
