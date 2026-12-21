@@ -140,6 +140,8 @@ def group_id(item: Any) -> str:
     result = result.strip()
     if not result:
         raise ValueError(f"Cannot extract an OrthoDB group ID from search item: {item!r}")
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", result):
+        raise ValueError(f"OrthoDB returned an unsafe group ID: {result!r}")
     return result
 
 
