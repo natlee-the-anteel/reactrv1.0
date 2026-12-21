@@ -4,6 +4,7 @@
 # ============================================================================
 
 rule extract_filtered_target_hits:
+    conda: "workflow/envs/sequence.yaml"
     input:
         query=config["true_query"],
         db=config["target_proteome"],
@@ -114,6 +115,7 @@ rule extract_filtered_target_hits:
 
 
 rule blastp_base:
+    conda: "workflow/envs/sequence.yaml"
     input:
         query=config["secondary_query"],
         db=config["base_proteome"],
@@ -131,6 +133,7 @@ rule blastp_base:
 
 
 rule extract_hit_ids:
+    conda: "workflow/envs/sequence.yaml"
     input:
         base=config["base_blast"],
         target=config["target_blast"]
@@ -145,6 +148,7 @@ rule extract_hit_ids:
             out.write("\n".join(sorted(hits)) + "\n")
 
 rule extract_hit_sequences:
+    conda: "workflow/envs/sequence.yaml"
     input:
         ids=config["hit_ids"],
         base_fasta=config["base_proteome"],
@@ -170,6 +174,7 @@ rule extract_hit_sequences:
                         SeqIO.write(rec, out, "fasta")
 
 rule extract_unique_pairs_no_dup_within_species:
+    conda: "workflow/envs/sequence.yaml"
     input:
         blast_tsv=config["base_blast"]
     output:
