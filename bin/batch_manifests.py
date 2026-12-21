@@ -16,7 +16,7 @@ from typing import Any, Mapping
 
 SCHEMA_VERSION = "1.0.0"
 _SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
-_ACCESSION = re.compile(r"^GC[AF]_\\d+\\.\\d+$")
+_ACCESSION = re.compile(r"^GC[AF]_\d+\.\d+$")
 
 
 def _canonical(value: Any) -> bytes:
@@ -227,7 +227,21 @@ def cache_is_reusable(metadata_path: str | Path, expected_fingerprint: str) -> b
         metadata = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError):
         return False
-    return metadata.get("status") == "complete" and metadata.get("fingerprint") == expected_fingerprint
+    if metadata.get("status") != "complete" or metadata.get("fingerprint") != expected_fingerprint:
+        return False
+    outputs = metadata.get("outputs")
+    if not isinstance(outputs, dict) or not outputs:
+        return False
+    for record in outputs.values():
+        if not isinstance(record, dict):
+            return False
+        output = Path(str(record.get("path", "")))
+        if not output.is_file() or output.stat().st_size != record.get("bytes"):
+            return False
+        digest = hashlib.sha256(output.read_bytes()).hexdigest()
+        if digest != record.get("sha256"):
+            return False
+    return True
 
 
 def publish_cache_metadata(metadata_path: str | Path, fingerprint: str,
