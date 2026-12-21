@@ -11,3 +11,4 @@ dependencies:
   - diamond=2.1.12
   - gffread=0.12.7
   - gffutils=0.13
+  - ncbi-datasets-cli=18.30.1
