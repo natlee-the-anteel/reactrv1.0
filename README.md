@@ -210,6 +210,17 @@ GitHub Actions separates deterministic checks from external-data installation ch
 
 A passing offline CI run validates code-level contracts and the tested workflow wiring; it is not evidence that all external-tool combinations, NCBI downloads, large-scale resource behavior, or biological conclusions have been independently validated. See [CI details](docs/ci.md) and [test coverage](tests/README.md).
 
+
+
+### One-command automated validation
+
+Install the development dependencies and run the offline quick profile:
+
+    python -m pip install -r requirements-dev.txt
+    python bin/validate_reactr.py --profile quick
+
+Each run writes uniquely named JSON, Markdown, and log artifacts under validation-results/. The quick profile runs the regression suite, config validation, Snakemake rulegraph checks, and deterministic workflow fixtures without downloading NCBI data or large databases. It validates software and workflow behavior, not biological accuracy. See [automated validation](docs/automated_validation.md) for prerequisites, report semantics, and limitations.
+
 ## Documentation and repository map
 
 Start with the [documentation index](docs/README.md). The main repository areas are:
