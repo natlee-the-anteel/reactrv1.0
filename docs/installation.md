@@ -21,13 +21,14 @@ hook instead. Set `REACTR_ENV_NAME` to use another environment name.
 Set `REACTR_INSTALL_ASSETS=0` only when the required assets are already
 available in the repository's expected paths.
 
-The controller imports Biopython and pandas while Snakemake parses the
-workflow. Tool dependencies are isolated into the pinned rule-group
-specifications under `workflow/envs/`, and the relevant rules declare their
-matching `conda:` directive. Setup creates the controller environment and
-then runs Snakemake's `--conda-create-envs-only` mode to solve and cache all
-rule environments without executing analysis rules. Run workflows with
-`--use-conda` so each rule executes in its declared environment.
+Snakemake 8 executes `run:` blocks in the controller process, so the
+Biopython, pandas, annotation/visualization libraries, and subprocess tools
+used by those blocks remain in `environment.yaml`. Rules using `shell:`
+declare focused environments under `workflow/envs/`. Setup creates and
+validates those shell-rule environments with Snakemake's
+`--conda-create-envs-only` mode without executing analysis rules. Run
+workflows with `--use-conda` so shell rules execute in their declared
+environments.
 
 ## External assets
 
