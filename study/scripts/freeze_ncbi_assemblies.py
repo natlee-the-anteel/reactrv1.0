@@ -91,7 +91,7 @@ def verify_report(report: Path, accession: str, taxid: int | None = None,
             records.append(item)
     matches = [item for item in records if report_fields(item)[0] == accession]
     if len(matches) != 1:
-        raise ValueError(f"Expected one assembly report record for {accession}; found {len(matches)}")
+        raise ValueError(f"Expected exactly one assembly report record for {accession}; found {len(matches)}")
     actual_accession, actual_taxid, actual_name = report_fields(matches[0])
     if taxid is not None and actual_taxid != taxid:
         raise ValueError(f"{accession}: expected taxid {taxid}, found {actual_taxid}")
@@ -129,7 +129,7 @@ def required_files(paths: list[Path], accession: str) -> dict[str, Path]:
     selected: dict[str, Path] = {}
     for path in paths:
         if path.stat().st_size == 0:
-            raise ValueError(f"{accession}: empty package file: {path}")
+            raise ValueError(f"{accession}: empty file in NCBI package: {path}")
         kind = classify_file(path)
         if kind:
             if kind in selected:
