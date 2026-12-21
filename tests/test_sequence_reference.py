@@ -45,12 +45,12 @@ def test_mapping_reports_unmapped_and_conflicting_ids(tmp_path):
     gff = tmp_path / "test.gff3"
     gff.write_text(
         "##gff-version 3\n"
-        "chr1\\tRefSeq\\tgene\\t1\\t90\\t.\\t+\\t.\\tID=g1\n"
-        "chr1\\tRefSeq\\tmRNA\\t1\\t90\\t.\\t+\\t.\\tID=t1;Parent=g1\n"
-        "chr1\\tRefSeq\\tCDS\\t1\\t90\\t.\\t+\\t0\\tID=c1;Parent=t1;protein_id=p1\n"
+        "chr1\tRefSeq\tgene\t1\t90\t.\t+\t.\tID=g1\n"
+        "chr1\tRefSeq\tmRNA\t1\t90\t.\t+\t.\tID=t1;Parent=g1\n"
+        "chr1\tRefSeq\tCDS\t1\t90\t.\t+\t0\tID=c1;Parent=t1;protein_id=p1\n"
     )
     expected = tmp_path / "expected.tsv"
-    expected.write_text("protein_id\\ttranscript_id\\tgene_id\np1\\tt-wrong\\tg1\np2\\tt2\\tg2\n")
+    expected.write_text("protein_id\ttranscript_id\tgene_id\np1\tt-wrong\tg1\np2\tt2\tg2\n")
     metrics, exceptions = mapping_check(gff, expected, None)
     assert metrics["counts"] == {"unmapped": 1, "multiply_mapped": 0, "conflicting": 1}
     assert {row["reason"] for row in exceptions} == {"unmapped", "conflicting"}
@@ -60,15 +60,15 @@ def test_mapping_reports_multiply_mapped_protein(tmp_path):
     gff = tmp_path / "multi.gff3"
     gff.write_text(
         "##gff-version 3\n"
-        "chr1\\tRefSeq\\tgene\\t1\\t90\\t.\\t+\\t.\\tID=g1\n"
-        "chr1\\tRefSeq\\tgene\\t100\\t190\\t.\\t+\\t.\\tID=g2\n"
-        "chr1\\tRefSeq\\tmRNA\\t1\\t90\\t.\\t+\\t.\\tID=t1;Parent=g1\n"
-        "chr1\\tRefSeq\\tmRNA\\t100\\t190\\t.\\t+\\t.\\tID=t2;Parent=g2\n"
-        "chr1\\tRefSeq\\tCDS\\t1\\t90\\t.\\t+\\t0\\tID=c1;Parent=t1;protein_id=p1\n"
-        "chr1\\tRefSeq\\tCDS\\t100\\t190\\t.\\t+\\t0\\tID=c2;Parent=t2;protein_id=p1\n"
+        "chr1\tRefSeq\tgene\t1\t90\t.\t+\t.\tID=g1\n"
+        "chr1\tRefSeq\tgene\t100\t190\t.\t+\t.\tID=g2\n"
+        "chr1\tRefSeq\tmRNA\t1\t90\t.\t+\t.\tID=t1;Parent=g1\n"
+        "chr1\tRefSeq\tmRNA\t100\t190\t.\t+\t.\tID=t2;Parent=g2\n"
+        "chr1\tRefSeq\tCDS\t1\t90\t.\t+\t0\tID=c1;Parent=t1;protein_id=p1\n"
+        "chr1\tRefSeq\tCDS\t100\t190\t.\t+\t0\tID=c2;Parent=t2;protein_id=p1\n"
     )
     expected = tmp_path / "expected.tsv"
-    expected.write_text("protein_id\\ttranscript_id\\tgene_id\np1\\tt1\\tg1\n")
+    expected.write_text("protein_id\ttranscript_id\tgene_id\np1\tt1\tg1\n")
     metrics, exceptions = mapping_check(gff, expected, None)
     assert metrics["counts"]["multiply_mapped"] == 1
     assert exceptions[0]["reason"] == "multiply_mapped"
