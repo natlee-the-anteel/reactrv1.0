@@ -130,8 +130,7 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
         str(args.output_config),
     ]
     dry_run_command = [
-        "snakemake", "-s", "workflow/Snakefile", "--configfile",
-        str(args.output_config), "--dry-run",
+        "snakemake", "-s", "workflow/Snakefile", "--dry-run", "--forceall", "--cores", "1", "all",
     ]
     manifest = {
         "schema_version": "1.0.0",
@@ -162,7 +161,9 @@ def prepare(args: argparse.Namespace) -> dict[str, Any]:
     args.output_manifest.write_text(yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True), encoding="utf-8")
 
     if args.run_dry_run:
-        subprocess.run(dry_run_command, check=True)
+        dry_run_env = dict(__import__("os").environ)
+        dry_run_env["REACTR_CONFIG_FILE"] = str(args.output_config.resolve())
+        subprocess.run(dry_run_command, check=True, env=dry_run_env)
     print(json.dumps({
         "config": str(args.output_config),
         "config_sha256": config_checksum,

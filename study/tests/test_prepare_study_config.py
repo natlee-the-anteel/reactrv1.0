@@ -43,6 +43,21 @@ class StudyConfigTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Duplicate"):
                 MODULE.parse_query_fasta(path)
 
+    def test_missing_required_input_fails_closed(self):
+        import tempfile
+        from argparse import Namespace
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args = Namespace(
+                base_config=root / "missing-config.yaml",
+                query_fasta=root / "missing.fasta",
+                dataset_manifest=root / "missing-datasets.yaml",
+                checksums=root / "missing-checksums.sha256",
+                orthodb_provenance=None,
+            )
+            with self.assertRaisesRegex(FileNotFoundError, "Required frozen study input"):
+                MODULE.prepare(args)
+
     def test_more_than_twenty_families_fail_closed(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:

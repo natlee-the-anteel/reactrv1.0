@@ -11,7 +11,7 @@ else:
     REACTR_ROOT = os.path.abspath(workflow.basedir)
     REACTR_CONFIG = os.path.join(REACTR_ROOT, "config.yaml")
 
-configfile: REACTR_CONFIG
+configfile: os.environ.get("REACTR_CONFIG_FILE", REACTR_CONFIG)
 
 sys.path.insert(0, os.path.join(REACTR_ROOT, "bin"))
 from config_validation import validate_user_config
