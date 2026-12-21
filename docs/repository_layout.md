@@ -41,6 +41,23 @@ implementation scripts live in their owning directories.
     └── schemas/              # workflow configuration schema
 ```
 
+## Root file classification
+
+| Root file or group | Classification | Reason |
+| --- | --- | --- |
+| `README.md` | GitHub-standard metadata and user entry point | Repository landing page and navigation to `docs/README.md`. |
+| `LICENSE`, `CITATION.cff`, `CHANGELOG.md` | GitHub-standard metadata | License, citation, and release history belong at the conventional root paths. |
+| `CONTRIBUTING.md`, `SECURITY.md` | Community/developer entry points | GitHub discovers contribution guidance and security policy at the root. |
+| `Snakefile` | Compatibility entry point | Preserves historical combined-workflow invocations while `workflow/Snakefile` is recommended. |
+| `config.yaml` | Compatibility configuration | Still consumed by the root Snakefile and stage-specific loader; keep synchronized with `config/config.yaml`. |
+| `setup.sh` | Compatibility entry point | Keeps the simple documented install command; implementation is in `scripts/setup.sh`. |
+| `.gitignore`, `.dockerignore`, `.snakemake-workflow-catalog.yml`, `pytest.ini` | Top-level project configuration | Tooling expects or benefits from these conventional root-level settings. |
+
+There are no runtime or development dependency manifests at the root.
+The controller environment is `workflow/envs/controller.yaml`; development
+dependencies are `dev/requirements-dev.txt`. Detailed operational and
+technical guides live under `docs/`.
+
 ## Root-level policy
 
 - **GitHub-standard metadata stays at root:** `README.md`, `LICENSE`,
