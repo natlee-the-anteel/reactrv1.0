@@ -4,7 +4,7 @@
 # ============================================================================
 
 rule discover_and_score_grna:
-    conda: "workflow/envs/crispr.yaml"
+    conda: "../workflow/envs/crispr.yaml"
     input:
         cds = config["domain_cds"],
         idx = config["flash_fry_index"],
