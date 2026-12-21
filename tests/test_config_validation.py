@@ -47,7 +47,7 @@ def test_invalid_configuration_fails_early(update, message):
 
 def test_missing_species_selectors_are_rejected():
     config = {key: value for key, value in VALID.items() if key != "taxon_ids"}
-    with pytest.raises(ValueError, match="assembly_accessions or taxon_ids"):
+    with pytest.raises(ValueError, match="assembly_accessions.*or.*taxon_ids"):
         validate_user_config(config)
 
 
