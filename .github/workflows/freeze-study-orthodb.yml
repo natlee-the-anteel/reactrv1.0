@@ -59,6 +59,7 @@ jobs:
           python - <<'PY'
           import hashlib
           import json
+          import os
           from pathlib import Path
 
           root = Path("study/data/processed")
@@ -87,8 +88,8 @@ jobs:
               valid = False
 
           print(f"Committed OrthoDB snapshot valid: {valid}")
-          with open("$GITHUB_OUTPUT", "a", encoding="utf-8") as output:
-              output.write(f"valid={'true' if valid else 'false'}\\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("valid=" + ("true" if valid else "false") + "\\n")
           PY
 
       - name: Install NCBI Datasets CLI v2
