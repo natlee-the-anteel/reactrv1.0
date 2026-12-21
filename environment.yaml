@@ -3,12 +3,27 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  # Snakemake imports these packages while parsing the workflow.
+  # Snakemake and packages imported by workflow-level/run-rule Python code.
   - python=3.12.10
   - snakemake=8.25.5
   - mamba=2.1.1
   - biopython=1.85
   - pandas=2.3.3
   - pyyaml=6.0.3
-  # Used by setup.sh to press the pinned Pfam database before rule env creation.
+  - gffutils=0.13
+  - bcbio-gff=0.7.1
+  - matplotlib=3.10.8
+  # Snakemake 8 run: blocks execute in the controller process; keep their
+  # subprocess tools here until those rules are migrated to shell/script rules.
+  - blast=2.16.0
   - hmmer=3.4
+  - iqtree=3.0.1
+  - primer3=2.6.1
+  - emboss=6.6.0
+  - muscle=5.3
+  - pal2nal=14.1
+  - ncbi-datasets-cli=18.30.1
+  - pip
+  - pip:
+      - pygenomeviz==1.6.1
+      - dna-features-viewer==3.1.5
