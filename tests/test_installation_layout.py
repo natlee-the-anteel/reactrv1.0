@@ -35,7 +35,7 @@ def test_rule_environment_specs_are_pinned() -> None:
 def test_installer_bootstraps_conda_and_verifies_external_assets() -> None:
     script = (ROOT / "setup.sh").read_text()
     assert "Miniforge3-" in script
-    assert "conda env update" in script
+    assert '"$CONDA_EXE" env update' in script
     assert "Pfam_VERSION" not in script
     assert 'PFAM_VERSION="39.0"' in script
     assert 'md5_checksums' in script
