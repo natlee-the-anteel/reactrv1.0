@@ -13,6 +13,7 @@ rule download_and_extract_data:
         genome=config["genome_group"],
         proteins=config["proteome_group"],
         annotation=config["annotation_group"],
+        download_record="data/genome/{group}/download_provenance.json",
     params:
         taxon_id=lambda wc: config["taxon_ids"][wc.group]
     threads: 1
@@ -21,6 +22,7 @@ rule download_and_extract_data:
         import sys
         sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(workflow.snakefile), "bin")))
         from safe_archive import validate_zip_archive, safe_extract_zip
+        from run_provenance import utc_now, write_download_record
 
         g = wildcards.group
         taxon = params.taxon_id
@@ -41,8 +43,14 @@ rule download_and_extract_data:
         if os.path.exists(zip_tmp): os.remove(zip_tmp)
         if os.path.exists(zip_final): os.remove(zip_final)
 
-        # Use assembly accession if available, otherwise fall back to taxon_id
-        accession = config["assembly_accessions"].get(wildcards.group)
+        # Taxon discovery is permitted only when explicitly enabled in config.
+        accession = config.get("assembly_accessions", {}).get(wildcards.group)
+        if not accession and config.get("allow_taxon_discovery", False) is not True:
+            raise ValueError(
+                f"[{g}] No assembly accession configured; set "
+                "allow_taxon_discovery: true only for exploratory taxon-based runs."
+            )
+        download_started_at = utc_now()
         if accession:
             print(f"[{g}] Downloading assembly {accession}")
             download_cmd = ["datasets", "download", "genome", "accession", accession,
@@ -68,8 +76,19 @@ rule download_and_extract_data:
         if not success:
             raise RuntimeError(f"[{g}] Failed to download taxid {taxon}")
 
-        # Extract
+        # Extract and record the original NCBI bundle plus every extracted asset
+        # before moving primary files or deleting temporary download artifacts.
         safe_extract_zip(zip_final, gdir)
+        download_completed_at = utc_now()
+        write_download_record(
+            output.download_record,
+            bundle_path=zip_final,
+            extracted_dir=gdir,
+            requested_accession=accession,
+            taxid=taxon,
+            download_started_at=download_started_at,
+            download_completed_at=download_completed_at,
+        )
 
         # Helper to find files
         def find_one(pattern):
