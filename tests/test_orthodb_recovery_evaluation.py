@@ -60,10 +60,10 @@ def test_unmapped_prediction_is_reported_not_counted_as_tp(tmp_path):
 
 
 def test_ambiguous_mapping_is_not_resolved_implicitly(tmp_path):
-    pred, mapping, reference, groups = fixtures(tmp_path)
+    pred, mapping, reference, groups, query_reference = fixtures(tmp_path)
     with mapping.open("a") as handle:
         handle.write("p1\tXP_99\tcomplete_unique_sequence_match\n")
-    result = MODULE.evaluate(pred, mapping, reference, groups)
+    result = MODULE.evaluate(pred, mapping, reference, groups, query_reference)
     assert result["summary"]["ambiguous_mapping_ids"] == 1
     assert any(row["category"] == "duplicate_or_ambiguous_prediction_mapping"
                for row in result["prediction_exceptions"])
