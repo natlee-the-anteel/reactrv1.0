@@ -26,7 +26,6 @@ jobs:
         shell: bash -el {0}
     env:
       REACTR_ENV_NAME: reactr
-      MINIFORGE_PREFIX: ${{ runner.home }}/miniforge3
       REACTR_INSTALL_ASSETS: "1"
 
     steps:
@@ -66,6 +65,9 @@ jobs:
 
       - name: Install REACTR and all pinned workflow environments
         run: bash setup.sh
+
+      - name: Add Miniforge to subsequent step PATH
+        run: echo "$HOME/miniforge3/bin" >> "$GITHUB_PATH"
 
       - name: Record installed environment and verify pinned study inputs
         run: |
