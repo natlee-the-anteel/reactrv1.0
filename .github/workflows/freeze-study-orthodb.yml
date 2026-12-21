@@ -1,0 +1,272 @@
+name: Freeze OrthoDB v11 study reference
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - main
+      - study/issue-84-real-ncbi-freeze
+    paths:
+      - "study/scripts/freeze_orthodb_v11.py"
+      - "tests/test_study_orthodb.py"
+      - "study/orthodb_v11.md"
+      - "study/data/processed/README.md"
+      - ".github/workflows/freeze-study-orthodb.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: freeze-study-orthodb-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  freeze:
+    if: github.event_name == 'pull_request' && startsWith(github.event.pull_request.head.ref, 'study/issue-85-') && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out the issue branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install validation and manifest dependencies
+        run: |
+          python -m pip install --disable-pip-version-check -r dev/requirements-dev.txt PyYAML
+
+      - name: Run focused OrthoDB regression tests
+        run: python -m pytest -q tests/test_study_orthodb.py
+
+      - name: Run repository quick validation
+        run: python bin/validate_reactr.py --profile quick
+
+      - name: Require the upstream NCBI freeze manifest
+        run: |
+          test -s study/manifests/datasets.yaml
+          test -s study/manifests/checksums.sha256
+
+      - name: Check committed OrthoDB snapshot
+        id: snapshot
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path("study/data/processed")
+          names = [
+              "orthodb_groups.tsv",
+              "orthodb_gene_map.tsv",
+              "orthodb_reference.tsv",
+              "query_families.fasta",
+          ]
+          provenance_path = root / "orthodb_provenance.json"
+          valid = provenance_path.is_file() and provenance_path.stat().st_size > 0
+          try:
+              provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
+              outputs = provenance["outputs"]
+              for name in names:
+                  path = root / name
+                  record = outputs[name]
+                  if not path.is_file() or path.stat().st_size == 0:
+                      valid = False
+                      break
+                  digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                  if digest != record["sha256"] or path.stat().st_size != record["bytes"]:
+                      valid = False
+                      break
+          except (OSError, ValueError, KeyError, TypeError):
+              valid = False
+
+          print(f"Committed OrthoDB snapshot valid: {valid}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("valid=" + ("true" if valid else "false") + chr(10))
+          PY
+
+      - name: Install NCBI Datasets CLI v2
+        if: steps.snapshot.outputs.valid != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ncbi-datasets"
+          curl --fail --location --retry 5 --retry-all-errors \
+            "https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets" \
+            --output "$RUNNER_TEMP/ncbi-datasets/datasets"
+          chmod +x "$RUNNER_TEMP/ncbi-datasets/datasets"
+          "$RUNNER_TEMP/ncbi-datasets/datasets" version | tee "$RUNNER_TEMP/ncbi-datasets/version.txt"
+          echo "$RUNNER_TEMP/ncbi-datasets" >> "$GITHUB_PATH"
+
+      - name: Download the exact accession-pinned protein FASTAs
+        if: steps.snapshot.outputs.valid != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          DATA_DIR="study/data/raw/ncbi_proteins"
+          mkdir -p "$DATA_DIR/arabidopsis" "$DATA_DIR/rice"
+
+          "$RUNNER_TEMP/ncbi-datasets/datasets" download genome accession GCF_000001735.4 \
+            --include protein --filename "$RUNNER_TEMP/GCF_000001735.4-protein.zip"
+          "$RUNNER_TEMP/ncbi-datasets/datasets" download genome accession GCF_001433935.1 \
+            --include protein --filename "$RUNNER_TEMP/GCF_001433935.1-protein.zip"
+
+          mkdir -p "$RUNNER_TEMP/ncbi-arabidopsis" "$RUNNER_TEMP/ncbi-rice"
+          unzip -q -o "$RUNNER_TEMP/GCF_000001735.4-protein.zip" -d "$RUNNER_TEMP/ncbi-arabidopsis"
+          unzip -q -o "$RUNNER_TEMP/GCF_001433935.1-protein.zip" -d "$RUNNER_TEMP/ncbi-rice"
+
+          ARAB_FILE="$(find "$RUNNER_TEMP/ncbi-arabidopsis" -type f -name protein.faa -print -quit)"
+          RICE_FILE="$(find "$RUNNER_TEMP/ncbi-rice" -type f -name protein.faa -print -quit)"
+          ARAB_COUNT="$(find "$RUNNER_TEMP/ncbi-arabidopsis" -type f -name protein.faa | wc -l)"
+          RICE_COUNT="$(find "$RUNNER_TEMP/ncbi-rice" -type f -name protein.faa | wc -l)"
+          [[ "$ARAB_COUNT" -eq 1 && -n "$ARAB_FILE" ]]
+          [[ "$RICE_COUNT" -eq 1 && -n "$RICE_FILE" ]]
+
+          install -m 0644 "$ARAB_FILE" "$DATA_DIR/arabidopsis/protein.faa"
+          install -m 0644 "$RICE_FILE" "$DATA_DIR/rice/protein.faa"
+
+          echo "ARABIDOPSIS_PROTEINS=$DATA_DIR/arabidopsis/protein.faa" >> "$GITHUB_ENV"
+          echo "RICE_PROTEINS=$DATA_DIR/rice/protein.faa" >> "$GITHUB_ENV"
+
+      - name: Verify protein FASTAs against the frozen NCBI manifest
+        if: steps.snapshot.outputs.valid != 'true'
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          import yaml
+
+          manifest_path = Path("study/manifests/datasets.yaml")
+          manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+          expected = {
+              "arabidopsis": ("GCF_000001735.4", "study/data/raw/ncbi_proteins/arabidopsis/protein.faa"),
+              "rice": ("GCF_001433935.1", "study/data/raw/ncbi_proteins/rice/protein.faa"),
+          }
+          records = {item["group"]: item for item in manifest["assemblies"]}
+          for group, (accession, filename) in expected.items():
+              record = records[group]
+              if record["accession"] != accession:
+                  raise SystemExit(f"{group}: manifest accession mismatch: {record['accession']}")
+              expected_sha = record["required_data_files"]["protein"]["sha256"]
+              protein_path = Path(filename)
+              digest = hashlib.sha256(protein_path.read_bytes()).hexdigest()
+              if digest != expected_sha:
+                  raise SystemExit(
+                      f"{group}: protein FASTA checksum mismatch: {digest} != {expected_sha}"
+                  )
+              print(f"{group}: verified {accession} protein FASTA SHA-256 {digest}")
+          PY
+
+      - name: Freeze OrthoDB v11 groups and exact protein mappings
+        if: steps.snapshot.outputs.valid != 'true'
+        run: |
+          python study/scripts/freeze_orthodb_v11.py \
+            --arabidopsis-proteins "$ARABIDOPSIS_PROTEINS" \
+            --rice-proteins "$RICE_PROTEINS" \
+            --raw-dir study/data/raw/orthodb_v11 \
+            --output-dir study/data/processed \
+            --page-size 1000 \
+            --max-pages 10000 \
+            --max-groups 20 \
+            --request-interval 1.1
+
+      - name: Validate generated OrthoDB outputs
+        run: |
+          python - <<'PY'
+          import csv
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("study/data/processed")
+          required = [
+              "orthodb_groups.tsv",
+              "orthodb_gene_map.tsv",
+              "orthodb_reference.tsv",
+              "query_families.fasta",
+              "orthodb_provenance.json",
+          ]
+          for name in required:
+              path = root / name
+              if not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit(f"Missing or empty OrthoDB output: {path}")
+
+          def read_tsv(path):
+              with path.open(newline="", encoding="utf-8") as handle:
+                  return list(csv.DictReader(handle, delimiter="\t"))
+
+          groups = read_tsv(root / "orthodb_groups.tsv")
+          references = read_tsv(root / "orthodb_reference.tsv")
+          provenance = json.loads((root / "orthodb_provenance.json").read_text())
+          if len(references) > 20:
+              raise SystemExit("More than 20 query families were selected")
+          ids = [row["family_id"] for row in references]
+          if len(ids) != len(set(ids)):
+              raise SystemExit("Duplicate family IDs in orthodb_reference.tsv")
+          group_index = {row["group_id"]: row for row in groups}
+          for family_id in ids:
+              if group_index.get(family_id, {}).get("qualifies", "").lower() != "true":
+                  raise SystemExit(f"Selected group does not qualify: {family_id}")
+          fasta_records = sum(1 for line in (root / "query_families.fasta").read_text().splitlines() if line.startswith(">"))
+          if fasta_records != len(references):
+              raise SystemExit("Query FASTA count does not match orthodb_reference.tsv")
+          outputs = provenance["outputs"]
+          for name in required[:-1]:
+              path = root / name
+              record = outputs[name]
+              digest = hashlib.sha256(path.read_bytes()).hexdigest()
+              if digest != record["sha256"] or path.stat().st_size != record["bytes"]:
+                  raise SystemExit(f"Output checksum mismatch: {path}")
+          selection = provenance["selection"]
+          print(json.dumps(selection, indent=2))
+          if selection["selected_groups"] < 10:
+              print("WARNING: fewer than 10 qualifying groups were available; retain the data-driven shortfall.")
+          PY
+
+      - name: Archive raw OrthoDB responses for inspection
+        if: always()
+        shell: bash
+        run: |
+          if [[ -d study/data/raw/orthodb_v11 ]]; then
+            tar -czf "$RUNNER_TEMP/orthodb-v11-raw.tar.gz" -C study/data/raw orthodb_v11
+          fi
+
+      - name: Upload raw OrthoDB response archive
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reactr-orthodb-v11-raw-${{ github.run_id }}
+          retention-days: 90
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/orthodb-v11-raw.tar.gz
+            study/data/processed/orthodb_provenance.json
+
+      - name: Commit compact OrthoDB outputs to the issue branch
+        env:
+          BRANCH_NAME: ${{ github.event.pull_request.head.ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f \
+            study/data/processed/orthodb_groups.tsv \
+            study/data/processed/orthodb_gene_map.tsv \
+            study/data/processed/orthodb_reference.tsv \
+            study/data/processed/query_families.fasta \
+            study/data/processed/orthodb_provenance.json
+          if git diff --cached --quiet; then
+            echo "No new OrthoDB outputs to commit."
+            exit 0
+          fi
+          git commit -m "Freeze OrthoDB v11 study groups and protein mappings"
+          git push origin "HEAD:$BRANCH_NAME"
