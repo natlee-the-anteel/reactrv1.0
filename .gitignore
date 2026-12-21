@@ -24,3 +24,6 @@ study/runs/full/
 study/results/quick-validation/
 study/config/reactr.yaml
 study/manifests/run_manifest.yaml
+
+# Large accession-pinned source data; retain compact manifests/checksums in Git
+study/data/raw/
