@@ -1,21 +1,29 @@
 # GitHub Actions CI
 
-REACTR separates fast deterministic validation from resource-intensive integration checks.
+REACTR uses one deterministic validation workflow plus separate platform-installation and full-data integration workflows.
 
-## Offline regression CI
+## Fast validation
 
-`Offline regression and CI` runs on pushes and pull requests targeting `main`, and can be started manually. It installs the small development dependency set, checks shell syntax, validates `config.yaml`, runs Ruff lint and formatting checks, executes the pytest regression suite, and runs a tiny fixture-based Snakemake workflow. The fixture uses only `tests/fixtures/offline/sequences.tsv`; no network calls, NCBI downloads, large databases, or external bioinformatics executables are required. Test logs and JUnit results are uploaded even when a preceding step fails.
+`Fast validation` runs on pushes and pull requests targeting `main`, and can be started manually. It:
 
-The pytest suite covers deterministic parser and transformation behavior, including sequence/GFF3/CDS handling, identifiers, BLAST tabular no-hit and error states, collinearity helpers, configuration, provenance, and scientific QC. Workflow-source assertions cover integration wiring that cannot be exercised without the external tools.
+1. Checks `setup.sh` syntax.
+2. Installs the pinned development/test dependencies.
+3. Runs focused Ruff lint and formatting checks.
+4. Runs the complete pytest regression suite and records JUnit/log diagnostics.
+5. Validates the root and catalog configuration contract.
+6. Generates the Snakemake Workflow Catalog rulegraph.
+7. Executes two tiny deterministic Snakemake fixtures that use only checked-in synthetic inputs.
+
+The fixtures do not contact NCBI, download reference data, or run large scientific databases. This is code-level and workflow-structure validation, not a biological accuracy assessment.
 
 ## Installation checks
 
-The Linux and macOS installation workflows run when `setup.sh`, `environment.yaml`, or the corresponding installation workflow changes. They also run weekly and can be started manually. These jobs retain platform-specific installation and executable checks.
+The Linux and macOS installation workflows run when installation/runtime/workflow files change. They also run weekly and can be started manually. These checks exercise the installer and required runtime/external assets on their respective platforms.
 
 ## Real-data integration
 
-`Test Linux Full Pipeline` is intentionally `workflow_dispatch` only. It downloads real reference data and executes the dataset-loading and analysis pipelines, so it is not part of pull-request CI. It has a five-hour timeout and uploads output diagnostics.
+`Test Linux Full Pipeline` is intentionally `workflow_dispatch` only. It downloads NCBI reference data and executes the dataset-preparation and analysis stages; it is not part of pull-request CI because of its runtime, storage, and compute requirements.
 
 ## Interpretation
 
-A passing offline workflow means the checked-in deterministic tests and the tiny local Snakemake graph pass. It is not evidence that NCBI access, large databases, external executables, full-scale resource usage, or biological conclusions have been validated.
+A passing fast-validation workflow establishes that the tested parsers, transformations, configuration checks, fixtures, and catalog rulegraph pass on the CI runner. It does not establish that NCBI access, external tools on every platform, large-genome resource use, or biological results have been independently validated. Those require representative end-to-end runs and study-specific scientific evaluation.
