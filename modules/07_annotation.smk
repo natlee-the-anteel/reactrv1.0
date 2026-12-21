@@ -115,71 +115,75 @@ rule extract_promoters:
     run:
         from Bio import SeqIO
         import gffutils
-        import sys
         import os
+        import sys
 
-        # Use the FASTA index for random access rather than loading every
-        # chromosome sequence into memory for a small set of promoters.
+        # Build a lightweight FASTA index; fetch only chromosomes used by
+        # selected promoters instead of retaining the whole genome in RAM.
         sys.stderr.write("Opening indexed genome FASTA...\n")
         genome_index = SeqIO.index(input.genome, "fasta")
-        
-        # 2. Connect to GFF database
-        db = gffutils.FeatureDB(input.gff_db)
-        
-        # 3. Read target IDs
-        with open(input.genes) as f:
-            target_ids = {line.strip() for line in f if line.strip()}
-        
-        promoter_len = 2000
-        output_records = []
-
-        sys.stderr.write(f"Processing {len(target_ids)} genes...\n")
-
-        # 4. Extract sequences
-        for pid in target_ids:
-            # Find the CDS feature that has this protein_id
-            found_feature = None
-            for cds in db.features_of_type("CDS"):
-                if pid in cds.attributes.get('protein_id', []):
-                    # We want the FIRST CDS (start codon)
-                    if not found_feature:
-                        found_feature = cds
-                    else:
-                        if cds.strand == '+' and cds.start < found_feature.start:
-                            found_feature = cds
-                        elif cds.strand == '-' and cds.end > found_feature.end:
-                            found_feature = cds
-            
-            if not found_feature:
-                sys.stderr.write(f"Warning: Could not find CDS for {pid}\n")
-                continue
-
-            chrom = found_feature.chrom
-            strand = found_feature.strand
-            
-            if strand == '+':
-                p_start = max(1, found_feature.start - promoter_len)
-                p_end = found_feature.start - 1
-            else:
-                p_start = found_feature.end + 1
-                p_end = min(len(genome_index[chrom]), found_feature.end + promoter_len)
-
-            # Slice and handle reverse complement for minus strand
-            promo_seq = genome_index[chrom].seq[p_start-1:p_end]
-            if strand == '-':
-                promo_seq = promo_seq.reverse_complement()
-
-            header = f">{pid}_{chrom}_{p_start}_{p_end}_{strand}"
-            output_records.append(f"{header}\n{promo_seq}\n")
-
-        # 5. Write final file and release the FASTA index even on failure.
+        db = None
         try:
+            db = gffutils.FeatureDB(input.gff_db)
+
+            with open(input.genes) as f:
+                target_ids = {line.strip() for line in f if line.strip()}
+
+            promoter_len = 2000
+            output_records = []
+            sys.stderr.write(f"Processing {len(target_ids)} genes...\n")
+
+            # Scan the annotation database once, rather than rescanning all
+            # CDS features for every requested protein identifier.
+            first_cds_by_protein = {}
+            for cds in db.features_of_type("CDS"):
+                for protein_id in cds.attributes.get("protein_id", []):
+                    if protein_id not in target_ids:
+                        continue
+                    current = first_cds_by_protein.get(protein_id)
+                    if current is None:
+                        first_cds_by_protein[protein_id] = cds
+                    elif cds.strand == "+" and cds.start < current.start:
+                        first_cds_by_protein[protein_id] = cds
+                    elif cds.strand == "-" and cds.end > current.end:
+                        first_cds_by_protein[protein_id] = cds
+
+            for pid in sorted(target_ids):
+                found_feature = first_cds_by_protein.get(pid)
+                if found_feature is None:
+                    sys.stderr.write(f"Warning: Could not find CDS for {pid}\n")
+                    continue
+
+                chrom = found_feature.chrom
+                strand = found_feature.strand
+                if chrom not in genome_index:
+                    sys.stderr.write(f"Warning: Could not find chromosome {chrom} for {pid}\n")
+                    continue
+
+                if strand == "+":
+                    p_start = max(1, found_feature.start - promoter_len)
+                    p_end = found_feature.start - 1
+                else:
+                    p_start = found_feature.end + 1
+                    p_end = min(len(genome_index[chrom]), found_feature.end + promoter_len)
+
+                # FASTA index returns only the requested chromosome record.
+                promo_seq = genome_index[chrom].seq[p_start - 1:p_end]
+                if strand == "-":
+                    promo_seq = promo_seq.reverse_complement()
+
+                header = f">{pid}_{chrom}_{p_start}_{p_end}_{strand}"
+                output_records.append(f"{header}\n{promo_seq}\n")
+
             os.makedirs(os.path.dirname(output.promoters) or ".", exist_ok=True)
             with open(output.promoters, "w") as f:
                 f.writelines(output_records)
+
             sys.stderr.write(f"Done! Wrote {len(output_records)} promoters to {output.promoters}\n")
         finally:
             genome_index.close()
+            if db is not None:
+                db.conn.close()
 
 rule meme_promoters:
     conda: "../workflow/envs/annotation.yaml"
