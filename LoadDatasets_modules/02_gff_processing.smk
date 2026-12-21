@@ -21,52 +21,63 @@ rule gff_to_bed:
     '''
 
 rule parse_gff:
-    """Parse GFF3 to extract CDS coordinates for MCScanX format.
-    
-    Collapses multiple CDS per gene into single min/max coordinates.
-    Output: chromosome, gene_id, start, end (tab-separated).
-    """
+    """Create species-scoped MCScanX coordinates and a reversible ID map."""
     input:
         gff=config["filtered_group"]
     output:
-        parsed=config["scan_combo"]
+        parsed=config["scan_combo"],
+        remapped=config["remapped_gff"],
+        mapping=config["species_map"]
     run:
         import os
+        import sys
+        sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(workflow.snakefile), "bin")))
+        from species_id_map import IdentifierMap, remap_gff3, protein_to_gene_map
 
-        os.makedirs(os.path.dirname(output.parsed), exist_ok=True)
+        os.makedirs(os.path.dirname(output.parsed) or ".", exist_ok=True)
+        species = wildcards.group
+        id_map = IdentifierMap()
+        remap_gff3(input.gff, output.remapped, species, id_map)
+        protein_to_gene = protein_to_gene_map(output.remapped)
+
         rows = []
-
-        with open(input.gff) as f:
-            for line in f:
+        with open(output.remapped, encoding="utf-8") as handle:
+            for line in handle:
                 if line.startswith("#"):
                     continue
-                parts = line.strip().split("\t")
-                if len(parts) < 9 or parts[2] != "CDS":
+                parts = line.rstrip("\r\n").split("\t")
+                if len(parts) != 9 or parts[2] != "CDS":
                     continue
-                chrom = parts[0]
-                start, end = int(parts[3]), int(parts[4])
-                attrs = dict(x.split("=", 1) for x in parts[8].split(";") if "=" in x)
-                gene_id = attrs.get("protein_id") or attrs.get("Name")
-                if gene_id:
-                    rows.append((chrom, gene_id, start, end))
+                attrs = dict(
+                    token.split("=", 1)
+                    for token in parts[8].split(";")
+                    if "=" in token
+                )
+                protein_id = attrs.get("protein_id")
+                gene_id = protein_to_gene.get(protein_id) if protein_id else None
+                if not gene_id:
+                    raise ValueError(
+                        f"Cannot resolve CDS protein_id to a gene in {input.gff}: {protein_id!r}"
+                    )
+                rows.append((parts[0], gene_id, int(parts[3]), int(parts[4])))
 
         if not rows:
-            raise ValueError(f"parse_gff produced ZERO entries — no CDS protein_id/Name found")
+            raise ValueError(f"parse_gff produced ZERO CDS-to-gene entries for {species}")
 
-        # Collapse multiple CDS per gene
         gene_coords = {}
         for chrom, gene_id, start, end in rows:
-            if gene_id in gene_coords:
-                gene_coords[gene_id]["start"] = min(gene_coords[gene_id]["start"], start)
-                gene_coords[gene_id]["end"] = max(gene_coords[gene_id]["end"], end)
+            key = (chrom, gene_id)
+            if key in gene_coords:
+                gene_coords[key][0] = min(gene_coords[key][0], start)
+                gene_coords[key][1] = max(gene_coords[key][1], end)
             else:
-                gene_coords[gene_id] = {"chrom": chrom, "start": start, "end": end}
+                gene_coords[key] = [start, end]
 
-        with open(output.parsed, "w") as out:
-            for gene_id, vals in gene_coords.items():
-                out.write(f"{vals['chrom']}\t{gene_id}\t{vals['start']}\t{vals['end']}\n")
+        with open(output.parsed, "w", encoding="utf-8") as handle:
+            for (chrom, gene_id), (start, end) in gene_coords.items():
+                handle.write(f"{chrom}\t{gene_id}\t{start}\t{end}\n")
 
-        print(f"Wrote {len(gene_coords)} collapsed CDS entries to {output.parsed}")
+        id_map.write(output.mapping)
 
 rule merge_gff:
     """Merge target and base GFF files for combined MCScanX analysis."""
