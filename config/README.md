@@ -1,8 +1,8 @@
 # REACTR configuration
 
-The canonical example is [config.yaml](config.yaml), synchronized with the
-root compatibility `config.yaml`. Existing root-Snakefile commands remain
-supported.
+The catalog entry point `workflow/Snakefile` reads `config/config.yaml`.
+The historical root `Snakefile` continues to read root `config.yaml`.
+Keep the two example configurations synchronized when defaults change.
 
 ## Inputs
 - `taxon_ids.target` and `taxon_ids.base`: NCBI Taxonomy identifiers.
@@ -20,13 +20,14 @@ supported.
 
 See [user configuration](../docs/user_configuration.md),
 [MCScanX parameters](../docs/mcscanx_parameters.md), and
-[resource profiles](../docs/resources.md).
+[resource profiles](../docs/resources.md). Optional tool and licensing notes
+are in [optional tools](../docs/optional_tools_and_licenses.md).
 
-Validate the canonical config from the repository root:
+Validate the catalog config from the repository root:
 
 ```bash
 python -c 'import yaml; from pathlib import Path; import sys; sys.path.insert(0, "bin"); from config_validation import validate_user_config; validate_user_config(yaml.safe_load(Path("config/config.yaml").read_text()))'
-snakemake --dry-run
+snakemake -s workflow/Snakefile --dry-run
 ```
 
 A full run downloads public NCBI datasets and builds local indexes; ensure
