@@ -24,6 +24,7 @@ Every invocation creates a unique timestamp/identifier directory under validatio
 
 - validation_report.json — machine-readable report with schema version, overall status, per-check status and duration, tool versions, Python/platform metadata, commit/branch/working-tree state, configuration SHA-256, and validation scope.
 - validation_report.md — human-readable summary and check table.
+- validation_results.tsv — tab-separated per-check results for spreadsheet or downstream analysis.
 - validation.log — timestamped execution log.
 - Individual command logs — captured stdout/stderr for commands, including failures and timeouts.
 
@@ -33,6 +34,7 @@ Example:
       20261220T120000Z-a1b2c3d4/
         validation_report.json
         validation_report.md
+        validation_results.tsv
         validation.log
         pytest_suite.log
         ...
