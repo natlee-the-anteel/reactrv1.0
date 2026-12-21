@@ -34,7 +34,7 @@ def test_download_record_captures_bundle_assets_and_resolved_accession(tmp_path)
     data.mkdir(parents=True)
     report = data / "data_report.json"
     report.write_text(
-        json.dumps({"reports": [{"assembly_info": {"assembly_accession": "GCA_123.1"}}]})
+        json.dumps({"reports": [{"assembly_info": {"assembly_accession": "GCA_123.1", "assembly_level": "Complete Genome", "bioproject_accession": "PRJNA1"}}]})
     )
     genome = data / "GCA_123.1" / "genomic.fna"
     genome.parent.mkdir()
@@ -57,6 +57,7 @@ def test_download_record_captures_bundle_assets_and_resolved_accession(tmp_path)
     assert record["bundle"]["sha256"] == sha256_file(bundle)
     assert record["assets"]["ncbi_dataset/data/GCA_123.1/genomic.fna"]["bytes"] == 11
     assert record["resolved_assembly_accession"] == "GCA_123.1"
+    assert record["ncbi_data_report"]["reports"][0]["assembly_info"]["assembly_level"] == "Complete Genome"
     assert json.loads(record_path.read_text()) == record
 
 
@@ -106,3 +107,22 @@ def test_taxon_discovery_rejects_ambiguous_assembly_report(tmp_path):
             download_started_at="fixed",
             download_completed_at="fixed",
         )
+
+
+def test_only_generated_at_varies_between_identical_runs(tmp_path):
+    source = tmp_path / "input.fa"
+    source.write_text(">x\\nACGT\\n")
+    kwargs = {
+        "group": "target",
+        "taxid": 123,
+        "accession": "GCA_123.1",
+        "files": {"genome": source},
+        "config": {"threads": 2},
+        "workflow_sha": "abc",
+    }
+    first = build_manifest(**kwargs, generated_at="2026-01-01T00:00:00+00:00")
+    second = build_manifest(**kwargs, generated_at="2026-01-02T00:00:00+00:00")
+    assert first["generated_at"] != second["generated_at"]
+    first.pop("generated_at")
+    second.pop("generated_at")
+    assert first == second
