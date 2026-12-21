@@ -202,6 +202,87 @@ def test_raw_fasta_cache_is_revalidated(tmp_path):
     assert metadata["cached_from_previous_run"] is True
 
 
+
+def test_freezer_stops_after_requested_lexically_earliest_qualifying_groups(tmp_path, monkeypatch):
+    from argparse import Namespace
+
+    arab_file = tmp_path / "arab.faa"
+    rice_file = tmp_path / "rice.faa"
+    arab_file.write_text(">arab\\nMPEPTIDE\\n", encoding="utf-8")
+    rice_file.write_text(">rice\\nMPEPTIDK\\n", encoding="utf-8")
+
+    requested = []
+
+    def fake_load_proteome(path):
+        return {}
+
+    def fake_fetch_raw(endpoint, params, path, min_interval, sleep_fn=module.time.sleep):
+        if endpoint == "search":
+            payload = {"data": ["OG1", "OG2", "OG3"], "count": 3}
+            raw = b'{"data":["OG1","OG2","OG3"],"count":3}'
+        elif endpoint == "orthologs":
+            requested.append((endpoint, params["id"]))
+            payload = {"data": [
+                {"organism": {"id": "3702_0"}, "genes": [
+                    {"gene_id": {"param": "3702_0:000001"}}
+                ]},
+                {"organism": {"id": "39947_0"}, "genes": [
+                    {"gene_id": {"param": "39947_0:000002"}}
+                ]},
+            ]}
+            raw = b'{"data":[]}'
+        else:
+            requested.append((endpoint, params["id"]))
+            payload = None
+            raw = b">3702_0:000001\\nMPEPTIDE\\n>39947_0:000002\\nMPEPTIDK\\n"
+        meta = {
+            "path": str(path), "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
+            "url": "https://example.invalid", "endpoint": endpoint,
+            "parameters": params, "cached_from_previous_run": False,
+            "retrieved_at_utc": "2026-01-01T00:00:00+00:00",
+        }
+        return payload, raw, meta
+
+    def fake_map(gid, members, fasta_records, arab, rice):
+        mapped = {
+            module.ARABIDOPSIS: [{
+                "header": "arab", "sequence": "MPEPTIDE", "digest": "a",
+                "status": "complete_unique_sequence_match", "accession": f"XP_{gid}",
+            }],
+            module.RICE: [{
+                "header": "rice", "sequence": "MPEPTIDK", "digest": "b",
+                "status": "complete_unique_sequence_match", "accession": f"YP_{gid}",
+            }],
+        }
+        return [], mapped, {
+            "fasta_record_count": 2, "complete_unique_arabidopsis": 1,
+            "complete_unique_rice": 1, "missing_from_orthodb_fasta": 0,
+            "duplicate_member_in_orthologs_response": 0,
+            "duplicate_member_in_orthodb_fasta": 0,
+            "fasta_member_not_listed_by_orthologs": 0, "unmatched": 0,
+            "ambiguous_sequence_match": 0, "incomplete_sequence": 0,
+        }
+
+    monkeypatch.setattr(module, "load_proteome", fake_load_proteome)
+    monkeypatch.setattr(module, "fetch_raw", fake_fetch_raw)
+    monkeypatch.setattr(module, "map_group_members", fake_map)
+    result = module.run(Namespace(
+        arabidopsis_proteins=arab_file, rice_proteins=rice_file,
+        raw_dir=tmp_path / "raw", output_dir=tmp_path / "processed",
+        page_size=1000, max_pages=10, max_groups=2, request_interval=1.1,
+    ))
+
+    assert requested == [
+        ("orthologs", "OG1"), ("fasta", "OG1"),
+        ("orthologs", "OG2"), ("fasta", "OG2"),
+    ]
+    assert result["selection"]["selected_group_ids"] == ["OG1", "OG2"]
+    assert result["selection"]["groups_checked_with_orthologs"] == 2
+    assert result["selection"]["scan_stopped_early"] is True
+    assert result["selection"]["unexamined_candidate_groups"] == 1
+    assert result["selection"]["selection_is_lexically_complete"] is True
+
+
 def test_request_interval_rejects_unsafe_rate():
     import pytest
     with pytest.raises(ValueError, match="at least 1.0"):
