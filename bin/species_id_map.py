@@ -105,3 +105,100 @@ def remap_fasta_headers(
         seen.add(original_id)
         remapped.append((id_map.add(species, "protein", original_id), sequence))
     return remapped
+
+
+def remap_gff3(
+    source: str | Path,
+    destination: str | Path,
+    species: str,
+    id_map: IdentifierMap,
+) -> dict[str, str]:
+    """Rewrite GFF3 seqids and feature references with reversible species IDs.
+
+    Returns original gene ID -> transformed gene ID for downstream FASTA mapping.
+    """
+    source_path = Path(source)
+    destination_path = Path(destination)
+    destination_path.parent.mkdir(parents=True, exist_ok=True)
+    lines = source_path.read_text(encoding="utf-8").splitlines()
+    rows = []
+    feature_ids: dict[str, str] = {}
+    gene_ids: dict[str, str] = {}
+    transcript_ids: dict[str, str] = {}
+
+    for raw in lines:
+        if not raw or raw.startswith("#"):
+            continue
+        fields = raw.split("\t")
+        if len(fields) != 9:
+            raise ValueError(f"invalid GFF3 row in {source_path}: {raw!r}")
+        attrs = {}
+        for token in fields[8].split(";"):
+            if not token:
+                continue
+            if "=" not in token:
+                raise ValueError(f"invalid GFF3 attribute in {source_path}: {token!r}")
+            key, value = token.split("=", 1)
+            attrs[key] = value
+        feature_type = fields[2].lower()
+        original_id = attrs.get("ID")
+        if original_id:
+            if feature_type == "gene":
+                transformed = id_map.add(species, "gene", original_id)
+                gene_ids[original_id] = transformed
+            elif feature_type in {"mrna", "transcript", "ncrna", "trna", "rrna"}:
+                transformed = id_map.add(species, "transcript", original_id)
+                transcript_ids[original_id] = transformed
+            else:
+                transformed = id_map.add(species, "feature", original_id)
+            feature_ids[original_id] = transformed
+        rows.append((fields, attrs))
+
+    output_lines = []
+    for fields, attrs in rows:
+        fields[0] = id_map.add(species, "chromosome", fields[0])
+        if "ID" in attrs:
+            attrs["ID"] = feature_ids[attrs["ID"]]
+        if "Parent" in attrs:
+            parents = attrs["Parent"].split(",")
+            attrs["Parent"] = ",".join(feature_ids.get(p, p) for p in parents)
+        if "protein_id" in attrs:
+            attrs["protein_id"] = id_map.add(species, "protein", attrs["protein_id"])
+        if fields[2].lower() == "gene" and "Name" in attrs:
+            attrs["Name"] = id_map.add(species, "gene", attrs["Name"])
+        fields[8] = ";".join(f"{key}={value}" for key, value in attrs.items())
+        output_lines.append("\t".join(fields))
+
+    with destination_path.open("w", encoding="utf-8") as handle:
+        for raw in lines:
+            if raw.startswith("#"):
+                handle.write(raw + "\n")
+        for raw in output_lines:
+            handle.write(raw + "\n")
+    return gene_ids
+
+
+def protein_to_gene_map(gff_path: str | Path) -> dict[str, str]:
+    """Build protein ID -> gene ID mapping from GFF3 transcript/CDS relationships."""
+    transcript_to_gene: dict[str, str] = {}
+    protein_to_gene: dict[str, str] = {}
+    with Path(gff_path).open(encoding="utf-8") as handle:
+        for raw in handle:
+            if not raw or raw.startswith("#"):
+                continue
+            fields = raw.rstrip("\r\n").split("\t")
+            if len(fields) != 9:
+                continue
+            attrs = {}
+            for token in fields[8].split(";"):
+                if "=" in token:
+                    key, value = token.split("=", 1)
+                    attrs[key] = value
+            feature_type = fields[2].lower()
+            feature_id = attrs.get("ID")
+            parent = attrs.get("Parent", "").split(",")[0]
+            if feature_type in {"mrna", "transcript"} and feature_id and parent:
+                transcript_to_gene[feature_id] = parent
+            if feature_type == "cds" and attrs.get("protein_id") and parent:
+                protein_to_gene[attrs["protein_id"]] = transcript_to_gene.get(parent, parent)
+    return protein_to_gene
