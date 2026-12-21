@@ -1,4 +1,4 @@
-"""Checks for controller, rule environments, and installer wiring."""
+"""Checks for controller dependencies, shell-rule environments, and installer wiring."""
 
 from pathlib import Path
 import re
@@ -8,69 +8,95 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_controller_environment_contains_only_parse_time_and_setup_dependencies() -> None:
+def test_controller_contains_run_rule_runtime_dependencies() -> None:
     env = yaml.safe_load((ROOT / "environment.yaml").read_text())
     deps = env["dependencies"]
     names = {str(dep).split("=")[0] for dep in deps if isinstance(dep, str)}
     assert env["name"] == "reactr"
-    assert {"snakemake", "mamba", "python", "biopython", "pandas", "hmmer"} <= names
-    assert "blast" not in names
+    assert {
+        "snakemake", "mamba", "python", "biopython", "pandas", "pyyaml",
+        "gffutils", "bcbio-gff", "matplotlib", "blast", "hmmer", "iqtree",
+        "primer3", "emboss", "muscle", "pal2nal", "ncbi-datasets-cli",
+    } <= names
     assert "diamond" not in names
+    assert "gmap" not in names
+    pip_block = next(dep["pip"] for dep in deps if isinstance(dep, dict) and "pip" in dep)
+    assert "pygenomeviz==1.6.1" in pip_block
+    assert "dna-features-viewer==3.1.5" in pip_block
 
 
-def test_rule_environment_specs_are_pinned_and_cover_runtime_tools() -> None:
+def test_shell_rule_environment_specs_are_pinned_and_cover_tools() -> None:
     env_dir = ROOT / "workflow" / "envs"
     expected = {"sequence.yaml", "annotation.yaml", "phylogeny.yaml", "crispr.yaml"}
     assert expected <= {path.name for path in env_dir.glob("*.yaml")}
     parsed = {path.stem: yaml.safe_load(path.read_text()) for path in env_dir.glob("*.yaml")}
     for env in parsed.values():
         assert env["dependencies"]
-        for dep in env["dependencies"]:
-            if isinstance(dep, str):
-                assert "=" in dep or dep == "pip"
-            else:
-                assert "pip" in dep
-                assert all("==" in item for item in dep["pip"])
-    seq = {str(dep).split("=")[0] for dep in parsed["sequence"]["dependencies"] if isinstance(dep, str)}
-    ann = {str(dep).split("=")[0] for dep in parsed["annotation"]["dependencies"] if isinstance(dep, str)}
-    phy = {str(dep).split("=")[0] for dep in parsed["phylogeny"]["dependencies"] if isinstance(dep, str)}
-    crispr = {str(dep).split("=")[0] for dep in parsed["crispr"]["dependencies"] if isinstance(dep, str)}
-    assert {"biopython", "blast", "hmmer", "diamond", "samtools", "ncbi-datasets-cli"} <= seq
-    assert {"biopython", "gffutils", "gmap", "emboss", "primer3", "meme"} <= ann
-    assert {"biopython", "muscle", "iqtree", "pal2nal", "kakscalculator2"} <= phy
-    assert {"openjdk", "blast", "primer3", "emboss"} <= crispr
+        assert all(isinstance(dep, str) and "=" in dep for dep in env["dependencies"])
+    seq = {str(dep).split("=")[0] for dep in parsed["sequence"]["dependencies"]}
+    ann = {str(dep).split("=")[0] for dep in parsed["annotation"]["dependencies"]}
+    phy = {str(dep).split("=")[0] for dep in parsed["phylogeny"]["dependencies"]}
+    crispr = {str(dep).split("=")[0] for dep in parsed["crispr"]["dependencies"]}
+    assert {"blast", "bedtools", "samtools", "hmmer", "diamond", "gffread"} <= seq
+    assert {"gmap", "emboss", "primer3", "meme", "bedtools"} <= ann
+    assert {"muscle", "kakscalculator2"} <= phy
+    assert {"openjdk", "blast"} <= crispr
 
 
-def test_pipeline_rule_groups_are_connected_to_conda_environments() -> None:
-    groups = {
-        "modules/02_query_filtering.smk": "sequence",
-        "modules/04_hmmer.smk": "sequence",
-        "modules/05_alignment_phylo.smk": "phylogeny",
-        "modules/06_domain_analysis.smk": "annotation",
-        "modules/07_annotation.smk": "annotation",
-        "modules/08_gmap.smk": "annotation",
-        "modules/09_primers.smk": "annotation",
-        "modules/10_conservation.smk": "phylogeny",
-        "modules/11_visualization.smk": "annotation",
-        "modules/12_crispr.smk": "crispr",
-        "LoadDatasets_modules/01_download.smk": "sequence",
-        "LoadDatasets_modules/02_gff_processing.smk": "sequence",
-        "LoadDatasets_modules/03_annotation_db.smk": "sequence",
-        "LoadDatasets_modules/04_cds_extraction.smk": "sequence",
-        "LoadDatasets_modules/05_proteome_prep.smk": "sequence",
-        "LoadDatasets_modules/06_alignment.smk": "sequence",
+def test_run_rules_stay_in_controller_and_shell_rules_use_conda() -> None:
+    rule_envs = {
+        "modules/02_query_filtering.smk": {"blastp_base": "sequence"},
+        "modules/04_hmmer.smk": {"run_hmmer": "sequence"},
+        "modules/05_alignment_phylo.smk": {"msa_per_domain": "phylogeny"},
+        "modules/06_domain_analysis.smk": {"meme_per_domain": "annotation"},
+        "modules/07_annotation.smk": {
+            "extract_selected_genes": "annotation",
+            "meme_promoters": "annotation",
+        },
+        "modules/08_gmap.smk": {"gmap_per_domain": "annotation"},
+        "modules/09_primers.smk": {"primersearch": "annotation"},
+        "modules/10_conservation.smk": {"calculate_kaks": "phylogeny"},
+        "modules/12_crispr.smk": {"discover_and_score_grna": "crispr"},
+        "LoadDatasets_modules/02_gff_processing.smk": {
+            "filter_gff": "sequence", "gff_to_bed": "sequence", "merge_gff": "sequence",
+        },
+        "LoadDatasets_modules/03_annotation_db.smk": {"samtools_index": "sequence"},
+        "LoadDatasets_modules/05_proteome_prep.smk": {"make_proteome_db": "sequence"},
+        "LoadDatasets_modules/06_alignment.smk": {
+            "diamond_make_db": "sequence",
+            "diamond_self_blastp": "sequence",
+            "diamond_target_vs_base": "sequence",
+            "diamond_base_vs_target": "sequence",
+            "combine_blast": "sequence",
+        },
+        "LoadDatasets_modules/08_indexing.smk": {
+            "gmap_build_db": "annotation", "flashfry_index": "crispr",
+        },
     }
-    for relative_path, env_name in groups.items():
+    for relative_path, expected_rules in rule_envs.items():
         source = (ROOT / relative_path).read_text()
-        assert re.search(rf'^\s+conda:\s+"\.\./workflow/envs/{env_name}\.yaml"', source, re.MULTILINE)
-    indexing = (ROOT / "LoadDatasets_modules/08_indexing.smk").read_text()
-    assert '../workflow/envs/annotation.yaml' in indexing
-    assert '../workflow/envs/crispr.yaml' in indexing
+        blocks = re.split(r"(?=^(?:rule|checkpoint) [A-Za-z0-9_]+:)", source, flags=re.MULTILINE)
+        seen = set()
+        for block in blocks:
+            match = re.match(r"(?:rule|checkpoint) ([A-Za-z0-9_]+):", block)
+            if not match:
+                continue
+            name = match.group(1)
+            seen.add(name)
+            has_run = re.search(r"^    run:", block, re.MULTILINE) is not None
+            conda = re.search(r'^    conda: "\.\./workflow/envs/([a-z]+)\.yaml"$', block, re.MULTILINE)
+            if has_run:
+                assert conda is None, f"{relative_path}:{name} run: code must use controller dependencies"
+            elif name in expected_rules:
+                assert conda is not None, f"{relative_path}:{name} shell rule needs a Conda environment"
+                assert conda.group(1) == expected_rules[name]
+        assert set(expected_rules) <= seen
 
 
 def test_installer_bootstraps_conda_and_creates_rule_envs() -> None:
     script = (ROOT / "setup.sh").read_text()
     assert "Miniforge3-" in script
+    assert "Miniforge3-installer.sh" in script
     assert '"$CONDA_EXE" env update' in script
     assert 'PFAM_VERSION="39.0"' in script
     assert "md5_checksums" in script
