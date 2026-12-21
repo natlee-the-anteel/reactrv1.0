@@ -7,6 +7,14 @@ dependencies:
   - pandas=2.3.3
   - numpy=2.3.2
   - scipy=1.16.0
-  - hmmer=3.4
+  - gffutils=0.13
+  - bcbio-gff=0.7.1
+  - matplotlib=3.10.8
   - gmap=2025.07.31
   - emboss=6.6.0
+  - primer3=2.6.1
+  - meme=5.5.9
+  - pip
+  - pip:
+      - pygenomeviz==1.6.1
+      - dna-features-viewer==3.1.5
