@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(workflow.snakefi
 from mcscanx_config import mcscanx_option_args, validate_mcscanx_config
 from mcscanx_collinearity import parse_collinearity_file
 from species_id_map import IdentifierMap
+from synteny_provenance import restore_cross_species_pair
 
 validate_mcscanx_config(config.get("mcscanx", {}))
 
@@ -82,28 +83,10 @@ rule extract_all_pairs:
         target_map = IdentifierMap.read(input.target_map)
         base_map = IdentifierMap.read(input.base_map)
 
-        def restore(identifier):
-            for expected_species, mapping in (("target", target_map), ("base", base_map)):
-                try:
-                    species, _kind, original = mapping.restore(identifier)
-                except KeyError:
-                    continue
-                if species != expected_species:
-                    raise ValueError(
-                        f"Identifier {identifier!r} is stored under unexpected species {species!r}"
-                    )
-                return species, original
-            raise ValueError(
-                f"Cross-species MCScanX identifier {identifier!r} is absent from both species maps"
-            )
-
         with open(output.pairs, "w", encoding="utf-8") as handle:
-            handle.write("gene1\tgene2\n")
+            handle.write("gene1\\tgene2\\n")
             for gene1, gene2, _block in records:
-                species1, original1 = restore(gene1)
-                species2, original2 = restore(gene2)
-                if {species1, species2} != {"target", "base"}:
-                    raise ValueError(
-                        f"Expected one target and one base ID in cross-species pair: {gene1}, {gene2}"
-                    )
-                handle.write(f"{original1}\t{original2}\n")
+                original1, original2 = restore_cross_species_pair(
+                    gene1, gene2, target_map, base_map
+                )
+                handle.write(f"{original1}\\t{original2}\\n")
