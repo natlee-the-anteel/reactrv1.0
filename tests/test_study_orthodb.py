@@ -29,19 +29,43 @@ def test_search_group_id_rejects_path_like_values():
         module.group_id("../not-a-safe-path")
 
 
-def test_taxon_members_parses_v11_species_to_gene_lists():
-    payload = {"data": {"3702": ["3702_0:000001"], "39947": ["39947_0:000002"]}}
+def test_taxon_members_parses_actual_v11_organism_gene_records():
+    # Production v11 responses are arrays of organism records; gene_id.param is stable.
+    payload = {"data": [
+        {"organism": {"id": "3702_0", "name": "Arabidopsis thaliana"},
+         "genes": [{"gene_id": {"id": "AT1G01010", "param": "3702_0:003d67"}},
+                   {"gene_id": {"id": "AT1G01020", "param": "3702_0:00401c"}}]},
+        {"organism": {"id": "39947_0", "name": "Oryza sativa Japonica Group"},
+         "genes": [{"gene_id": {"id": "LOC_Os01g01010", "param": "39947_0:001f03"}}]},
+    ]}
     assert module.taxon_members(payload) == {
-        3702: ["3702_0:000001"], 39947: ["39947_0:000002"]
+        3702: ["3702_0:003d67", "3702_0:00401c"],
+        39947: ["39947_0:001f03"],
     }
 
 
-def test_taxon_members_rejects_malformed_member_records():
+def test_taxon_members_keeps_non_study_species_and_target_species():
+    payload = {"data": [
+        {"organism": {"id": "3816_0"}, "genes": [{"gene_id": {"id": "LOC1", "param": "3816_0:003b3f"}}]},
+        {"organism": {"id": "3702_0"}, "genes": [{"gene_id": {"id": "AT1", "param": "3702_0:003d67"}}]},
+        {"organism": {"id": "39947_0"}, "genes": [{"gene_id": {"id": "LOC1", "param": "39947_0:001f03"}}]},
+    ]}
+    members = module.taxon_members(payload)
+    assert members[3702] == ["3702_0:003d67"]
+    assert members[39947] == ["39947_0:001f03"]
+    assert members[3816] == ["3816_0:003b3f"]
+
+
+def test_taxon_members_rejects_malformed_or_duplicate_records():
     import pytest
-    with pytest.raises(ValueError, match="Missing OrthoDB member ID"):
-        module.taxon_members({"data": {"3702": [{"annotation": "no id"}]}})
-    with pytest.raises(ValueError, match="expected a taxon-keyed"):
-        module.taxon_members({"data": ["not the documented v11 shape"]})
+    with pytest.raises(ValueError, match="Missing gene_id object"):
+        module.taxon_members({"data": [{"organism": {"id": "3702_0"}, "genes": [{"annotation": "no id"}]}]})
+    with pytest.raises(ValueError, match="does not match organism"):
+        module.taxon_members({"data": [{"organism": {"id": "3702_0"}, "genes": [{"gene_id": {"id": "AT1", "param": "39947_0:1"}}]}]})
+    with pytest.raises(ValueError, match="Duplicate organism"):
+        module.taxon_members({"data": [{"organism": {"id": "3702_0"}, "genes": []}, {"organism": {"id": "3702_0"}, "genes": []}]})
+    with pytest.raises(ValueError, match="expected an array"):
+        module.taxon_members({"data": {"3702": ["3702_0:1"]}})
 
 
 def test_fasta_parser_and_ncbi_accession_extraction():
