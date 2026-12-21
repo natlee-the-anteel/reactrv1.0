@@ -120,7 +120,7 @@ fi
 # Validate parser-time imports and executable availability inside the named env.
 log "Validating controller imports and core executables"
 "$CONDA_EXE" run --name "$ENV_NAME" python -c \
-    "import Bio, pandas, gffutils, snakemake; print('Python runtime imports: OK')"
+    "import Bio, pandas, snakemake; print('Python runtime imports: OK')"
 "$CONDA_EXE" run --name "$ENV_NAME" snakemake --version
 (cd "$REACTR_DIR" && "$CONDA_EXE" run --name "$ENV_NAME" snakemake --list >/dev/null)
 # Resolve and create every declared rule environment without executing pipeline rules.
@@ -141,7 +141,7 @@ Activate in your shell:
   conda activate $ENV_NAME
 
 Run from the repository root:
-  snakemake --cores 8
+  snakemake --use-conda --conda-frontend mamba --cores 8
 
 Snakemake rules use pinned per-rule environments under workflow/envs/.
 The controller environment remains small; Snakemake creates and caches each
