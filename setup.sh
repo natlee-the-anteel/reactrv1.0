@@ -120,8 +120,12 @@ fi
 # Validate parser-time imports and executable availability inside the named env.
 log "Validating controller imports and core executables"
 "$CONDA_EXE" run --name "$ENV_NAME" python -c \
-    "import Bio, pandas, snakemake; print('Python runtime imports: OK')"
+    "import Bio, pandas, gffutils, matplotlib, pygenomeviz, snakemake; from BCBio import GFF; from dna_features_viewer import GraphicFeature; print('Python runtime imports: OK')"
 "$CONDA_EXE" run --name "$ENV_NAME" snakemake --version
+for tool in blastp makeblastdb hmmscan hmmpress iqtree primer3_core primersearch muscle pal2nal.pl datasets; do
+    "$CONDA_EXE" run --name "$ENV_NAME" bash -c "command -v '$tool' >/dev/null" \
+        || fail "Run-rule executable '$tool' is missing from controller environment '$ENV_NAME'."
+done
 (cd "$REACTR_DIR" && "$CONDA_EXE" run --name "$ENV_NAME" snakemake --list >/dev/null)
 # Resolve and create every declared rule environment without executing pipeline rules.
 log "Creating and validating all Snakemake rule environments"
@@ -144,7 +148,8 @@ Run from the repository root:
   snakemake --use-conda --conda-frontend mamba --cores 8
 
 Snakemake rules use pinned per-rule environments under workflow/envs/.
-The controller environment remains small; Snakemake creates and caches each
-rule environment on demand with --use-conda.
+Python imports and subprocess tools used by Snakemake run: rules remain in the
+controller environment. Shell-only tools are isolated in per-rule environments
+that Snakemake creates and caches with --use-conda.
 The installer never modifies .bashrc, .zshrc, or other shell startup files.
 EOF
