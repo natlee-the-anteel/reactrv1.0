@@ -112,7 +112,5 @@ def test_cli_checks_public_reference_and_writes_reports(tmp_path):
 
 def test_cli_rejects_reference_checksum_mismatch(tmp_path):
     fixture = ROOT / "tests/fixtures/sequence_reference/public_at1g01010_cds.fasta"
-    with pytest.raises(SystemExit):
-        # argparse owns malformed command lines; checksum failures return code 2.
-        main(["--predicted-cds", str(fixture), "--reference-cds", str(fixture),
-              "--reference-cds-sha256", "0" * 64, "--output", str(tmp_path / "bad.json")])
+    assert main(["--predicted-cds", str(fixture), "--reference-cds", str(fixture),
+                 "--reference-cds-sha256", "0" * 64, "--output", str(tmp_path / "bad.json")]) == 2
