@@ -73,7 +73,7 @@ queries:
   # HAM_family: |
   #   >another_sequence_header
   #   SEQUENCE_CONTENT_HERE
-output_domains: "output/{query}/hmmer/domains/*.fasta"
+output_domains: "output/{query}/hmmer/domain_fastas/*.fasta"
 filtered_pairs: "output/{query}/mcscanx/target_base.filtered_pairs.tsv"
 setup_marker: "output/{query}/.setup_done"
 secondary_query: "output/{query}/query.fasta"
@@ -120,7 +120,7 @@ domain_tbl: "output/{query}/domain_sorted/query_hmmer/domtblout.txt"
 hmmer_hits: "output/{query}/domain_sorted/query_hmmer/combined_hits_query.fasta"
 hmmer_skip: "output/{query}/domain_sorted/query_hmmer/SKIPPED"
 combo_hits: "output/{query}/hmmer/combined_hits_query.fasta"
-domain_fasta: "output/{query}/hmmer/domains/{domain}.fasta"
+domain_fasta: "output/{query}/hmmer/domain_fastas/{domain}.fasta"
 tree_skip: "output/{query}/domain_sorted/tree/{domain}/SKIPPED"
 tree_log: "output/{query}/domain_sorted/tree/{domain}/{domain}.iqtree.log"
 target_annotation: "data/genome/target/annotation.db"
