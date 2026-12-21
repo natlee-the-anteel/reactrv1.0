@@ -15,6 +15,18 @@ REACTR is a modular bioinformatics pipeline that automates exploration and analy
 
 The submitted query proteins are searched against the target proteome. Filtered, genuine BLAST rows are retained for downstream processing; empty result sets are valid and fabricated hits are never generated. See [target-side BLAST documentation](docs/target_blast.md) for the thresholds and validation behavior.
 
+### HMMER result status
+
+The query-level HMMER status artifact is written to
+`output/{query}/domain_sorted/query_hmmer/SKIPPED` as JSON. Its
+`status` field is one of `success`, `no_hit`, `skipped`, or `failed`;
+an optional `reason` explains non-success outcomes. Empty or filtered-away
+queries are marked `skipped`, a completed scan with no Pfam matches is
+`no_hit`, and execution errors are marked `failed` before being re-raised.
+The input query FASTA is never rewritten. Domain FASTAs are produced within
+the query-scoped checkpoint output directory; workflow rules do not sweep
+existing shared output directories.
+
 ### CDS sequence semantics
 
 The sequence files produced by REACTR are spliced coding DNA (CDS), not full-length mRNA: UTRs and non-coding transcript exons are not included. Dataset-level outputs are written to `data/genome/{group}/cds_sequences.fasta`; domain-selected outputs are written to `output/{query}/domain_sorted/cds/{domain}/cds.fasta`. See [CDS reconstruction semantics](docs/cds_reconstruction.md) for strand order, GFF3 phase handling, and migration notes.
@@ -33,15 +45,15 @@ DOWNLOAD AND INSTALL INSTRUCTIONS:
     conda activate reactr
     snakemake --cores 8
 
-The installer bootstraps Miniforge if needed, creates the current compatibility
-runtime, installs pinned workflow assets, verifies the Pfam release checksum,
-and checks required Python imports and executables. It is safe to rerun and
-does not edit shell startup files. Rule-group environment specifications are
-staged under `workflow/envs/`; they are not yet connected to every rule, so
-the compatibility runtime must remain intact until that migration is tested.
-See [installation details](docs/installation.md) for HPC/container setup.
+The installer bootstraps Miniforge if needed, creates the pinned runtime,
+installs version-pinned FlashFry and MCScanX assets, and verifies the Pfam 39.0
+archive against Pfam's published checksum manifest before indexing it. It also
+checks parser-time Python imports, required executables, and Snakemake workflow
+parsing. Setup is safe to rerun and does not edit shell startup files. The
+existing workflow still uses the compatibility runtime; rule-group YAMLs in
+`workflow/envs/` are staged but are not yet connected to every rule.
 
-Supported platforms: macOS (Apple Silicon) and Linux (x86_64). 
+Supported platforms: macOS (Apple Silicon and Intel) and Linux (x86_64/aarch64). 
 Windows users: run via WSL2 (Windows Subsystem for Linux), which behaves 
 as Linux for this pipeline.
 The download is mildy heavy and the speed of the download will depend heavily on your internet speed (can be a few minutes on optimal regular speeds.)
