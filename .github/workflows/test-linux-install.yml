@@ -6,12 +6,20 @@ on:
     paths:
       - setup.sh
       - environment.yaml
+      - workflow/envs/**
+      - modules/**
+      - LoadDatasets_modules/**
+      - tests/**
       - .github/workflows/test-linux-install.yml
   pull_request:
     branches: [main]
     paths:
       - setup.sh
       - environment.yaml
+      - workflow/envs/**
+      - modules/**
+      - LoadDatasets_modules/**
+      - tests/**
       - .github/workflows/test-linux-install.yml
   schedule:
     - cron: "17 6 * * 1"
@@ -27,7 +35,7 @@ concurrency:
 jobs:
   test-setup:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
 
     steps:
       - name: Check out repository
@@ -36,8 +44,10 @@ jobs:
       - name: Cache Conda packages
         uses: actions/cache@v6
         with:
-          path: ~/miniforge3/pkgs
-          key: reactr-conda-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('environment.yaml') }}
+          path: |
+            ~/miniforge3/pkgs
+            ~/.cache/snakemake/conda
+          key: reactr-conda-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('environment.yaml', 'workflow/envs/*.yaml') }}
           restore-keys: |
             reactr-conda-${{ runner.os }}-${{ runner.arch }}-
 
