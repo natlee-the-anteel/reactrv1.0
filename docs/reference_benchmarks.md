@@ -34,7 +34,7 @@ Input TSVs require `gene_id` and `family_id` columns.
 1. Gene IDs match exactly after optional explicit `alias` → `canonical_id` mappings. No fuzzy matching or implicit version stripping.
 2. Isoforms are preserved by default. Optional collapsing requires an explicit user-supplied regex and is recorded in the JSON.
 3. Family IDs match exactly. One-to-many membership is retained as multiple unique (gene, family) pairs.
-4. A gene assigned to multiple families on either side is flagged ambiguous, excluded from the pair-level denominators, and listed separately.
+4. Multiple family memberships for a gene are retained as distinct pairs. Conflicting alias definitions are rejected rather than silently resolved.
 5. Micro precision = TP/(TP+FP), recall = TP/(TP+FN), and F1 is the harmonic mean. Empty denominators are JSON null.
 6. The report includes denominators, exclusions, false-positive and false-negative pairs, input paths, matching rules, limitations, and the verified reference checksum.
 
