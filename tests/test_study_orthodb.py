@@ -208,8 +208,8 @@ def test_freezer_stops_after_requested_lexically_earliest_qualifying_groups(tmp_
 
     arab_file = tmp_path / "arab.faa"
     rice_file = tmp_path / "rice.faa"
-    arab_file.write_text(">arab\\nMPEPTIDE\\n", encoding="utf-8")
-    rice_file.write_text(">rice\\nMPEPTIDK\\n", encoding="utf-8")
+    arab_file.write_text(">arab\nMPEPTIDE\n", encoding="utf-8")
+    rice_file.write_text(">rice\nMPEPTIDK\n", encoding="utf-8")
 
     requested = []
 
@@ -234,7 +234,7 @@ def test_freezer_stops_after_requested_lexically_earliest_qualifying_groups(tmp_
         else:
             requested.append((endpoint, params["id"]))
             payload = None
-            raw = b">3702_0:000001\\nMPEPTIDE\\n>39947_0:000002\\nMPEPTIDK\\n"
+            raw = b">3702_0:000001\nMPEPTIDE\n>39947_0:000002\nMPEPTIDK\n"
         meta = {
             "path": str(path), "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
             "url": "https://example.invalid", "endpoint": endpoint,
