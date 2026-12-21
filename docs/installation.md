@@ -2,66 +2,67 @@
 
 ## Local setup
 
-Install Miniforge (or another Conda-compatible distribution), clone the
-repository, and create the lightweight controller environment:
+The supported local installer bootstraps Miniforge when Conda is not already
+available, creates the named `reactr` environment, downloads the pinned
+workflow assets, verifies the Pfam release archive against the checksum
+published by Pfam, and checks the required imports and executables.
 
 ```bash
+git clone https://github.com/natlee-the-anteel/reactrv1.0.git
+cd reactrv1.0
 bash setup.sh
+source "$HOME/miniforge3/etc/profile.d/conda.sh"
 conda activate reactr
-snakemake --use-conda --conda-frontend mamba --cores 8
+snakemake --cores 8
 ```
 
-The controller environment is defined by `environment.yaml`. Re-running
-`setup.sh` updates that named environment and is safe to repeat. Set
-`REACTR_ENV_NAME` to choose another environment name.
+If Conda is already installed outside `$HOME/miniforge3`, activate its shell
+hook instead. Set `REACTR_ENV_NAME` to use another environment name.
+Set `REACTR_INSTALL_ASSETS=0` only when the required assets are already
+available in the repository's expected paths.
 
-## Rule environments
+The current workflow imports Biopython and pandas while Snakemake parses the
+rules, and existing rules invoke command-line tools from the shared runtime
+environment. Accordingly, `environment.yaml` deliberately retains a
+compatibility runtime containing the currently used tools. The files under
+`workflow/envs/` are pinned rule-group specifications, but they are not yet
+wired to every rule with `conda:` directives. Do not remove packages from the
+compatibility environment until the corresponding rules have been migrated
+and tested in clean isolated environments.
 
-Pinned environment specifications are maintained in `workflow/envs/` and
-are intended to be assigned to rules with Snakemake `conda:` directives.
-Snakemake creates and caches these environments when the relevant rules
-declare their specification and execution uses `--use-conda`. Keep the
-controller environment small and dependencies scoped to the rules that need
-them.
+## External assets
 
-The current specifications cover sequence analysis, annotation, phylogeny,
-and CRISPR. When adding or moving rules, add the corresponding `conda:`
-directive and validate a clean environment before removing dependencies from
-the existing workflow.
+The installer pins:
+- FlashFry release 1.15 (immutable GitHub release URL).
+- MCScanX source commit `80282092163088f1315e5bc9d45707771f30287d`.
+- Pfam release 39.0, downloaded over HTTPS and verified against the release's
+  published `md5_checksums` manifest before decompression.
 
-## External assets and optional tools
-
-Large reference data and upstream binaries are deliberately not downloaded
-by the controller installer. Store assets under the configured data/preset
-locations and record the upstream release, HTTPS source, and SHA-256 digest
-in the asset manifest before automating downloads.
-
-MCScanX is pinned to commit
-`80282092163088f1315e5bc9d45707771f30287d`; FlashFry uses release `1.15`.
-Pfam-A must be pinned to a specific release and verified against its published
-checksum. Do not use the mutable `current_release` URL for reproducible runs.
-
-DeepLoc2 and other license-restricted tools remain optional and must be
-installed separately under their applicable license terms.
+FlashFry and MCScanX upstream sources do not provide a checksum manifest in
+the pinned release/archive endpoint used here; their versions are pinned and
+retrieved over HTTPS. Pfam's published MD5 is checked because that is the
+checksum format supplied by its release manifest. DeepLoc2 remains optional
+and is not installed because it is license-restricted.
 
 ## HPC and containers
 
 On HPC, use the site's supported Conda/Mamba module or a user-owned Miniforge
-installation. Put the Snakemake environment cache on writable high-capacity
+installation. Point Conda and Snakemake caches at writable high-capacity
 storage:
 
 ```bash
 export CONDA_ENVS_PATH="$SCRATCH/reactr-conda/envs"
 export SNAKEMAKE_CONDA_PREFIX="$SCRATCH/reactr-conda/snakemake"
-snakemake --use-conda --conda-frontend mamba --cores 8
+bash setup.sh
+conda activate reactr
+snakemake --cores 8
 ```
 
-For containers, build a site-approved image with the controller environment
-and mount the project, reference databases, and writable output directories.
-Do not bake licensed software or user-specific paths into a public image.
+For containers, build a site-approved image with the validated runtime and
+mount the project, reference databases, and writable output directories. Do
+not bake licensed software or user-specific paths into a public image.
 
 ## Shell configuration
 
-The installer intentionally does not modify shell startup files. Activate
-explicitly with `conda activate reactr`, or add a project-local wrapper to
-your own shell configuration if desired.
+The installer does not modify `.bashrc`, `.zshrc`, or other shell startup
+files. Activate explicitly in each shell session.
