@@ -671,11 +671,23 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         })
         if qualifies:
             candidate_records.append((gid, mapped[ARABIDOPSIS]))
-        if index % 100 == 0:
-            print(f"Processed {index}/{len(groups)} candidate OrthoDB groups", flush=True)
+            if len(candidate_records) >= args.max_groups:
+                print(
+                    f"Reached the requested maximum of {args.max_groups} qualifying groups "
+                    f"after examining {index}/{len(groups)} candidates; stopping early.",
+                    flush=True,
+                )
+                break
+        if index % 25 == 0:
+            print(
+                f"Processed {index}/{len(groups)} candidate OrthoDB groups; "
+                f"found {len(candidate_records)}/{args.max_groups} qualifying groups",
+                flush=True,
+            )
 
     candidate_records.sort(key=lambda item: item[0])
     selected = candidate_records[:args.max_groups]
+    scan_stopped_early = len(group_rows) < len(groups)
     reference_rows: list[dict[str, str]] = []
     query_records: list[tuple[str, str]] = []
     for gid, arab_unique in selected:
@@ -711,6 +723,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "groups_checked_with_orthologs": len(group_rows),
         "qualifying_groups": len(candidate_records),
         "selected_groups": len(selected),
+        "scan_stopped_early": scan_stopped_early,
+        "unexamined_candidate_groups": len(groups) - len(group_rows),
+        "selection_is_lexically_complete": True,
         "selected_group_ids": [gid for gid, _ in selected],
         "requested_maximum": args.max_groups,
         "minimum_recommended_groups": 10,
