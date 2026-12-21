@@ -6,7 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from bin.validate_reactr import Runner, validate_report
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "bin"))
+from validate_reactr import Runner, validate_report
 
 
 def make_runner(tmp_path):
