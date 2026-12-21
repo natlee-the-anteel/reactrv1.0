@@ -15,7 +15,7 @@ not biological ground truth.
    - `parameters_json`: serialized parameters used for that run.
 
    Do not hand-create predictions or infer family assignments after seeing
-   evaluation results. The TSV is a normalized, provenance-preserving extract
+   evaluation results. The source_query value must exactly match the frozen Arabidopsis representative accession in orthodb_reference.tsv for that family. The TSV is a normalized, provenance-preserving extract
    from the actual run, not a source of simulated data.
 
 2. **Audited prediction mapping TSV** with `prediction_id`,
@@ -39,7 +39,7 @@ python study/scripts/evaluate_orthodb_recovery.py \
   --predictions PATH/actual_reactr_predictions.tsv \
   --prediction-map PATH/audited_prediction_mapping.tsv \
   --orthodb-gene-map study/data/processed/orthodb_gene_map.tsv \
-  --orthodb-groups study/data/processed/orthodb_groups.tsv
+  --orthodb-groups study/data/processed/orthodb_groups.tsv \\\n  --orthodb-reference study/data/processed/orthodb_reference.tsv
 ```
 
 Outputs under `study/results/orthology/`:
