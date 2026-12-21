@@ -1,0 +1,9 @@
+claim_id,proposed_claim,evidence_required,current_evidence,status,publication_action
+C01,REACTR is a modular Snakemake workflow for comparative gene-family exploration,workflow source and methods documentation,workflow and docs/methods.md,documented,Describe with scoped wording
+C02,Offline software validation is automated,validation runner and committed archived validation report,bin/validate_reactr.py and docs/automated_validation.md; no archived run inspected,method_only,Archive a named release-candidate run
+C03,REACTR agrees with OrthoDB gene-family assignments,approved frozen OrthoDB export plus comparison JSON and denominators,OrthoDB v11 selection only; export not frozen,blocked,Do not report metrics
+C04,Sequence reconstruction matches independent public annotation,complete version-matched genome/GFF3/transcript/CDS/protein references and exception report,partial sequence positive control only,blocked,Do not generalize partial-control result
+C05,REACTR scales from small to large workloads,three or more controlled replicates per workload and environment metadata,all workload slots blocked; benchmark CSV header only,blocked,No performance claims
+C06,Container execution is reproducible,successful build/smoke logs and immutable image digest,recipes and CI workflow exist,digest_pending,Report exact digest after archival
+C07,Source code is archived and citable,verified Zenodo concept DOI and version DOI resolving to exact source,existing DOI discrepancy documented,blocked,Resolve before citation
+C08,Manuscript meets target journal requirements,target journal selected and current author instructions checked,no target journal selected,blocked,Choose journal before formatting

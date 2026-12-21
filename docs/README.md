@@ -31,6 +31,10 @@ Use this index to find the user guide and technical references.
 - [Benchmark methodology](benchmarks.md) — protocol and result template; no unmeasured performance claims.
 - [Batch manifests](batch_manifests.md) — multi-species and comparison manifest behavior.
 
+## Publication preparation
+
+- [Application-note package](application_note/README.md) — claim-safe manuscript draft, evidence status, and reproducible evidence inventory builder.
+
 ## Development and release
 
 - [Repository layout](repository_layout.md) — root-level policy, compatibility entry points, and directory tree.
