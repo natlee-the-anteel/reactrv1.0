@@ -1,0 +1,35 @@
+"""Offline tests for the full-study runner's fail-closed prerequisite gate."""
+import importlib.util
+from pathlib import Path
+
+SCRIPT = Path(__file__).parents[1] / "study" / "scripts" / "execute_full_study.py"
+SPEC = importlib.util.spec_from_file_location("execute_full_study", SCRIPT)
+MODULE = importlib.util.module_from_spec(SPEC)
+assert SPEC and SPEC.loader
+SPEC.loader.exec_module(MODULE)
+
+
+def test_runner_requires_all_frozen_biological_inputs(tmp_path):
+    required = MODULE.required_inputs(tmp_path)
+    assert [p.relative_to(tmp_path).as_posix() for p in required] == [
+        "study/manifests/datasets.yaml",
+        "study/manifests/checksums.sha256",
+        "study/data/processed/query_families.fasta",
+        "study/data/processed/orthodb_provenance.json",
+    ]
+    assert all(not p.exists() for p in required)
+
+
+def test_sha256_is_stable_for_identical_bytes(tmp_path):
+    path = tmp_path / "frozen-input.txt"
+    path.write_bytes(b"frozen biological input\n")
+    assert MODULE.sha256(path) == MODULE.sha256(path)
+    assert len(MODULE.sha256(path)) == 64
+
+
+def test_runner_never_claims_parameter_changes():
+    import inspect
+    source = inspect.getsource(MODULE.execute)
+    assert '"scientific_parameters_changed": False' in source
+    assert '"--dry-run"' in source
+    assert '"--rerun-incomplete"' in source
