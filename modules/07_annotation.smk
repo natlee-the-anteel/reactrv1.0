@@ -116,10 +116,12 @@ rule extract_promoters:
         from Bio import SeqIO
         import gffutils
         import sys
+        import os
 
-        # 1. Load Genome
-        sys.stderr.write("Loading genome into memory...\n")
-        genome_dict = SeqIO.to_dict(SeqIO.parse(input.genome, "fasta"))
+        # Use the FASTA index for random access rather than loading every
+        # chromosome sequence into memory for a small set of promoters.
+        sys.stderr.write("Opening indexed genome FASTA...\n")
+        genome_index = SeqIO.index(input.genome, "fasta")
         
         # 2. Connect to GFF database
         db = gffutils.FeatureDB(input.gff_db)
@@ -160,21 +162,24 @@ rule extract_promoters:
                 p_end = found_feature.start - 1
             else:
                 p_start = found_feature.end + 1
-                p_end = min(len(genome_dict[chrom]), found_feature.end + promoter_len)
+                p_end = min(len(genome_index[chrom]), found_feature.end + promoter_len)
 
             # Slice and handle reverse complement for minus strand
-            promo_seq = genome_dict[chrom].seq[p_start-1:p_end]
+            promo_seq = genome_index[chrom].seq[p_start-1:p_end]
             if strand == '-':
                 promo_seq = promo_seq.reverse_complement()
 
             header = f">{pid}_{chrom}_{p_start}_{p_end}_{strand}"
             output_records.append(f"{header}\n{promo_seq}\n")
 
-        # 5. Write final file
-        with open(output.promoters, "w") as f:
-            f.writelines(output_records)
-            
-        sys.stderr.write(f"Done! Wrote {len(output_records)} promoters to {output.promoters}\n")
+        # 5. Write final file and release the FASTA index even on failure.
+        try:
+            os.makedirs(os.path.dirname(output.promoters) or ".", exist_ok=True)
+            with open(output.promoters, "w") as f:
+                f.writelines(output_records)
+            sys.stderr.write(f"Done! Wrote {len(output_records)} promoters to {output.promoters}\n")
+        finally:
+            genome_index.close()
 
 rule meme_promoters:
     conda: "../workflow/envs/annotation.yaml"
