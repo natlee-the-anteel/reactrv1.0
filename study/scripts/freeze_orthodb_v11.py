@@ -135,6 +135,11 @@ def read_fasta(path: Path) -> list[tuple[str, str]]:
     return parse_fasta(path.read_text(encoding="utf-8"))
 
 
+def is_complete_sequence(sequence: str, header: str) -> bool:
+    """Conservative completeness filter for exact-reference representatives."""
+    return "X" not in sequence and "*" not in sequence and "partial" not in header.lower()
+
+
 def fasta_accession(header: str) -> str:
     token = header.split()[0]
     if "|" in token:
@@ -250,7 +255,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             digest = hashlib.sha256(sequence.encode()).hexdigest()
             proteome = arab_proteins if taxid == ARABIDOPSIS else rice_proteins
             matches = proteome.get(digest, [])
-            complete = "X" not in sequence and "*" not in sequence and "partial" not in header.lower()
+            complete = is_complete_sequence(sequence, header)
             status = ("complete_unique_sequence_match" if len(matches) == 1 and complete
                       else "incomplete_sequence" if len(matches) == 1
                       else "unmatched" if not matches else "ambiguous_sequence_match")
@@ -266,7 +271,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                                      "ncbi_protein_accession": "", "sequence_sha256": "",
                                      "mapping_status": "missing_from_orthodb_fasta", "reason": "member listed by /orthologs but absent from /fasta response"})
         arab_unique = [r for r in group_species[ARABIDOPSIS] if r["status"] == "complete_unique_sequence_match"]
-        rice_unique = [r for r in group_species[RICE] if r["status"] == "unique_sequence_match"]
+        rice_unique = [r for r in group_species[RICE] if r["status"] == "complete_unique_sequence_match"]
         group_rows.append({"group_id": gid, "arabidopsis_member_count": len(arab_ids),
                            "rice_member_count": len(rice_ids), "arabidopsis_unique_mappings": len(arab_unique),
                            "rice_unique_mappings": len(rice_unique), "qualifies": bool(arab_unique and rice_unique),
