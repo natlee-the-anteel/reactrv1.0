@@ -15,9 +15,7 @@ def selected_protein_ids(isoform_map_path):
             if row["status"] == "selected" and row["gene_transformed"]:
                 gene_id = row["gene_transformed"]
                 protein_id = row["protein_original"]
-                if gene_id in selected and selected[gene_id] != protein_id:
-                    raise ValueError(f"Multiple selected proteins for gene {gene_id!r}")
-                selected[gene_id] = protein_id
+                selected.setdefault(gene_id, []).append(protein_id)
     return selected
 
 
@@ -40,7 +38,12 @@ def restore_cross_species_pair(
                 raise ValueError(f"Identifier {identifier!r} belongs to unexpected species {species!r}")
             if kind == "gene":
                 try:
-                    original = isoforms[species][identifier]
+                    selected = isoforms[species][identifier]
+                    if len(selected) != 1:
+                        raise ValueError(
+                            f"Expected one selected protein for longest-policy gene {identifier!r}; found {len(selected)}"
+                        )
+                    original = selected[0]
                 except KeyError as exc:
                     raise ValueError(
                         f"Selected protein for longest-policy gene {identifier!r} is absent from its isoform map"
