@@ -1,7 +1,7 @@
 schema_version: 1.0.0
 study: REACTR Arabidopsis–rice fixed-assembly study
-created_at_utc: '2026-12-21T22:44:06.299829+00:00'
-workflow_commit: 8d195cd33e80e60c9e11420a07671afaa0bc5da9
+created_at_utc: '2026-12-21T22:58:37.088865+00:00'
+workflow_commit: 8c007005189b3816541e5b5e387a2e86be534636
 assemblies:
   base:
     species: Arabidopsis thaliana
@@ -43,4 +43,5 @@ preflight_commands:
     yaml,sys; from pathlib import Path; sys.path.insert(0,'bin'); from config_validation
     import validate_user_config; validate_user_config(yaml.safe_load(Path(sys.argv[1]).read_text()))
     study/config/reactr.yaml
-  snakemake_dry_run: snakemake -s workflow/Snakefile --dry-run --forceall
+  snakemake_dry_run: snakemake -s workflow/Snakefile --dry-run --forceall --cores
+    1 all
