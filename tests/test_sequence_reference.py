@@ -16,6 +16,8 @@ def test_public_at1g01010_fixture_is_checksum_pinned_and_translates():
     fixture = ROOT / "tests/fixtures/sequence_reference"
     cds = fixture / "public_at1g01010_cds.fasta"
     protein = fixture / "public_at1g01010_protein.fasta"
+    mapping = fixture / "public_at1g01010_mapping.tsv"
+    assert hashlib.sha256(mapping.read_bytes()).hexdigest() == "064643dd282a74fb9f00fd7eac25a691cffd4b9f9371389b7fe26c339dcfec2a"
     assert hashlib.sha256(cds.read_bytes()).hexdigest() == "a32438dfd2656213605273574dd1cdac6970d4c3601b8a6a477a68e38c865676"
     assert hashlib.sha256(protein.read_bytes()).hexdigest() == "42cb651330f30c794b4f1c5d67c9a4f7c9d2605378cc2afcd72f4ae8b0d91c31"
 
