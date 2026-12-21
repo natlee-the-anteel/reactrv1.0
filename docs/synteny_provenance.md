@@ -10,9 +10,9 @@ Outputs are species-scoped:
 
 - data/mcscanx/{species}.collinearity: within-species MCScanX blocks.
 - data/mcscanx/{species}.gene_type: MCScanX duplicate-gene-classifier output.
-- data/mcscanx/{species}.wgd_pairs.tsv: within-species pairs with block IDs.
+- data/mcscanx/{species}.within_species_collinear_pairs.tsv: within-species pairs with block IDs.
 
-These are the inputs for within-species duplicate classification. A pair in this namespace is a candidate paralogous/duplicated relationship, not an ortholog pair. MCScanX duplicate categories and collinear blocks are evidence, not by themselves proof of a whole-genome duplication event.
+The MCScanX duplicate-gene-classifier output is the per-species source for its tandem, proximal, segmental, dispersed, and singleton classifications. The pair TSV preserves within-species collinear pairs and block IDs for downstream review; it is not a WGD assertion. A pair in this namespace is a candidate paralogous/duplicated relationship, not an ortholog pair. MCScanX duplicate categories and collinear blocks are evidence, not by themselves proof of a whole-genome duplication event.
 
 ## Cross-species orthology and conservation
 
