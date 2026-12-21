@@ -61,6 +61,6 @@ rule all:
         expand("output/{query}/.pair_analysis_done", query=QUERIES),
 
         # Global, species-scoped duplication analyses (independent of query families).
-        expand(config["group_pairs"], genome=GROUPS),
+        expand(config["within_species_pairs"], genome=GROUPS),
         expand(config["gene_type"], genome=GROUPS),
         
