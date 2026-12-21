@@ -4,7 +4,7 @@
 # ============================================================================
 
 rule msa_per_domain:
-    conda: "workflow/envs/phylogeny.yaml"
+    conda: "../workflow/envs/phylogeny.yaml"
     input:
         domain_fasta=config["domain_fasta"],
         split_done=config["hmmer_done"],
@@ -22,7 +22,7 @@ rule msa_per_domain:
         """
 
 rule iqtree_per_domain:
-    conda: "workflow/envs/phylogeny.yaml"
+    conda: "../workflow/envs/phylogeny.yaml"
     input:
         aln=config["msa_aligned"]
     output:
