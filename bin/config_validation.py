@@ -1,0 +1,67 @@
+"""Early validation for the public REACTR configuration.
+
+Keep validation independent of Snakemake so it can be unit-tested without
+installing the workflow engine or external bioinformatics tools.
+"""
+from __future__ import annotations
+
+import math
+import re
+from collections.abc import Mapping
+
+
+def _require_mapping(config: Mapping, key: str) -> Mapping:
+    value = config.get(key)
+    if not isinstance(value, Mapping):
+        raise ValueError(f"config.yaml: '{key}' must be a mapping.")
+    return value
+
+
+def validate_user_config(config: Mapping) -> None:
+    """Validate required user-facing inputs and currently parameterized options."""
+    if not isinstance(config, Mapping):
+        raise ValueError("config.yaml: configuration root must be a mapping.")
+
+    # Each species must be resolvable by at least one supported NCBI identifier.
+    selectors = []
+    for key in ("assembly_accessions", "taxon_ids"):
+        value = config.get(key)
+        if value is not None:
+            if not isinstance(value, Mapping):
+                raise ValueError(f"config.yaml: '{key}' must be a mapping.")
+            selectors.append((key, value))
+    if not selectors:
+        raise ValueError(
+            "config.yaml: define 'assembly_accessions' or 'taxon_ids' "
+            "with target and base entries."
+        )
+    for species in ("target", "base"):
+        if not any(values.get(species) not in (None, "") for _, values in selectors):
+            raise ValueError(
+                f"config.yaml: provide a {species} entry in 'assembly_accessions' "
+                "or 'taxon_ids'."
+            )
+
+    queries = _require_mapping(config, "queries")
+    if not queries:
+        raise ValueError("config.yaml: 'queries' must contain at least one named FASTA query.")
+    for name, sequence in queries.items():
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+", name):
+            raise ValueError(
+                "config.yaml: query names may contain only letters, numbers, '.', '_' and '-'."
+            )
+        if not isinstance(sequence, str) or not sequence.strip():
+            raise ValueError(f"config.yaml: query '{name}' must contain FASTA sequence text.")
+        if not re.search(r"(?m)^\s*>\S+", sequence):
+            raise ValueError(
+                f"config.yaml: query '{name}' must contain at least one FASTA header "
+                "beginning with '>'."
+            )
+
+    if "mcscanx" in config:
+        from mcscanx_config import validate_mcscanx_config
+        validate_mcscanx_config(config["mcscanx"])
+    else:
+        raise ValueError(
+            "config.yaml: missing 'mcscanx' options; explicitly configure s, g, m, and e."
+        )
