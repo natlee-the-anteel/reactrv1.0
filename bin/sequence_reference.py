@@ -201,6 +201,7 @@ def main(argv=None) -> int:
     parser.add_argument("--gff3", type=Path)
     parser.add_argument("--expected-mappings", type=Path,
                         help="TSV columns protein_id, transcript_id, gene_id")
+    parser.add_argument("--expected-mappings-sha256")
     parser.add_argument("--id-map", type=Path, help="Serialized reversible species ID map")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -271,6 +272,11 @@ def main(argv=None) -> int:
             exceptions.extend({"kind": "protein", **row} for row in rows if row["status"] != "exact_match")
         if bool(args.gff3) != bool(args.expected_mappings):
             raise ValueError("--gff3 and --expected-mappings must be supplied together")
+        if args.expected_mappings:
+            if not args.expected_mappings_sha256:
+                raise ValueError("--expected-mappings-sha256 is required with expected mappings")
+            if digest(args.expected_mappings).lower() != args.expected_mappings_sha256.lower():
+                raise ValueError("expected mapping reference checksum mismatch")
         if args.gff3 or args.id_map:
             mapping_metrics, mapping_rows = mapping_check(args.gff3, args.expected_mappings, args.id_map)
             report["mapping"] = mapping_metrics
