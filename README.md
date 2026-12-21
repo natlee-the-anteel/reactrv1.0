@@ -1,234 +1,184 @@
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21432121.svg)](https://doi.org/10.5281/zenodo.21432121)
-[![Test Linux Install](https://github.com/natlee-the-anteel/reactrv1.0/actions/workflows/test-linux-install.yml/badge.svg)](https://github.com/natlee-the-anteel/reactrv1.0/actions/workflows/test-linux-install.yml)
-[![CodeQL](https://github.com/natlee-the-anteel/reactrv1.0/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/natlee-the-anteel/reactrv1.0/actions/workflows/github-code-scanning/codeql)
-[![Test macOS Install](https://github.com/natlee-the-anteel/reactrv1.0/actions/workflows/test-macos-install.yml/badge.svg)](https://github.com/natlee-the-anteel/reactrv1.0/actions/workflows/test-macos-install.yml)
-[![Test Linux Full Pipeline](https://github.com/natlee-the-anteel/reactrv1.0/actions/workflows/test-linux-full-pipeline.yml/badge.svg)](https://github.com/natlee-the-anteel/reactrv1.0/actions/workflows/test-linux-full-pipeline.yml)
+# REACTR
 
-ABOUT
------------
-REACTR is a modular bioinformatics pipeline that automates exploration and analysis of genes, in addition to integrating wet-lab applications. It is a snakemake workflow that sequentially runs the following modules in a similar manner to manual gene identification and characterization methods.
+**Rapid Exploration and Characterization Tool for Research** is a Snakemake workflow for comparative genomics and gene-family characterization. It combines genome and annotation preparation with sequence similarity searches, protein-domain analysis, evolutionary comparisons, annotation, visualization, and selected experimental-design workflows.
 
-**List of current sequential modules:** MCSCANX (synteny, collinear blocks); pair duplication type identification; Ka/Ks calculations when applicable; double BLAST calculation to retrieve orthologs of base species in target species and rescue additional homologs of base species; DIAMOND of target and base proteomes; conserved domain identification and sorting; protein motif detection among protein families; multiple sequence alignment and phylogenetic tree generation of gene families of target and base proteomes; gene annotation extraction; spliced CDS extraction; gene structure visualization, such as exons and introns; chromosomal localization and visualization; protein physiochemical property calculation, such as Pi/Mw; protein promoter detection and motif analysis of promoter; DeepLoc subcellular localization; PCR primer generation for qPCR, validation, and cloning; Primer Search off-target PCR scanning; FlashFry CRISPR gRNA generation and off-target scanning.
+[![Fast validation](https://github.com/natlee-the-anteel/reactrv1.0/actions/workflows/test-fast.yml/badge.svg)](https://github.com/natlee-the-anteel/reactrv1.0/actions/workflows/test-fast.yml)
+[![Linux installation](https://github.com/natlee-the-anteel/reactrv1.0/actions/workflows/test-linux-install.yml/badge.svg)](https://github.com/natlee-the-anteel/reactrv1.0/actions/workflows/test-linux-install.yml)
+[![macOS installation](https://github.com/natlee-the-anteel/reactrv1.0/actions/workflows/test-macos-install.yml/badge.svg)](https://github.com/natlee-the-anteel/reactrv1.0/actions/workflows/test-macos-install.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+## Contents
 
-### Target-side BLASTP validation
+- [Overview](#overview)
+- [Capabilities](#capabilities)
+- [Important scope and interpretation notes](#important-scope-and-interpretation-notes)
+- [Installation](#installation)
+- [Configure a run](#configure-a-run)
+- [Run REACTR](#run-reactr)
+- [Outputs and provenance](#outputs-and-provenance)
+- [Testing and validation](#testing-and-validation)
+- [Documentation and repository map](#documentation-and-repository-map)
+- [Citation and licensing](#citation-and-licensing)
+- [Acknowledgements](#acknowledgements)
 
-The submitted query proteins are searched against the target proteome. Filtered, genuine BLAST rows are retained for downstream processing; empty result sets are valid and fabricated hits are never generated. See [target-side BLAST documentation](docs/target_blast.md) for the thresholds and validation behavior.
+## Overview
 
-### HMMER result status
+REACTR is designed around a target organism, a base/reference organism, and one or more protein query families. The workflow retrieves or prepares the relevant genome, proteome, and annotation inputs, then schedules analyses around the submitted query families and detected protein domains.
 
-The query-level HMMER status artifact is written to
-`output/{query}/domain_sorted/query_hmmer/SKIPPED` as JSON. Its
-`status` field is one of `success`, `no_hit`, `skipped`, or `failed`;
-an optional `reason` explains non-success outcomes. Empty or filtered-away
-queries are marked `skipped`, a completed scan with no Pfam matches is
-`no_hit`, and execution errors are marked `failed` before being re-raised.
-The input query FASTA is never rewritten. Domain FASTAs are produced within
-the query-scoped checkpoint output directory; workflow rules do not sweep
-existing shared output directories.
+The project is intended primarily for plant comparative-genomics and gene-family studies, including work with non-model or incompletely annotated species. It can be configured for other organisms when suitable assemblies, proteomes, annotations, and tool support are available. Results remain dependent on the quality and compatibility of those inputs.
 
-### CDS sequence semantics
+The recommended entry point is a single Snakemake DAG that includes dataset preparation and downstream analysis. The historical root `Snakefile` and separate stage-specific Snakefiles remain available for compatibility.
 
-The sequence files produced by REACTR are spliced coding DNA (CDS), not full-length mRNA: UTRs and non-coding transcript exons are not included. Dataset-level outputs are written to `data/genome/{group}/cds_sequences.fasta`; domain-selected outputs are written to `output/{query}/domain_sorted/cds/{domain}/cds.fasta`. See [CDS reconstruction semantics](docs/cds_reconstruction.md) for strand order, GFF3 phase handling, and migration notes.
+## Capabilities
 
-**Currently developing:** Gene expression fetching per target ortholog via NCBI GEO (Gene Expression Omnibus); Cis-regulatory element identification with promoter motifs; 3D protein visualization; protein-protein interaction prediction, cumulative summary generation (compiling graphs, etc)
+### Data acquisition and preparation
 
-## Execution profiles and resource requests
+- Retrieves genome assemblies, protein FASTAs, and GFF3 annotations from NCBI Datasets using configured taxon IDs and/or explicit assembly accessions.
+- Validates downloaded ZIP archives before extraction and records source assembly metadata, file sizes, and checksums.
+- Filters and transforms GFF3 annotations, builds annotation and sequence indexes, and prepares protein search databases.
+- Resolves GFF3 relationships across CDS, transcript, and gene features.
+- Preserves protein isoforms by default, with an explicit `longest` representative-isoform option and an auditable mapping table.
+- Reconstructs strand-aware, phase-aware spliced CDS sequences from genomic FASTA and GFF3 inputs.
+- Builds species-scoped identifiers and inputs for within-species duplication and cross-species synteny analyses.
 
-See [resource requirements and local/HPC profiles](docs/resources.md) for the
-scheduler-facing CPU, memory, runtime, and disk settings, including example
-local and Slurm invocations.
+### Homology and protein-domain analysis
 
-DOWNLOAD AND INSTALL INSTRUCTIONS:
----------------------------------------------
+- Runs BLASTP searches of submitted query proteins against the target proteome and uses genuine, validated BLAST tabular output.
+- Runs reciprocal/cross-species and within-species DIAMOND comparisons as part of dataset preparation.
+- Scans query proteins against Pfam with HMMER and separates proteins by detected domain.
+- Records query-level HMMER outcomes as success, no-hit, skipped, or failed states rather than treating all empty outputs alike.
 
-## Quick install (macOS and Linux)
+### Evolutionary and comparative analysis
 
-    git clone https://github.com/natlee-the-anteel/reactrv1.0.git
-    cd reactrv1.0
-    bash setup.sh
-    source "$HOME/miniforge3/etc/profile.d/conda.sh"
-    conda activate reactr
-    snakemake --use-conda --conda-frontend mamba --cores 8
+- Runs MCScanX within species and across the target/base comparison to identify collinear blocks and duplication relationships.
+- Extracts within-species duplication pairs and cross-species syntenic pairs as distinct analysis products.
+- Aligns protein families with MUSCLE and infers phylogenies with IQ-TREE.
+- Supports optional phylogeny trimming and outgroup configuration.
+- Extracts paired coding sequences, creates codon alignments, and calculates Ka/Ks where the relevant inputs and tools support the calculation.
 
-The installer bootstraps Miniforge if needed, creates the pinned runtime,
-installs version-pinned FlashFry and MCScanX assets, and verifies the Pfam 39.0
-archive against Pfam's published checksum manifest before indexing it. It also
-checks parser-time Python imports, required executables, and Snakemake workflow
-parsing. Setup is safe to rerun and does not edit shell startup files. The
-existing workflow still uses the compatibility runtime; rule-group YAMLs in
-`workflow/envs/` are staged but are not yet connected to every rule.
+### Annotation, regulatory analysis, and visualization
 
-Supported platforms: macOS (Apple Silicon and Intel) and Linux (x86_64/aarch64). 
-Windows users: run via WSL2 (Windows Subsystem for Linux), which behaves 
-as Linux for this pipeline.
-The download is mildy heavy and the speed of the download will depend heavily on your internet speed (can be a few minutes on optimal regular speeds.)
+- Extracts gene annotations and domain-associated genes from GFF3/annotation databases.
+- Maps selected spliced CDS sequences to the genome with GMAP.
+- Extracts promoter sequences and performs promoter motif analysis with MEME.
+- Calculates protein molecular weight, isoelectric point, and additional physicochemical properties.
+- Designs primers with Primer3 and evaluates primer matches using EMBOSS Primersearch.
+- Produces gene-structure and chromosome-location visualizations.
 
-## Manual installation (if you'd prefer to run each step yourself, or if setup.sh doesn't work for your system)
+### Optional or separately licensed analyses
 
-1. System Preparation (preparing the MacOS environment)
-        
-        xcode-select --install
-        softwareupdate --install-rosetta --agree-to-license
+- FlashFry is integrated for CRISPR guide discovery/scoring; read the limitation below before using these results experimentally.
+- DeepLoc2 code is present but is not enabled in the default main-workflow include list. It requires separate access and licensing through DTU and is not installed automatically.
+- Further planned capabilities should be treated as future work unless they are implemented, enabled, and validated in the current release.
 
-2. Installation of Package Manager (Miniforge)
+See [methods and module reference](docs/methods.md) for the workflow-stage map and [optional tools and licenses](docs/optional_tools_and_licenses.md) for third-party requirements.
 
-        curl -L https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-MacOSX-arm64.sh -o miniforge.sh
-        bash miniforge.sh
+## Important scope and interpretation notes
 
-3. Installation of reactr
-      
-        git clone https://github.com/natlee-the-anteel/reactrv1.0.git
-        cd reactrv1.0
-        export PATH=/path/to/reactrv1.0/bin/:$PATH
+- **CDS is not full-length mRNA.** REACTR's reconstructed sequence outputs contain spliced coding DNA only; UTRs and non-coding transcript exons are excluded. See [CDS reconstruction semantics](docs/cds_reconstruction.md).
+- **CRISPR output is not yet a genome-locus-validated design.** The current FlashFry rule consumes spliced CDS sequence, which omits introns and therefore is not, by itself, a suitable genomic reference for validating guide locations or genomic off-targets. Treat these outputs as exploratory only; independently validate guides against the genomic locus and the appropriate whole-genome reference before experimental use.
+- **DeepLoc2 is optional and license-restricted.** It is not part of the default run.
+- **A no-hit, skipped, and failed result are different states.** Inspect the relevant status artifacts and logs rather than interpreting every missing downstream file as a biological negative.
+- **Automated tests are not biological validation.** The offline suite exercises parsers, transformations, configuration, provenance, safety checks, and small workflow fixtures. It does not prove accuracy across representative real genomes or replace a full end-to-end study.
+- **Performance figures are not yet benchmarked in the repository.** Resource defaults are starting scheduler requests, not measured requirements. See [benchmark methodology](docs/benchmarks.md).
 
-5. Startup the environment and activate it
+## Installation
 
-        conda env create --file environment.yaml
-        conda activate reactr
+### Supported systems
 
-6. Download the non-conda dependencies (Flash fry, MCscanX, Pfam database (can take longer))
+The setup script supports Linux (x86_64 and aarch64) and macOS (Apple Silicon and Intel). On Windows, use WSL2. A working compiler toolchain and standard download utilities are required for the external tools that are built or fetched.
 
-        mkdir -p preset
-        cd preset
-        wget https://github.com/mckennalab/FlashFry/releases/download/1.15/FlashFry-assembly-1.15.jar
-        mv FlashFry-assembly-1.15.jar FlashFry.jar
+### Automated setup
 
-        wget https://github.com/wyp1125/MCScanX/archive/80282092163088f1315e5bc9d45707771f30287d.zip -O MCScanX.zip
-        unzip MCScanX.zip
-        cd MCScanX-80282092163088f1315e5bc9d45707771f30287d
-        make
-        mv MCScanX ../
-        mv duplicate_gene_classifier ../
-        cd ..
-        rm -rf MCScanX-master MCScanX.zip
+From a terminal:
 
-        mkdir -p pfam
-        cd pfam
-        wget http://ftp.ebi.ac.uk/pub/databases/Pfam/current_release/Pfam-A.hmm.gz
-        gunzip Pfam-A.hmm.gz
-        cd ../.. 
-        hmmpress -f preset/pfam/Pfam-A.hmm
+```bash
+git clone https://github.com/natlee-the-anteel/reactrv1.0.git
+cd reactrv1.0
+bash setup.sh
+source "$HOME/miniforge3/etc/profile.d/conda.sh"
+conda activate reactr
+```
 
-OPTIONAL for subcellular localization prediction:
-Install deeploc2 from DTU (requires academic license). More installation details can be found here: https://services.healthtech.dtu.dk/services/DeepLoc-2.0/
-If you chose to proceed with this, you can uncomment out lines 12 and 34 on the MainPipeline.smk. Generally, after you've received a link for a download after entering institutional affliation, you can run
+The installer bootstraps Miniforge when Conda is not available at the configured location, creates or updates the `reactr` environment, downloads the pinned FlashFry and MCScanX assets, downloads Pfam 39.0 and verifies its published checksum before decompression, checks controller imports and executables, parses the workflow, and creates the declared Snakemake rule environments. It does not modify shell startup files and is designed to be rerunnable.
 
-    pip install ~/Downloads/deeploc-2.1.All.tar
+Useful setup overrides:
 
-Usage Instructions
------------------------------------------------------
+- `REACTR_ENV_NAME`: choose a different Conda environment name.
+- `MINIFORGE_PREFIX`: choose the Miniforge installation prefix.
+- `CONDA_EXE`: provide the Conda executable explicitly.
+- `REACTR_INSTALL_ASSETS=0`: skip external asset installation when the required assets are already present at the expected repository paths.
 
-Steps for users
+If Conda is installed outside `$HOME/miniforge3`, source that installation's shell hook instead of the example activation line. Full setup details and HPC/container notes are in the [installation guide](docs/installation.md).
 
-Activate the environment if you haven't already
+## Configure a run
 
-    conda activate reactr
+The catalog entry point `workflow/Snakefile` reads `config/config.yaml`. The historical root `Snakefile` and stage-specific loader use the root `config.yaml`. The two tracked example configuration files are kept synchronized for compatibility; when editing configuration, keep both copies in step.
 
-Next, you will need to edit two parts of config.yaml if you want to modify your query and species. Note that the current config.yaml (the file which you clone by default), comes with the example genome assembly string and protein fasta query.
+At minimum, configure:
 
-`scripts/LoadDatasets.smk` must be run before `scripts/MainPipeline.smk` or Snakefile, because it downloads and prepares the data required by the main analysis pipeline:
+1. **Target and base organisms.** Set `assembly_accessions.target` and `assembly_accessions.base` to the NCBI Assembly accessions to use. Explicit accessions are required by default for reproducible runs. Taxonomy IDs may also be recorded in `taxon_ids`.
+2. **Query families.** Add one or more named protein FASTA records under `queries`. Each query entry is multiline FASTA text with at least one header line beginning with `>`.
+3. **Analysis settings.** Review `isoform_policy`, `mcscanx`, `thresholds`, `resources`, and optional `phylogeny` settings for the study.
 
-    snakemake -s scripts/LoadDatasets.smk --use-conda --conda-frontend mamba --cores 8 
+Taxonomy-based assembly discovery is an exploratory opt-in: set `allow_taxon_discovery: true` only when an explicit assembly accession is not supplied. REACTR then requires NCBI to resolve exactly one assembly; ambiguous selection fails rather than silently choosing an assembly.
 
-If you want to run the full pipeline from the new catalog-friendly entrypoint, use:
+Configuration references:
 
-    snakemake -s Snakefile --use-conda --conda-frontend mamba --cores all 
-    snakemake -s Snakefile --use-conda --conda-frontend mamba --cores all 
+- [Configuration overview and validation](config/README.md)
+- [Detailed user-facing parameters and thresholds](docs/user_configuration.md)
+- [MCScanX parameter semantics](docs/mcscanx_parameters.md)
+- [Local and Slurm resource profiles](docs/resources.md)
 
-If you prefer to run only the data-loading/preprocessing stage, `scripts/LoadDatasets.smk` remains runnable by itself:
+Validate edits before starting a large run:
 
-    snakemake -s scripts/LoadDatasets.smk --use-conda --conda-frontend mamba --cores 8 
+```bash
+python -c 'import yaml; from pathlib import Path; import sys; sys.path.insert(0, "bin"); from config_validation import validate_user_config; validate_user_config(yaml.safe_load(Path("config/config.yaml").read_text()))'
+```
 
-To change the species:
-Edit the taxonomy IDs in the /config.yaml (and the asssembly accession number if wanted for more precision), then rerun the LoadDatasets.smk
+## Run REACTR
 
-To change the protein query:
-Edit or in query protein fasta(s) from the base genome, in the top of the /config.yaml, then rerun the MainPipeline.smk
+From the repository root, first inspect the planned workflow:
 
-The default `Snakefile` schedules data preparation, HMMER domain discovery, and downstream domain/pair jobs in one Snakemake DAG. Domain and pair manifests are query-scoped checkpoints, so fresh and resumed runs discover only outputs produced for the current query; empty manifests produce no dynamic downstream jobs. The stage-specific `scripts/LoadDatasets.smk` and `scripts/MainPipeline.smk` entrypoints remain available for separate execution.
+```bash
+snakemake -s workflow/Snakefile --use-conda --conda-frontend mamba --cores 8 --dry-run
+```
 
-Format Instructions
------------------------------------------------------
-The only things that you really should need to edit (unless you're directly manipulating to code), is the config.yaml. Specifically, just the taxonids and assembly IDs (they're ncbi ids, they autodownload all the necesary items if you simply run the LoadDatasets.smk rule (see above), and the query). Below is an example format: 
+Then execute it by removing `--dry-run`:
 
-        query_contents: |
-          >sp|Q9LQT8.1|GAI_ARATH RecName: Full=DELLA protein GAI; AltName: Full=GRAS family protein 3; Short=AtGRAS-3; AltName: Full=Gibberellic acid-insensitive mutant protein; AltName: Full=Restoration of growth on ammonia protein 2
-          MKRDHHHHHHQDKKTMMMNEEDDGNGMDELLAVLGYKVRSSEMADVAQKLEQLEVMMSNVQEDDLSQLAT
-          ETVHYNPAELYTWLDSMLTDLNPPSSNAEYDLKAIPGDAILNQFAIDSASSSNQGGGGDTYTTNKRLKCS
-          NGVVETTTATAESTRHVVLVDSQENGVRLVHALLACAEAVQKENLTVAEALVKQIGFLAVSQIGAMRKVA
-          TYFAEALARRIYRLSPSQSPIDHSLSDTLQMHFYETCPYLKFAHFTANQAILEAFQGKKRVHVIDFSMSQ
-          GLQWPALMQALALRPGGPPVFRLTGIGPPAPDNFDYLHEVGCKLAHLAEAIHVEFEYRGFVANTLADLDA
-          SMLELRPSEIESVAVNSVFELHKLLGRPGAIDKVLGVVNQIKPEIFTVVEQESNHNSPIFLDRFTESLHY
-          YSTLFDSLEGVPSGQDKVMSEVYLGKQICNVVACDGPDRVERHETLSQWRNRFGSAGFAAAHIGSNAFKQ
-          ASMLLALFNGGEGYRVEESDGCLMLGWHTRPLIATSAWKLSTN
-          >sp|Q9SLH3.1|RGA_ARATH RecName: Full=DELLA protein RGA; AltName: Full=GAI-related sequence; AltName: Full=GRAS family protein 10; Short=AtGRAS-10; AltName: Full=Repressor on the ga1-3 mutant; AltName: Full=Restoration of growth on ammonia protein 1
-          MKRDHHQFQGRLSNHGTSSSSSSISKDKMMMVKKEEDGGGNMDDELLAVLGYKVRSSEMAEVALKLEQLE
-          TMMSNVQEDGLSHLATDTVHYNPSELYSWLDNMLSELNPPPLPASSNGLDPVLPSPEICGFPASDYDLKV
-          IPGNAIYQFPAIDSSSSSNNQNKRLKSCSSPDSMVTSTSTGTQIGGVIGTTVTTTTTTTTAAGESTRSVI
-          LVDSQENGVRLVHALMACAEAIQQNNLTLAEALVKQIGCLAVSQAGAMRKVATYFAEALARRIYRLSPPQ
-          NQIDHCLSDTLQMHFYETCPYLKFAHFTANQAILEAFEGKKRVHVIDFSMNQGLQWPALMQALALREGGP
-          PTFRLTGIGPPAPDNSDHLHEVGCKLAQLAEAIHVEFEYRGFVANSLADLDASMLELRPSDTEAVAVNSV
-          FELHKLLGRPGGIEKVLGVVKQIKPVIFTVVEQESNHNGPVFLDRFTESLHYYSTLFDSLEGVPNSQDKV
-          MSEVYLGKQICNLVACEGPDRVERHETLSQWGNRFGSSGLAPAHLGSNAFKQASMLLSVFNSGQGYRVEE
-          SNGCLMLGWHTRPLITTSAWKLSTAAY 
+```bash
+snakemake -s workflow/Snakefile --use-conda --conda-frontend mamba --cores 8
+```
 
-You only need to manipulate the line below the bar (|), and make sure that it startings with a "<", then continues with the name (the name format really does not matter, we clean your query's header to turn into the ncbi header in the output files). After that, you have the query in amino acid fasta format, all in caps with all the letters. 
+The workflow catalog entry point and root `Snakefile` schedule data preparation and downstream analyses in one DAG. For a local profile, use:
 
-Notes
-------------------------------------------
-1. We have wildcards based on domains detected, the first one is to identify them, and the second is to do all the domain_sorted rules (i.e. meme, iqtree) its highly recommended, for accuracy, that you put a gene FAMILY's FASTAS into the the true_query file rather than just a singular gene (we do run an auto double BLAST search to recover any missed gene family queries).
-2. Make sure that you know what assembly accession you're using (go to NCBI for more details, example for Arabidopsis: https://www.ncbi.nlm.nih.gov/datasets/genome/?taxon=3702. Enter the Gen Bank ID please (RefSeq ID's preferable whenever (even though they can often be misannotated with tons of unresolved isoforms)). 
-4. LoadDatasets.smk takes some time (at least many minutes), depending on the annotation level and size of the genomes. This may last up to a few hours for certain large genomes (due to tools that build larger databases). Example: avocado target + Arabidopsis base = ~20 minutes.
-5. You should expect MainPipeline.smk to be a lot faster (a few minutes max), but this also depends on the number of query sequences you upload (can scale really high). For small gene families (<10), expect a few minutes. However, for larger ones, it make more time and may crash your computer depending on your infrastructure capabilities.
-6. If you don't want to run all the analysis tools, all you need to do is comment out what you do not want in the top of MainPipeline.smk "rule all: input." Do it line by line, but be aware that if that thing is demanded in line after it, it will still run we allow only select one sequenced version for simplicity.
-7. You can manually upload your data, but make sure the paths are updated/renamed properly and the folder format is wildcard_constraints.
-8. The purpose of the project is mainly to automate plant comparative genomics and gene family characterization studies (it can be run on ANY genome, it's just more common and reasonable to be running this on plants, esp. non-model and little annotated.
+```bash
+snakemake -s workflow/Snakefile --profile profiles/local --use-conda --conda-frontend mamba
+```
 
-Further directions
-------------------------------------------------------------------------------------------
-See Detailed Capabilities for in-development modules. 
+The stage-specific entry points remain available for users who explicitly need separate stages:
 
-One of the big aims of this project is to run this en mass. Due to personal computational limits, we're looking to collaborate with any labs that may have any access to HPCs to run this pipeline en masse and create a larger database that has standard characterization profiles of as many species as possible, thereby decreasing the need for more independent papers that analyze singular genes with the tools we already integrate.
+```bash
+# Dataset preparation only
+snakemake -s scripts/LoadDatasets.smk --use-conda --conda-frontend mamba --cores 8
 
-Validation/Case studies Walkthough
---------------------------------------------------------------------------------------------
-See the REACTR Validation Summary Table (a pdf in the repo root) for a summary with % homologs identified, Robinson Foulds distance matrices, and false isoform rates. Raw and example outputs can be found here: https://dataverse.harvard.edu/dataverse/reactr
+# Main analysis only, after the required dataset inputs already exist
+snakemake -s scripts/MainPipeline.smk --use-conda --conda-frontend mamba --cores 8
+```
 
-### GFF3 hierarchy and isoform handling
+For HPC execution, adapt the site-neutral Slurm profile to the cluster's account, partition, QoS, scratch, and executor-plugin requirements. See [resource profiles](docs/resources.md).
 
-REACTR preserves all proteome isoforms by default. The GFF3 parser resolves
-CDS → RNA transcript → gene relationships and emits a reversible isoform audit
-table. Set `isoform_policy: longest` in `config.yaml` only when a workflow stage
-must use one deterministic representative protein per gene. See
-[GFF3 hierarchy and isoform handling](docs/isoform_handling.md).
+## Outputs and provenance
 
-Acknowledgements
---------------------------------------------------------------
-The author conducted consultation calls with Prof. Zhiyong Wang, Dr. Jeffrey Groh, Shane Brubaker, and Dr. Lindy Jensen for advice on infrastructure changes, though this release does not necessarily reflect their views, nor does their inclusion constitute an endorsement of this code's content. The author would also like to thank Prof. Morton Nielson at the Technical University of Denmark for granting access to Deeploc (subcellular localization prediction). 
+Principal outputs are organized by species and query:
 
+- `data/genome/{group}/`: genome FASTA, annotations, reconstructed CDS, indexes, download records, and assembly provenance.
+- `data/proteome/{group}/`: protein FASTA and search databases.
+- `data/mcscanx/`: species mappings, within-species duplication products, and cross-species synteny/collinearity products.
+- `output/{query}/`: query-scoped BLAST, HMMER/domain, alignment, phylogeny, annotation, visualization, primer, and other enabled analysis outputs.
+- `reports/`: human-readable run summary and machine-readable run metadata when generated.
 
-### MCScanX parameters
-
-MCScanX is pinned to upstream v1.0.0. Its synteny parameters (`s`, `g`, `m`, and `e`) are configurable and validated at startup; see [MCScanX parameter semantics and verified defaults](docs/mcscanx_parameters.md).
-
-
-## Standardized workflow layout
-
-The root `Snakefile` and `config.yaml` remain supported compatibility
-entry points. The Snakemake Workflow Catalog entry point is
-`workflow/Snakefile`; configuration instructions and the discoverable schema
-are in `config/README.md` and `workflow/schemas/config.schema.yaml`.
-Catalog usage metadata is provided in `.snakemake-workflow-catalog.yml`.
-See [methods](docs/methods.md), [input/output specifications](docs/inputs_outputs.md),
-[troubleshooting](docs/troubleshooting.md),
-[optional tools and licenses](docs/optional_tools_and_licenses.md), and
-[release/citation guidance](docs/release_and_citation.md).
-
-## Run summary and provenance
-
-After dataset preparation has produced both assembly manifests, generate a
-human-readable report and machine-readable metadata:
+After the dataset manifests exist, generate a run report:
 
 ```bash
 python bin/run_report.py \
@@ -236,14 +186,52 @@ python bin/run_report.py \
   --manifest data/genome/base/provenance_manifest.json
 ```
 
-The outputs are `reports/run_summary.md` and `reports/run_metadata.json`.
-They summarize recorded inputs, checksums, software, and assembly provenance.
-Resource measurements are marked unavailable unless captured separately;
-see [benchmark methodology](docs/benchmarks.md).
+The report summarizes the recorded assemblies, input checksums, software, databases, and workflow revision. Performance metrics are explicitly marked unavailable unless measured and recorded separately. See [run provenance](docs/run_provenance.md) and [report generation](docs/inputs_outputs.md).
 
-## Tests and benchmarking
+## Testing and validation
 
-Run `python -m pytest -q` for the unit and offline integration suite. The
-catalog smoke-test configuration is documented in `.test/README.md`.
-Benchmark design and the empty raw-results template are in
-[docs/benchmarks.md](docs/benchmarks.md). No new benchmark values are claimed.
+Install the development dependencies and run the local checks:
+
+```bash
+python -m pip install -r requirements-dev.txt
+bash -n setup.sh
+ruff check --select E4,E7,E9,F bin/config_validation.py tests/test_offline_regressions.py
+ruff format --check tests/test_offline_regressions.py
+python -m pytest -q
+```
+
+GitHub Actions separates deterministic checks from external-data installation checks:
+
+- **Fast validation** runs the offline tests, configuration checks, catalog rulegraph generation, and tiny local workflow fixtures.
+- **Linux and macOS installation checks** exercise the installer and required tool/runtime setup on their respective platforms.
+- **Full real-data integration** is manually triggered because it downloads reference data and consumes substantial compute, memory, and disk.
+
+A passing offline CI run validates code-level contracts and the tested workflow wiring; it is not evidence that all external-tool combinations, NCBI downloads, large-scale resource behavior, or biological conclusions have been independently validated. See [CI details](docs/ci.md) and [test coverage](tests/README.md).
+
+## Documentation and repository map
+
+Start with the [documentation index](docs/README.md). The main repository areas are:
+
+| Path | Purpose |
+| --- | --- |
+| `workflow/` | Snakemake Workflow Catalog entry point, rule environments, and configuration schema |
+| `modules/` | Main query/domain analysis rules |
+| `LoadDatasets_modules/` | Genome/proteome retrieval, preparation, synteny, indexing, and provenance rules |
+| `scripts/` | Stage-specific workflow entry points and shared workflow helpers |
+| `bin/` | Validation, parsing, identifier, provenance, reporting, and safety utilities |
+| `config/` | Catalog-facing configuration and user guide; root `config.yaml` remains for compatibility |
+| `profiles/` | Local and Slurm execution profile templates |
+| `tests/` | Unit/regression tests and small synthetic fixtures |
+| `docs/` | Installation, methods, input/output, validation, and operational documentation |
+| `benchmarks/` | Benchmark result template and measurement records |
+| `RuleGraphs/` | Workflow diagrams |
+
+## Citation and licensing
+
+GitHub's **Cite this repository** interface reads the repository's `CITATION.cff`. Please cite REACTR and the underlying tools/databases used in an analysis. Check the [release and citation notes](docs/release_and_citation.md) for the DOI metadata reconciliation item before using a Zenodo identifier in a manuscript.
+
+The repository code is distributed under the [MIT License](LICENSE). Third-party software, databases, and restricted tools retain their own terms; see [optional tools and licenses](docs/optional_tools_and_licenses.md).
+
+## Acknowledgements
+
+The author conducted consultation calls with Prof. Zhiyong Wang, Dr. Jeffrey Groh, Shane Brubaker, and Dr. Lindy Jensen for advice on infrastructure changes, though this release does not necessarily reflect their views, nor does their inclusion constitute an endorsement of this code's content. The author would also like to thank Prof. Morton Nielson at the Technical University of Denmark for granting access to Deeploc (subcellular localization prediction).
