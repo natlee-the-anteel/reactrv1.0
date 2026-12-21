@@ -113,6 +113,7 @@ rule primers_to_primersearch:
             out_f.write("\n".join(out_lines) + "\n")
 
 rule primersearch:
+    conda: "../workflow/envs/annotation.yaml"
     input:
         genome = config["target_genome"],
         primers = config["primersearch_txt"]

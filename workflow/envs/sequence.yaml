@@ -1,0 +1,10 @@
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - blast=2.16.0
+  - bedtools=2.31.1
+  - samtools=1.22
+  - hmmer=3.4
+  - diamond=2.1.12
+  - gffread=0.12.7

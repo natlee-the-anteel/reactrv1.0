@@ -119,6 +119,7 @@ rule combine_hits_and_query:
             SeqIO.write(kept_records, out_f, "fasta")
 
 rule run_hmmer:
+    conda: "../workflow/envs/sequence.yaml"
     input:
         fasta=config["combo_hits"],
         pfam_db=config["pfam"]

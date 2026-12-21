@@ -94,6 +94,7 @@ rule extract_annotations_by_domain:
         sys.stderr.write(f"[STEP 3] Success! Wrote {output.gff}\n\n")
 
 rule extract_selected_genes:
+    conda: "../workflow/envs/annotation.yaml"
     input:
         gmap_gff=config["gmap_annotation"]
     output:
@@ -176,6 +177,7 @@ rule extract_promoters:
         sys.stderr.write(f"Done! Wrote {len(output_records)} promoters to {output.promoters}\n")
 
 rule meme_promoters:
+    conda: "../workflow/envs/annotation.yaml"
     input:
         fasta=config["promoters"]
     output:

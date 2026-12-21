@@ -4,6 +4,7 @@
 # ============================================================================
 
 rule meme_per_domain:
+    conda: "../workflow/envs/annotation.yaml"
     input:
         fasta = config["domain_fasta"]
     output:

@@ -41,13 +41,19 @@ DOWNLOAD AND INSTALL INSTRUCTIONS:
     git clone https://github.com/natlee-the-anteel/reactrv1.0.git
     cd reactrv1.0
     bash setup.sh
+    source "$HOME/miniforge3/etc/profile.d/conda.sh"
+    conda activate reactr
+    snakemake --use-conda --conda-frontend mamba --cores 8
 
-This handles Miniforge installation, environment creation, PATH setup, and 
-downloading/building the non-conda dependencies (FlashFry, MCScanX, Pfam-A). 
-It's safe to re-run if a step fails partway — it skips anything already 
-completed.
+The installer bootstraps Miniforge if needed, creates the pinned runtime,
+installs version-pinned FlashFry and MCScanX assets, and verifies the Pfam 39.0
+archive against Pfam's published checksum manifest before indexing it. It also
+checks parser-time Python imports, required executables, and Snakemake workflow
+parsing. Setup is safe to rerun and does not edit shell startup files. The
+existing workflow still uses the compatibility runtime; rule-group YAMLs in
+`workflow/envs/` are staged but are not yet connected to every rule.
 
-Supported platforms: macOS (Apple Silicon) and Linux (x86_64). 
+Supported platforms: macOS (Apple Silicon and Intel) and Linux (x86_64/aarch64). 
 Windows users: run via WSL2 (Windows Subsystem for Linux), which behaves 
 as Linux for this pipeline.
 The download is mildy heavy and the speed of the download will depend heavily on your internet speed (can be a few minutes on optimal regular speeds.)
@@ -117,16 +123,16 @@ Next, you will need to edit two parts of config.yaml if you want to modify your 
 
 `scripts/LoadDatasets.smk` must be run before `scripts/MainPipeline.smk` or Snakefile, because it downloads and prepares the data required by the main analysis pipeline:
 
-    snakemake -s scripts/LoadDatasets.smk --cores 8 
+    snakemake -s scripts/LoadDatasets.smk --use-conda --conda-frontend mamba --cores 8 
 
 If you want to run the full pipeline from the new catalog-friendly entrypoint, use:
 
-    snakemake -s Snakefile --cores all 
-    snakemake -s Snakefile --cores all 
+    snakemake -s Snakefile --use-conda --conda-frontend mamba --cores all 
+    snakemake -s Snakefile --use-conda --conda-frontend mamba --cores all 
 
 If you prefer to run only the data-loading/preprocessing stage, `scripts/LoadDatasets.smk` remains runnable by itself:
 
-    snakemake -s scripts/LoadDatasets.smk --cores 8 
+    snakemake -s scripts/LoadDatasets.smk --use-conda --conda-frontend mamba --cores 8 
 
 To change the species:
 Edit the taxonomy IDs in the /config.yaml (and the asssembly accession number if wanted for more precision), then rerun the LoadDatasets.smk

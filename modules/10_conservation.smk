@@ -158,6 +158,7 @@ rule codon_to_axt:
             f.write(str(records[1].seq) + "\n")
 
 rule calculate_kaks:
+    conda: "../workflow/envs/phylogeny.yaml"
     input:
         axt = config["axt_convert"]
     output:

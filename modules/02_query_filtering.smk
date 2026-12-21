@@ -114,6 +114,7 @@ rule extract_filtered_target_hits:
 
 
 rule blastp_base:
+    conda: "../workflow/envs/sequence.yaml"
     input:
         query=config["secondary_query"],
         db=config["base_proteome"],

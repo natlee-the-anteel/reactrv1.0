@@ -4,6 +4,7 @@
 # ============================================================================
 
 rule msa_per_domain:
+    conda: "../workflow/envs/phylogeny.yaml"
     input:
         domain_fasta=config["domain_fasta"],
         split_done=config["hmmer_done"],

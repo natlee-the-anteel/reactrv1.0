@@ -35,6 +35,7 @@ rule build_gff_db:
             raise
 
 rule samtools_index:
+    conda: "../workflow/envs/sequence.yaml"
     """Create samtools FAI index for fast random access to genome sequences."""
     input:
         config["target_genome"]
