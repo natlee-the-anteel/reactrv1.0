@@ -4,13 +4,14 @@ rule write_run_provenance:
         genome=config["genome_group"],
         proteins=config["proteome_group"],
         annotation=config["annotation_group"],
+        download_record="data/genome/{group}/download_provenance.json",
     output:
         manifest="data/genome/{group}/provenance_manifest.json",
     params:
         taxid=lambda wc: config["taxon_ids"][wc.group],
         accession=lambda wc: config.get("assembly_accessions", {}).get(wc.group),
     run:
-        import os, sys
+        import json, os, sys
         sys.path.insert(0, os.path.abspath("bin"))
         from run_provenance import write_manifest
         group = wildcards.group
@@ -23,4 +24,5 @@ rule write_run_provenance:
                    "annotation_gff3": input.annotation},
             config=config,
             database_versions=config.get("database_versions", {}),
+            download_record=json.loads(open(input.download_record, encoding="utf-8").read()),
         )
