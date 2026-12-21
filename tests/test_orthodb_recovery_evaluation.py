@@ -29,9 +29,11 @@ def fixtures(tmp_path: Path):
          "OG1\t39947_2\t39947\tXP_3\tcomplete_unique_sequence_match",
          "OG2\t39947_4\t39947\tXP_9\tcomplete_unique_sequence_match"])
     groups = tsv(tmp_path / "groups.tsv",
-        "group_id\tqualifies\texclusion_reason",
-        ["OG1\ttrue\t", "OG2\ttrue\t", "OG3\tfalse\tmissing_one_or_both_species"])
-    return pred, mapping, reference, groups
+        "group_id\\tqualifies\\texclusion_reason",
+        ["OG1\\ttrue\\t", "OG2\\ttrue\\t", "OG3\\tfalse\\tmissing_one_or_both_species"])
+    query_reference = tsv(tmp_path / "query_reference.tsv",
+        "gene_id\\tfamily_id", ["queryA\\tOG1", "queryB\\tOG2"])
+    return pred, mapping, reference, groups, query_reference
 
 
 def test_per_group_and_micro_metrics_are_set_based(tmp_path):
