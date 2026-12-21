@@ -60,4 +60,4 @@ def test_report_generator_uses_manifest_metadata(tmp_path):
 def test_offline_catalog_fixture_is_self_contained():
     fixture = ROOT / ".test" / "fixture"
     assert (fixture / "Snakefile").is_file()
-    assert (fixture / "data" / "sequences.tsv").read_text().splitlines()) == 3
+    assert len((fixture / "data" / "sequences.tsv").read_text().splitlines()) == 3
