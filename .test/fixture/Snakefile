@@ -8,4 +8,4 @@ rule summarize:
     output:
         "results/summary.txt"
     shell:
-        "awk 'NR > 1 { n++ } END { print \"records=\" (n + 0) }' {input} > {output}"
+        "tail -n +2 {input} | wc -l | tr -d ' ' > {output}"
