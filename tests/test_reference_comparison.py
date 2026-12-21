@@ -1,0 +1,44 @@
+from __future__ import annotations
+import hashlib, json, sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "bin"))
+from compare_reference import compare, main, read_aliases
+
+def rows(items):
+    return [{"gene_id": g, "family_id": f} for g, f in items]
+
+def test_pair_metrics_and_denominators():
+    r = compare(rows([("g1","F1"),("g2","F2"),("g3","F3")]), rows([("g1","F1"),("g2","F2"),("g4","F4")]))
+    assert r["counts"]["true_positive_pairs"] == 2
+    assert r["counts"]["false_positive_pairs"] == r["counts"]["false_negative_pairs"] == 1
+    assert r["metrics"]["f1"] == 2/3
+
+def test_explicit_aliases_collapse_isoform_aliases():
+    r = compare(rows([("g.1","F"),("g.2","F")]), rows([("g","F")]), {"g.1":"g","g.2":"g"})
+    assert r["counts"]["predicted_pairs_total"] == 1
+    assert r["metrics"]["f1"] == 1.0
+
+def test_ambiguous_one_to_many_family_is_excluded_and_reported():
+    r = compare(rows([("g1","F1"),("g1","F2"),("g2","F3")]), rows([("g1","F1"),("g2","F3")]))
+    assert r["ambiguous_gene_ids"] == ["g1"]
+    assert r["counts"]["ambiguous_gene_ids_excluded"] == 1
+    assert r["counts"]["true_positive_pairs"] == 1
+
+def test_isoforms_preserved_without_opt_in():
+    r = compare(rows([("g.1","F"),("g.2","F")]), rows([("g","F")]))
+    assert r["counts"]["false_positive_pairs"] == 2
+    assert r["counts"]["false_negative_pairs"] == 1
+
+def test_conflicting_aliases_rejected(tmp_path):
+    p=tmp_path/"a.tsv"; p.write_text("alias\tcanonical_id\nx\ta\nx\tb\n")
+    try: read_aliases(p); assert False
+    except ValueError as e: assert "multiple canonical IDs" in str(e)
+
+def test_cli_checksum_and_json_output(tmp_path):
+    p=tmp_path/"p.tsv"; ref=tmp_path/"r.tsv"; out=tmp_path/"out.json"
+    p.write_text("gene_id\tfamily_id\ng1\tF1\n"); ref.write_text("gene_id\tfamily_id\ng1\tF1\n")
+    digest=hashlib.sha256(ref.read_bytes()).hexdigest()
+    assert main(["--predictions",str(p),"--reference",str(ref),"--reference-sha256",digest,"--output",str(out)]) == 0
+    assert json.loads(out.read_text())["metrics"]["f1"] == 1.0
+    assert main(["--predictions",str(p),"--reference",str(ref),"--reference-sha256","0"*64,"--output",str(out)]) == 2
