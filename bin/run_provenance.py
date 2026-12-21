@@ -65,7 +65,6 @@ def _assembly_accessions(value: Any) -> list[str]:
             for key, child in item.items():
                 if isinstance(child, str) and (
                     key.lower() in {"accession", "assembly_accession"}
-                    or key.lower().endswith("_accession")
                 ) and child.startswith(("GCA_", "GCF_")):
                     found.add(child)
                 else:
@@ -113,11 +112,21 @@ def write_download_record(
             continue
 
     accessions = _assembly_accessions(report_data)
-    resolved_accession = (
-        requested_accession
-        if requested_accession in accessions or not accessions
-        else accessions[0]
-    )
+    if requested_accession:
+        if accessions and requested_accession not in accessions:
+            raise ValueError(
+                "NCBI data_report.json assembly accession does not match the "
+                f"requested accession {requested_accession!r}: {accessions!r}"
+            )
+        resolved_accession = requested_accession
+    else:
+        if len(accessions) != 1:
+            raise ValueError(
+                "Taxon-based assembly discovery must resolve exactly one assembly; "
+                f"NCBI reported {len(accessions)} accessions: {accessions!r}. "
+                "Set an explicit assembly_accessions entry."
+            )
+        resolved_accession = accessions[0]
     record = {
         "download_started_at": download_started_at,
         "download_completed_at": download_completed_at,
