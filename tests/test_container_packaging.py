@@ -16,8 +16,8 @@ def test_container_recipes_pin_the_same_base_and_use_repository_dependencies():
     definition = (ROOT / "containers" / "reactr.def").read_text()
     assert f"FROM {BASE_IMAGE}" in dockerfile
     assert f"From: {BASE_IMAGE}" in definition
-    assert "environment.yaml" in dockerfile and "requirements-dev.txt" in dockerfile
-    assert "environment.yaml" in definition and "requirements-dev.txt" in definition
+    assert "workflow/envs/controller.yaml" in dockerfile and "dev/requirements-dev.txt" in dockerfile
+    assert "workflow/envs/controller.yaml" in definition and "dev/requirements-dev.txt" in definition
 
 
 def test_container_image_keeps_restricted_tools_and_external_databases_out():
@@ -44,7 +44,7 @@ def test_container_workflow_builds_and_runs_offline_validation():
 
 
 def test_container_environment_is_aligned_with_controller_runtime():
-    env = yaml.safe_load((ROOT / "environment.yaml").read_text())
+    env = yaml.safe_load((ROOT / "workflow/envs/controller.yaml").read_text())
     deps = {str(dep).split("=")[0]: str(dep) for dep in env["dependencies"] if isinstance(dep, str)}
     assert deps["python"] == "python=3.12.10"
     assert deps["snakemake"] == "snakemake=8.25.5"

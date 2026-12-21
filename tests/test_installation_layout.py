@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_controller_contains_run_rule_runtime_dependencies() -> None:
-    env = yaml.safe_load((ROOT / "environment.yaml").read_text())
+    env = yaml.safe_load((ROOT / "workflow/envs/controller.yaml").read_text())
     deps = env["dependencies"]
     names = {str(dep).split("=")[0] for dep in deps if isinstance(dep, str)}
     assert env["name"] == "reactr"
@@ -29,7 +29,7 @@ def test_shell_rule_environment_specs_are_pinned_and_cover_tools() -> None:
     env_dir = ROOT / "workflow" / "envs"
     expected = {"sequence.yaml", "annotation.yaml", "phylogeny.yaml", "crispr.yaml"}
     assert expected <= {path.name for path in env_dir.glob("*.yaml")}
-    parsed = {path.stem: yaml.safe_load(path.read_text()) for path in env_dir.glob("*.yaml")}
+    parsed = {path.stem: yaml.safe_load(path.read_text()) for path in env_dir.glob("*.yaml") if path.name in expected}
     for env in parsed.values():
         assert env["dependencies"]
         assert all(isinstance(dep, str) and "=" in dep for dep in env["dependencies"])
@@ -94,7 +94,9 @@ def test_run_rules_stay_in_controller_and_shell_rules_use_conda() -> None:
 
 
 def test_installer_bootstraps_conda_and_creates_rule_envs() -> None:
-    script = (ROOT / "setup.sh").read_text()
+    script = (ROOT / "scripts" / "setup.sh").read_text()
+    wrapper = (ROOT / "setup.sh").read_text()
+    assert "scripts/setup.sh" in wrapper
     assert "Miniforge3-" in script
     assert "Miniforge3-installer.sh" in script
     assert '"$CONDA_EXE" env update' in script
@@ -112,7 +114,7 @@ def test_installer_bootstraps_conda_and_creates_rule_envs() -> None:
 
 
 def test_development_and_runtime_snakemake_versions_match() -> None:
-    runtime = yaml.safe_load((ROOT / "environment.yaml").read_text())
+    runtime = yaml.safe_load((ROOT / "workflow/envs/controller.yaml").read_text())
     runtime_version = next(str(dep).split("=", 1)[1] for dep in runtime["dependencies"] if str(dep).startswith("snakemake="))
-    dev_version = next(line.split("==", 1)[1] for line in (ROOT / "requirements-dev.txt").read_text().splitlines() if line.startswith("snakemake=="))
+    dev_version = next(line.split("==", 1)[1] for line in (ROOT / "dev/requirements-dev.txt").read_text().splitlines() if line.startswith("snakemake=="))
     assert dev_version == runtime_version

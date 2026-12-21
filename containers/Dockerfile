@@ -12,11 +12,10 @@ ENV ENV_NAME=reactr \
     PYTHONUNBUFFERED=1
 
 WORKDIR /opt/reactr
-COPY --chown=$MAMBA_USER:$MAMBA_USER environment.yaml requirements-dev.txt ./
 COPY --chown=$MAMBA_USER:$MAMBA_USER . .
 
-RUN micromamba create --yes --name reactr --file environment.yaml \
-    && micromamba run --name reactr python -m pip install --no-cache-dir -r requirements-dev.txt \
+RUN micromamba create --yes --name reactr --file workflow/envs/controller.yaml \
+    && micromamba run --name reactr python -m pip install --no-cache-dir -r dev/requirements-dev.txt \
     && micromamba clean --all --yes
 
 USER $MAMBA_USER

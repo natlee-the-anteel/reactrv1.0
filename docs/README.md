@@ -33,6 +33,8 @@ Use this index to find the user guide and technical references.
 
 ## Development and release
 
+- [Repository layout](repository_layout.md) — root-level policy, compatibility entry points, and directory tree.
+
 - [Engineering review](engineering_audit.md) — current source-level findings and follow-up priorities.
 - [Release and citation](release_and_citation.md) — release checklist, citation metadata, and publication claims.
 - [Repository changelog](../CHANGELOG.md)

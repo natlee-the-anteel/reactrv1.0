@@ -45,12 +45,13 @@ The current main-branch fast validation, Linux install, and macOS install workfl
 | `workflow/` | Catalog entry point, Conda rule environments, configuration schema |
 | `modules/` | Query/domain analysis rules |
 | `LoadDatasets_modules/` | Assembly download, GFF3/CDS/proteome preparation, synteny, indexes, provenance |
-| `scripts/` | Combined-stage compatibility entry points and shared workflow helpers |
+| `scripts/` | Installer implementation, combined-stage compatibility entry points, and shared workflow helpers |
 | `bin/` | Configuration, parsing, safety, identifier, provenance, and report utilities |
 | `config/` | Catalog-facing config and user guide |
 | `profiles/` | Local and Slurm templates |
 | `tests/` | Offline regression tests and synthetic fixtures |
 | `docs/` | User and developer documentation |
+| `dev/` | Pinned development and validation dependencies |
 | `benchmarks/` | Empty results template pending measurements |
 
 The root `Snakefile` remains a compatibility route, while `workflow/Snakefile` is the catalog-facing recommended entry point. The catalog config is `config/config.yaml`; the root `config.yaml` is intentionally retained for legacy entry points. Those two production examples should remain byte-for-byte or structurally synchronized.
@@ -65,7 +66,7 @@ The root `Snakefile` remains a compatibility route, while `workflow/Snakefile` i
 
 ### Medium priority
 
-4. **Use the same Snakemake version for development validation and the supported runtime.** `environment.yaml` pins Snakemake 8.25.5, while `requirements-dev.txt` previously installed 9.14.8. Tests should exercise the engine version used by users, or an explicit compatibility matrix should test both.
+4. **Keep controller and rule environments distinct.** The controller manifest is `workflow/envs/controller.yaml`; focused shell-rule environments live alongside it in `workflow/envs/`. Keep their roles explicit and test the dependency boundaries.
 5. **Keep the JSON schema and custom validator in lockstep.** The previous schema required `taxon_ids` even though the custom validator accepts a target/base selector via accessions, and it described assembly accessions as optional despite their default requirement. The schema should express the same conditional contract as `bin/config_validation.py`.
 6. **Avoid repeated expensive setup work.** Pfam 39.0 is pinned and checksum-verified, but setup should call `hmmpress` only when one or more expected index files are absent or older than the HMM database. Preserve the ability to skip asset installation on shared HPC systems.
 7. **Consolidate duplicate offline CI.** The previous `test-fast.yml` and `test-offline.yml` both installed the same development dependencies and ran the full pytest suite on every push and pull request. A single fast-validation workflow can run lint, unit tests, configuration validation, catalog parsing, both fixtures, and upload diagnostics once.

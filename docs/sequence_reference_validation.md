@@ -1,6 +1,6 @@
 # Independent sequence and annotation mapping checks
 
-`bin/sequence_reference.py` compares predicted transcript/CDS/protein FASTA records with pinned independent references and checks protein → transcript → gene relationships in GFF3. It writes a JSON summary and a sibling `.exceptions.tsv` table. Biopython (already included in `requirements-dev.txt`) supplies the standard genetic-code translation.
+`bin/sequence_reference.py` compares predicted transcript/CDS/protein FASTA records with pinned independent references and checks protein → transcript → gene relationships in GFF3. It writes a JSON summary and a sibling `.exceptions.tsv` table. Biopython (already included in `dev/requirements-dev.txt`) supplies the standard genetic-code translation.
 
 ## Example
 

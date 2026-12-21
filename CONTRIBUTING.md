@@ -3,8 +3,8 @@
 ## Development setup
 1. Fork and clone the repository.
 2. Follow [installation](docs/installation.md).
-3. Install development dependencies with `python -m pip install -r requirements-dev.txt`.
-4. Run `python -m pytest -q`.
+3. Install development dependencies with `python -m pip install -r dev/requirements-dev.txt`.
+4. Run `bash -n setup.sh scripts/setup.sh` and `python -m pytest -q`.
 
 ## Workflow changes
 - Keep root `config.yaml`, `config/config.yaml`, and the schema synchronized.
