@@ -8,6 +8,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "bin"))
+import validate_reactr
 from validate_reactr import Runner, validate_report
 
 
@@ -99,3 +100,29 @@ def test_command_timeout_is_reported(tmp_path):
         assert (runner.out / "timeout.log").is_file()
     finally:
         runner.log.close()
+
+
+def test_warning_is_reported_as_warning(tmp_path):
+    runner = make_runner(tmp_path)
+    try:
+        runner.record("concern", "WARN", "non-fatal")
+        report = runner.reports("2026-01-01T00:00:00+00:00", 0.1)
+        assert report["overall_status"] == "WARN"
+        assert report["counts"]["WARN"] == 1
+    finally:
+        runner.log.close()
+
+
+@pytest.mark.parametrize(("status", "expected"), [("PASS", 0), ("FAIL", 1)])
+def test_cli_exit_code_reflects_required_check_failure(tmp_path, monkeypatch, status, expected):
+    root = tmp_path / "repo"
+    root.mkdir()
+    monkeypatch.setattr(
+        validate_reactr,
+        "run_quick",
+        lambda runner: runner.record("simulated", status, "test result"),
+    )
+    result = validate_reactr.main([
+        "--repo-root", str(root), "--output-dir", str(tmp_path / "reports")
+    ])
+    assert result == expected
