@@ -2,6 +2,7 @@
 # Purpose: GFF3 filtering, format conversion, and preparation for MCScanX
 
 rule filter_gff:
+    conda: "workflow/envs/sequence.yaml"
     """Keep gene, CDS, and supported RNA transcript hierarchy features."""
     input: config["annotation_group"]
     output: config["filtered_group"]
@@ -9,6 +10,7 @@ rule filter_gff:
         "awk '$3==\"gene\" || $3==\"CDS\" || tolower($3) ~ /^(mrna|transcript|ncrna|lncrna|rrna|trna|snrna|snorna|scrna|mirna|pseudogenic_transcript)$/' {input} > {output}"
 
 rule gff_to_bed:
+    conda: "workflow/envs/sequence.yaml"
     """Convert filtered GFF3 to BED format (gene features only)."""
     input: config["filtered_group"]
     output: config["bed_group"]
@@ -21,6 +23,7 @@ rule gff_to_bed:
     '''
 
 rule parse_gff:
+    conda: "workflow/envs/sequence.yaml"
     """Create species-scoped MCScanX coordinates and a reversible ID map."""
     input:
         gff=config["filtered_group"],
@@ -118,6 +121,7 @@ rule parse_gff:
         id_map.write(output.mapping)
 
 rule merge_gff:
+    conda: "workflow/envs/sequence.yaml"
     """Merge target and base GFF files for combined MCScanX analysis."""
     input:
         target=config["filtered_target_gff"],
