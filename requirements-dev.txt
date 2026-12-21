@@ -4,4 +4,4 @@ pytest==9.2.0
 biopython==1.89
 PyYAML==6.0.3
 ruff==0.14.10
-snakemake-minimal==9.14.8
+snakemake==9.14.8
