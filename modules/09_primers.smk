@@ -12,9 +12,9 @@ rule design_primers_per_domain:
         ptype="|".join(["cloning", "validation", "qpcr"])
     params:
         product_ranges={
-            "qpcr":"80-150",
-            "validation":"300-800",
-            "cloning":"700-1500"
+            "qpcr": config["thresholds"]["primers"]["qpcr_product_size"],
+            "validation": config["thresholds"]["primers"]["validation_product_size"],
+            "cloning": config["thresholds"]["primers"]["cloning_product_size"]
         }
     run:
         import os
@@ -42,12 +42,12 @@ rule design_primers_per_domain:
                 f"SEQUENCE_ID={seq_id}",
                 f"SEQUENCE_TEMPLATE={sequence}",
                 "PRIMER_TASK=generic",
-                "PRIMER_OPT_SIZE=20",
-                "PRIMER_MIN_SIZE=18",
-                "PRIMER_MAX_SIZE=25",
-                "PRIMER_MIN_TM=57.0",
-                "PRIMER_OPT_TM=60.0",
-                "PRIMER_MAX_TM=63.0",
+                f"PRIMER_OPT_SIZE={config['thresholds']['primers']['optimal_size']}",
+                f"PRIMER_MIN_SIZE={config['thresholds']['primers']['min_size']}",
+                f"PRIMER_MAX_SIZE={config['thresholds']['primers']['max_size']}",
+                f"PRIMER_MIN_TM={config['thresholds']['primers']['min_tm']}",
+                f"PRIMER_OPT_TM={config['thresholds']['primers']['optimal_tm']}",
+                f"PRIMER_MAX_TM={config['thresholds']['primers']['max_tm']}",
                 f"PRIMER_PRODUCT_SIZE_RANGE={product_range}",
                 "P3_FILE_FLAG=0",
                 "PRIMER_EXPLAIN_FLAG=1",
@@ -120,7 +120,7 @@ rule primersearch:
     output:
         report = config["primersearch_sim"]
     params:
-        mismatch = 0,       # max mismatches allowed
+        mismatch = config["thresholds"]["primers"]["search_max_mismatches"]
     shell:
         """
         primersearch -seqall {input.genome} \
