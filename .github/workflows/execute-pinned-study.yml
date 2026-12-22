@@ -30,27 +30,33 @@ jobs:
 
     steps:
       - name: Check out exact source revision
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+        uses: actions/checkout@v7
 
       - name: Install system utilities
         run: |
           sudo apt-get update
           sudo apt-get install --yes build-essential curl unzip zstd
 
-      - name: Cache Conda packages and pinned external assets
-        uses: actions/cache@v4
+      - name: Cache Conda packages and environments
+        uses: actions/cache@v6
         with:
           path: |
             ~/miniforge3/pkgs
-            preset/pfam
+            ~/miniforge3/envs
+            .snakemake/conda
+          key: reactr-conda-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workflow/envs/controller.yaml', 'workflow/envs/*.yaml', 'dev/requirements-dev.txt') }}
+          restore-keys: |
+            reactr-conda-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Cache external bioinformatics assets
+        uses: actions/cache@v6
+        with:
+          path: |
             preset/FlashFry.jar
             preset/MCScanX
             preset/duplicate_gene_classifier
-          key: reactr-study-linux-${{ hashFiles('workflow/envs/**/*.yaml', 'scripts/setup.sh') }}-pfam39-mcscanx8028209
-          restore-keys: |
-            reactr-study-linux-
+            preset/pfam
+          key: reactr-assets-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workflow/envs/controller.yaml', 'workflow/envs/*.yaml', 'setup.sh', 'scripts/setup.sh', 'dev/requirements-dev.txt') }}
 
       - name: Record runner capacity before installation
         run: |
