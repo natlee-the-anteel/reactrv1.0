@@ -131,3 +131,22 @@ def test_fasta_writer_preserves_id_and_phase_metadata(tmp_path):
     write_fasta([record], output)
     assert read_fasta(output) == {"prot": "ATG"}
     assert "initial_phase=0" in output.read_text()
+
+ 
+def test_mixed_strand_is_strict_by_default_and_quarantined_when_requested(tmp_path):
+    gff = tmp_path / "mixed.gff3"
+    write_gff(gff, [
+        cds("chr1", 1, 3, "+", 0, "Parent=rna;protein_id=bad"),
+        cds("chr1", 4, 6, "-", 0, "Parent=rna;protein_id=bad"),
+        cds("chr1", 7, 9, "+", 0, "Parent=other;protein_id=good"),
+    ])
+    genome = {"chr1": "ATGAAATTT"}
+    with pytest.raises(ValueError, match="inconsistent strand"):
+        reconstruct_cds_records(genome, gff)
+    conflicts = []
+    records = reconstruct_cds_records(genome, gff, strand_conflicts=conflicts)
+    assert [(r.identifier, r.sequence) for r in records] == [("good", "TTT")]
+    assert len(conflicts) == 1
+    assert conflicts[0]["identifier"] == "bad"
+    assert conflicts[0]["strands"] == ["+", "-"]
+    assert len(conflicts[0]["features"]) == 2
