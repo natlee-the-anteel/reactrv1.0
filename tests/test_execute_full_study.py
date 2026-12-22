@@ -1,8 +1,9 @@
-"""Offline tests for the full-study runner's fail-closed prerequisite gate."""
+"""Offline regression tests for the pinned full-study runner and Snakemake rules."""
 import importlib.util
 from pathlib import Path
 
-SCRIPT = Path(__file__).parents[1] / "study" / "scripts" / "execute_full_study.py"
+ROOT = Path(__file__).parents[1]
+SCRIPT = ROOT / "study" / "scripts" / "execute_full_study.py"
 SPEC = importlib.util.spec_from_file_location("execute_full_study", SCRIPT)
 MODULE = importlib.util.module_from_spec(SPEC)
 assert SPEC and SPEC.loader
@@ -22,7 +23,7 @@ def test_runner_requires_all_frozen_biological_inputs(tmp_path):
 
 def test_sha256_is_stable_for_identical_bytes(tmp_path):
     path = tmp_path / "frozen-input.txt"
-    path.write_bytes(b"frozen biological input\n")
+    path.write_bytes(b"frozen biological input\\n")
     assert MODULE.sha256(path) == MODULE.sha256(path)
     assert len(MODULE.sha256(path)) == 64
 
@@ -43,16 +44,23 @@ def test_runner_uses_pinned_config_and_rule_conda_environments():
 
 
 def test_workflow_records_datasets_version_from_reactr_environment():
-    workflow = (Path(__file__).parents[1] / ".github" / "workflows" / "execute-pinned-study.yml").read_text()
+    workflow = (ROOT / ".github" / "workflows" / "execute-pinned-study.yml").read_text()
     assert "conda run --name reactr datasets version" in workflow
     assert "          datasets version >" not in workflow
 
-    
-def test_pinned_study_workflow_installs_pytest_before_quick_validation():
-    workflow = (Path(__file__).parents[1] / ".github" / "workflows" / "execute-pinned-study.yml").read_text()
+
+def test_pinned_study_workflow_installs_pytest_before_execution():
+    workflow = (ROOT / ".github" / "workflows" / "execute-pinned-study.yml").read_text()
     install = "conda run --name reactr python -m pip install pytest==9.2.0"
     assert install in workflow
     assert workflow.index(install) < workflow.index("study/scripts/execute_full_study.py")
+
+
+def test_crispr_shell_command_avoids_snakefile_format_braces():
+    rule = (ROOT / "modules" / "12_crispr.smk").read_text()
+    assert "json.dumps(dict(schema_version=" in rule
+    assert "json.dumps({'schema_version':" not in rule
+
 
 def test_runner_exposes_repository_preset_assets_in_isolated_workdir(tmp_path):
     root = tmp_path / "repository"
