@@ -182,7 +182,7 @@ def execute(args: argparse.Namespace) -> int:
         common = ["snakemake", "--snakefile", str(snakefile), "--directory", str(work_dir),
                   "--configfile", str(config), "--use-conda", "--conda-frontend", "mamba",
                   "--cores", str(args.cores), "--printshellcmds"]
-        dry_run = run_command(common + ["--dry-run"], cwd=root,
+        dry_run = run_command(common + ["--dry-run", "all"], cwd=root,
                               log_prefix=log_dir / "snakemake-dry-run", env=workflow_env)
         manifest["commands"].append(dry_run)
         manifest["stages"].append({"name": "snakemake_dry_run",
@@ -195,7 +195,7 @@ def execute(args: argparse.Namespace) -> int:
             manifest["status"] = "blocked"
             return 2
 
-        real_run = run_command(common + ["--rerun-incomplete"], cwd=root,
+        real_run = run_command(common + ["--rerun-incomplete", "all"], cwd=root,
                                log_prefix=log_dir / "snakemake-full-run", env=workflow_env)
         manifest["commands"].append(real_run)
         manifest["stages"].append({"name": "full_two_species_workflow",
@@ -205,7 +205,7 @@ def execute(args: argparse.Namespace) -> int:
                 "stage": "full_two_species_workflow",
                 "reason": "Snakemake returned a non-zero exit code; inspect preserved logs and resume command.",
                 "exit_code": real_run["exit_code"],
-                "resume_command": shlex.join(common + ["--rerun-incomplete"]),
+                "resume_command": shlex.join(common + ["--rerun-incomplete", "all"]),
                 "stdout": real_run["stdout"], "stderr": real_run["stderr"],
             })
             manifest["status"] = "failed"
