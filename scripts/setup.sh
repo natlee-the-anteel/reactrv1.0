@@ -106,16 +106,32 @@ if [[ "${REACTR_INSTALL_ASSETS:-1}" == "1" ]]; then
         download_pfam_file() {
             local filename="$1"
             local destination="$2"
-            if curl --fail --location --retry 2 --retry-all-errors \
-                "$PFAM_BASE/$filename" --output "$destination"; then
+            local resumable="${3:-0}"
+            local curl_args=(
+                --fail --location
+                --retry 5 --retry-all-errors --retry-delay 10
+                --connect-timeout 30
+            )
+            # Resume interrupted transfers only against the same origin. A
+            # partial from EBI must never be appended to bytes from the mirror.
+            if [[ "$resumable" == "1" ]]; then
+                curl_args+=(--continue-at -)
+            fi
+            if curl "${curl_args[@]}" "$PFAM_BASE/$filename" --output "$destination"; then
                 return 0
             fi
             log "EBI download unavailable; retrying Pfam $PFAM_VERSION from the FUNET mirror"
-            curl --fail --location --retry 3 --retry-all-errors \
-                "$PFAM_MIRROR_BASE/$filename" --output "$destination"
+            rm -f "$destination"
+            if curl "${curl_args[@]}" "$PFAM_MIRROR_BASE/$filename" --output "$destination"; then
+                return 0
+            fi
+            # Do not leave a mirror-specific partial behind: a later installer
+            # invocation starts cleanly from EBI rather than resuming cross-host.
+            rm -f "$destination"
+            return 1
         }
         download_pfam_file "md5_checksums" "$TMP_SUM"
-        download_pfam_file "Pfam-A.hmm.gz" "$TMP_GZ"
+        download_pfam_file "Pfam-A.hmm.gz" "$TMP_GZ" "1"
         EXPECTED="$(awk '$2 == "Pfam-A.hmm.gz" || $2 == "*Pfam-A.hmm.gz" {print $1; exit}' "$TMP_SUM")"
         [[ -n "$EXPECTED" ]] || fail "Pfam checksum manifest has no Pfam-A.hmm.gz entry."
         if command -v md5sum >/dev/null 2>&1; then
