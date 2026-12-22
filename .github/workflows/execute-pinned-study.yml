@@ -118,6 +118,9 @@ jobs:
           df -h > study/runs/full/ci-environment/disk-before-run.txt
           free -h > study/runs/full/ci-environment/memory-before-run.txt
 
+      - name: Install pinned validation test dependency
+        run: conda run --name reactr python -m pip install pytest==9.2.0
+
       - name: Execute the full pinned two-species study
         id: study
         continue-on-error: true
