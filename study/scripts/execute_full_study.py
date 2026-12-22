@@ -41,6 +41,12 @@ def run_command(command: list[str], *, cwd: Path, log_prefix: Path,
     stdout_path.parent.mkdir(parents=True, exist_ok=True)
     stdout_path.write_text(completed.stdout, encoding="utf-8")
     stderr_path.write_text(completed.stderr, encoding="utf-8")
+    if completed.returncode != 0:
+        # Surface bounded diagnostics in CI without requiring a multi-GB archive.
+        print(f"Command failed ({completed.returncode}): {shlex.join(command)}", file=sys.stderr, flush=True)
+        for label, output in (("stdout", completed.stdout), ("stderr", completed.stderr)):
+            tail = "\n".join(output.splitlines()[-80:])
+            print(f"--- {label} (last 80 lines) ---\n{tail[-16000:]}", file=sys.stderr, flush=True)
     return {
         "command": shlex.join(command),
         "started_at_utc": started,
