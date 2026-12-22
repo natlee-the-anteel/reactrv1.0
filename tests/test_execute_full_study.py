@@ -46,3 +46,10 @@ def test_workflow_records_datasets_version_from_reactr_environment():
     workflow = (Path(__file__).parents[1] / ".github" / "workflows" / "execute-pinned-study.yml").read_text()
     assert "conda run --name reactr datasets version" in workflow
     assert "          datasets version >" not in workflow
+
+    
+def test_pinned_study_workflow_installs_pytest_before_quick_validation():
+    workflow = (Path(__file__).parents[1] / ".github" / "workflows" / "execute-pinned-study.yml").read_text()
+    install = "conda run --name reactr python -m pip install pytest==9.2.0"
+    assert install in workflow
+    assert workflow.index(install) < workflow.index("study/scripts/execute_full_study.py")
