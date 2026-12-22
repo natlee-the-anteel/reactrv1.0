@@ -29,7 +29,7 @@ def _write_reconstructed_cds(genome_fasta, gff_path, output_path):
     write_fasta(records, output_path)
     report = Path(str(output_path) + ".strand-conflicts.json")
     report.write_text(json.dumps({"excluded_count": len(conflicts), "excluded": conflicts},
-                                 indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+                                 indent=2, sort_keys=True) + "\n", encoding="utf-8")
     if conflicts:
         warnings.warn(f"Excluded {len(conflicts)} ambiguous-strand CDS records; see {report}",
                       RuntimeWarning)
