@@ -37,5 +37,5 @@ rule discover_and_score_grna:
             --database {params.db_prefix} \
             --scoringMetrics doench2014ontarget,hsu2013,dangerous
 
-        python -c "import json,pathlib; pathlib.Path('{output.status}').write_text(json.dumps({'schema_version':'1.0.0','design_type':'gRNA','status':'in_silico_prediction','experimentally_validated':False,'interpretation':'Computational candidates only; scoring does not establish wet-lab efficacy.'},indent=2)+'\\n')"
+        python -c "import json,pathlib; pathlib.Path('{output.status}').write_text(json.dumps({{'schema_version':'1.0.0','design_type':'gRNA','status':'in_silico_prediction','experimentally_validated':False,'interpretation':'Computational candidates only; scoring does not establish wet-lab efficacy.'}},indent=2)+'\\n')"
         """
