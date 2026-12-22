@@ -65,6 +65,17 @@ def write_json(path: Path, payload: dict[str, Any]) -> None:
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def link_external_assets(root: Path, work_dir: Path) -> None:
+    """Expose checkout-pinned external assets inside the isolated workflow directory."""
+    preset_dir = root / "preset"
+    if not preset_dir.is_dir():
+        raise FileNotFoundError(f"Required external asset directory is missing: {preset_dir}")
+    preset_link = work_dir / "preset"
+    if preset_link.exists() or preset_link.is_symlink():
+        raise FileExistsError(f"Workflow asset path already exists: {preset_link}")
+    preset_link.symlink_to(preset_dir, target_is_directory=True)
+
+
 def execute(args: argparse.Namespace) -> int:
     root = args.repo_root.resolve()
     run_root = args.run_root.resolve()
@@ -172,6 +183,10 @@ def execute(args: argparse.Namespace) -> int:
         # A clean, dedicated work directory isolates all workflow products from the checkout.
         work_dir = run_dir / "work"
         work_dir.mkdir()
+        # Snakemake resolves config paths relative to --directory. Keep workflow
+        # products isolated while making verified checkout assets available at
+        # their unchanged, repository-relative paths.
+        link_external_assets(root, work_dir)
         snakefile = root / "workflow/Snakefile"
         # Force the generated study config through the same selector used by
         # the root Snakefile, and activate each rule's pinned Conda environment.
