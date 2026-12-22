@@ -114,7 +114,7 @@ jobs:
           conda list --name reactr --explicit > study/runs/full/ci-environment/conda-explicit.txt
           conda run --name reactr python --version > study/runs/full/ci-environment/python-version.txt
           conda run --name reactr snakemake --version > study/runs/full/ci-environment/snakemake-version.txt
-          datasets version > study/runs/full/ci-environment/datasets-version.txt
+          conda run --name reactr datasets version > study/runs/full/ci-environment/datasets-version.txt
           df -h > study/runs/full/ci-environment/disk-before-run.txt
           free -h > study/runs/full/ci-environment/memory-before-run.txt
 

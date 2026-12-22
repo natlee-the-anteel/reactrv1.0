@@ -40,3 +40,9 @@ def test_runner_uses_pinned_config_and_rule_conda_environments():
     source = inspect.getsource(MODULE.execute)
     assert 'workflow_env["REACTR_CONFIG_FILE"] = str(config.resolve())' in source
     assert '"--use-conda", "--conda-frontend", "mamba"' in source
+
+
+def test_workflow_records_datasets_version_from_reactr_environment():
+    workflow = (Path(__file__).parents[1] / ".github" / "workflows" / "execute-pinned-study.yml").read_text()
+    assert "conda run --name reactr datasets version" in workflow
+    assert "          datasets version >" not in workflow
