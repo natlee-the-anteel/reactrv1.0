@@ -34,22 +34,31 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install system utilities
+      - name: Install missing system utilities
         run: |
-          sudo apt-get update
-          sudo apt-get install --yes build-essential curl unzip zstd
+          missing=()
+          for tool in gcc make curl unzip zstd; do
+            command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
+          done
+          if (( ${#missing[@]} > 0 )); then
+            sudo apt-get update
+            sudo apt-get install --yes build-essential curl unzip zstd
+          fi
 
       - name: Cache Conda packages and pinned external assets
         uses: actions/cache@v4
         with:
           path: |
             ~/miniforge3/pkgs
+            ~/miniforge3/envs
+            .snakemake/conda
             preset/pfam
             preset/FlashFry.jar
             preset/MCScanX
             preset/duplicate_gene_classifier
-          key: reactr-study-linux-${{ hashFiles('workflow/envs/**/*.yaml', 'scripts/setup.sh') }}-pfam39-mcscanx8028209
+          key: reactr-study-linux-v2-${{ hashFiles('workflow/envs/**/*.yaml', 'scripts/setup.sh') }}-pfam39-mcscanx8028209
           restore-keys: |
+            reactr-study-linux-v2-
             reactr-study-linux-
 
       - name: Record runner capacity before installation
