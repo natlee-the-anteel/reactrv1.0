@@ -125,3 +125,8 @@ def test_development_and_runtime_snakemake_versions_match() -> None:
     runtime_version = next(str(dep).split("=", 1)[1] for dep in runtime["dependencies"] if str(dep).startswith("snakemake="))
     dev_version = next(line.split("==", 1)[1] for line in (ROOT / "dev/requirements-dev.txt").read_text().splitlines() if line.startswith("snakemake=="))
     assert dev_version == runtime_version
+
+def test_crispr_shell_json_literal_is_escaped_for_snakemake() -> None:
+    source = (ROOT / "modules" / "12_crispr.smk").read_text()
+    assert "json.dumps({{'schema_version':'1.0.0'" in source
+    assert "json.dumps({'schema_version':'1.0.0'" not in source
