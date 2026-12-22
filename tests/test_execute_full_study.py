@@ -53,3 +53,32 @@ def test_pinned_study_workflow_installs_pytest_before_quick_validation():
     install = "conda run --name reactr python -m pip install pytest==9.2.0"
     assert install in workflow
     assert workflow.index(install) < workflow.index("study/scripts/execute_full_study.py")
+
+def test_runner_exposes_repository_preset_assets_in_isolated_workdir(tmp_path):
+    root = tmp_path / "repository"
+    preset = root / "preset"
+    preset.mkdir(parents=True)
+    (preset / "pfam").mkdir()
+    (preset / "pfam" / "Pfam-A.hmm").write_text("pinned database")
+
+    work_dir = tmp_path / "run" / "work"
+    work_dir.mkdir(parents=True)
+    MODULE.link_external_assets(root, work_dir)
+
+    assert (work_dir / "preset").is_symlink()
+    assert (work_dir / "preset").resolve() == preset.resolve()
+    assert (work_dir / "preset" / "pfam" / "Pfam-A.hmm").read_text() == "pinned database"
+
+
+def test_runner_fails_clearly_when_repository_preset_assets_are_missing(tmp_path):
+    root = tmp_path / "repository"
+    root.mkdir()
+    work_dir = tmp_path / "run" / "work"
+    work_dir.mkdir(parents=True)
+
+    try:
+        MODULE.link_external_assets(root, work_dir)
+    except FileNotFoundError as exc:
+        assert "Required external asset directory is missing" in str(exc)
+    else:
+        raise AssertionError("Missing preset directory must block the full study")
