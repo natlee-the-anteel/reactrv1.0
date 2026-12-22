@@ -211,6 +211,19 @@ def execute(args: argparse.Namespace) -> int:
             manifest["status"] = "failed"
             return 1
 
+        # A zero exit code alone can also mean Snakemake scheduled no work.
+        # The aggregation target requires this report in the isolated workdir.
+        qc_report = work_dir / "output/gene_model_qc.json"
+        if not qc_report.is_file() or qc_report.stat().st_size == 0:
+            manifest["blockers"].append({
+                "stage": "workflow_output_check",
+                "reason": "Full workflow returned success without a nonempty gene model QC report.",
+                "missing_or_empty": str(qc_report),
+            })
+            manifest["stages"].append({"name": "workflow_output_check", "status": "failed"})
+            manifest["status"] = "failed"
+            return 1
+        manifest["stages"].append({"name": "workflow_output_check", "status": "passed"})
         manifest["status"] = "completed"
         manifest["outputs"] = {"workflow_work_directory": str(work_dir)}
         return 0
