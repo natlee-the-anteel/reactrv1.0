@@ -36,7 +36,7 @@ rule extract_filtered_target_hits:
 
         # Build BLAST DB if needed.
         if not os.path.exists(f"{params.db_prefix}.pin"):
-            shell(f"makeblastdb -in {input.db} -dbtype prot -out {params.db_prefix} -num_threads {threads}")
+            shell(f"makeblastdb -in {input.db} -dbtype prot -out {params.db_prefix}")
 
         # Run the genuine submitted-query vs target-proteome BLASTP search.
         shell(
@@ -56,7 +56,7 @@ rule extract_filtered_target_hits:
             for line in f:
                 if not line.strip():
                     continue
-                cols = line.rstrip("\\r\\n").split("\\t")
+                cols = line.rstrip("\r\n").split("\t")
                 qid, sid = cols[0], cols[1]
                 identity = float(cols[2])
                 evalue = float(cols[10])
@@ -116,7 +116,7 @@ rule extract_filtered_target_hits:
         # Preserve the genuine BLAST rows (not synthesized rows) for downstream hit-ID extraction.
         with open(output.target_blast, "w") as out_tsv:
             for columns in selected_rows:
-                out_tsv.write("\\t".join(columns) + "\\n")
+                out_tsv.write("\t".join(columns) + "\n")
 
 
 rule blastp_base:
@@ -138,7 +138,7 @@ rule blastp_base:
     shell:
         """
         if [ ! -f {params.db_name}.pin ]; then
-            makeblastdb -in {input.db} -dbtype prot -out {params.db_name} -num_threads {threads}
+            makeblastdb -in {input.db} -dbtype prot -out {params.db_name} 
         fi
         blastp -query {input.query} -db {params.db_name} -out {output.out} -outfmt 6 -evalue {params.evalue} -max_target_seqs {params.max_target_seqs} -num_threads {threads}
         """
