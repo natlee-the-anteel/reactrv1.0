@@ -25,11 +25,20 @@ def _write_reconstructed_cds(genome_fasta, gff_path, output_path):
     import warnings
 
     conflicts = []
-    records = reconstruct_cds_records(genome, gff_path, strand_conflicts=conflicts)
+    coordinate_conflicts = []
+    records = reconstruct_cds_records(genome, gff_path, strand_conflicts=conflicts,
+                                      coordinate_conflicts=coordinate_conflicts)
     write_fasta(records, output_path)
     conflict_path = Path(str(output_path) + ".strand-conflicts.json")
     conflict_path.write_text(json.dumps({"excluded_count": len(conflicts), "excluded": conflicts},
                                  indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    coordinate_path = Path(str(output_path) + ".coordinate-conflicts.json")
+    coordinate_path.write_text(json.dumps({"excluded_count": len(coordinate_conflicts),
+                                           "excluded": coordinate_conflicts},
+                                          indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    if coordinate_conflicts:
+        warnings.warn(f"Excluded {len(coordinate_conflicts)} out-of-bounds CDS records; see {coordinate_path}",
+                      RuntimeWarning)
     if conflicts:
         warnings.warn(f"Excluded {len(conflicts)} ambiguous-strand CDS records; see {conflict_path}",
                       RuntimeWarning)
@@ -48,7 +57,8 @@ rule extract_group_cds:
         annotation=config["annotation_group"]
     output:
         cds=config["cds_group"],
-        strand_report=config["cds_group"] + ".strand-conflicts.json"
+        strand_report=config["cds_group"] + ".strand-conflicts.json",
+        coordinate_report=config["cds_group"] + ".coordinate-conflicts.json"
     run:
         _write_reconstructed_cds(input.genome, input.annotation, output.cds)
 
@@ -60,7 +70,8 @@ rule extract_all_cds:
         gff_file=config["filtered_target"]
     output:
         config["target_cds"],
-        config["target_cds"] + ".strand-conflicts.json"
+        config["target_cds"] + ".strand-conflicts.json",
+        config["target_cds"] + ".coordinate-conflicts.json"
     run:
         _write_reconstructed_cds(input.genome_fasta, input.gff_file, output[0])
 
@@ -72,6 +83,7 @@ rule extract_all_base_cds:
         gff_file=config["filtered_based"]
     output:
         config["base_cds"],
-        config["base_cds"] + ".strand-conflicts.json"
+        config["base_cds"] + ".strand-conflicts.json",
+        config["base_cds"] + ".coordinate-conflicts.json"
     run:
         _write_reconstructed_cds(input.genome_fasta, input.gff_file, output[0])

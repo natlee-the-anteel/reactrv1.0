@@ -118,6 +118,7 @@ def _has_known_phase_exception(features: Iterable[CDSFeature]) -> bool:
 def reconstruct_cds_records(
     genome: Mapping[str, str], gff3_path: str | Path,
     *, strand_conflicts: list[dict] | None = None,
+    coordinate_conflicts: list[dict] | None = None,
 ) -> list[CDSRecord]:
     """Reconstruct CDS features in transcript 5'->3' order.
 
@@ -161,6 +162,21 @@ def reconstruct_cds_records(
             )
 
         reference = genome[seqid].upper()
+        out_of_bounds = [f for f in ordered if f.end > len(reference)]
+        if out_of_bounds and coordinate_conflicts is not None:
+            # Exclude the entire CDS, never truncate or infer a circular wrap.
+            coordinate_conflicts.append({
+                "identifier": identifier,
+                "reason": "coordinates exceed reference length",
+                "seqid": seqid,
+                "reference_length": len(reference),
+                "features": [
+                    {"seqid": f.seqid, "start": f.start, "end": f.end,
+                     "strand": f.strand, "line_number": f.line_number}
+                    for f in ordered
+                ],
+            })
+            continue
         initial_phase = ordered[0].phase
         phase_exception = _has_known_phase_exception(ordered)
         fragments: list[str] = []
