@@ -116,7 +116,8 @@ def _has_known_phase_exception(features: Iterable[CDSFeature]) -> bool:
 
 
 def reconstruct_cds_records(
-    genome: Mapping[str, str], gff3_path: str | Path
+    genome: Mapping[str, str], gff3_path: str | Path,
+    *, strand_conflicts: list[dict] | None = None,
 ) -> list[CDSRecord]:
     """Reconstruct CDS features in transcript 5'->3' order.
 
@@ -136,7 +137,20 @@ def reconstruct_cds_records(
                 "trans-spliced ordering must be resolved explicitly"
             )
         if len(strands) != 1:
-            raise ValueError(f"CDS {identifier!r} has inconsistent strand values")
+            if strand_conflicts is None:
+                raise ValueError(f"CDS {identifier!r} has inconsistent strand values")
+            # Do not invent a strand or emit a potentially chimeric sequence.
+            strand_conflicts.append({
+                "identifier": identifier,
+                "reason": "inconsistent strand values",
+                "strands": sorted(strands),
+                "features": [
+                    {"seqid": f.seqid, "start": f.start, "end": f.end,
+                     "strand": f.strand, "line_number": f.line_number}
+                    for f in features
+                ],
+            })
+            continue
         seqid, strand = next(iter(seqids)), next(iter(strands))
         ordered = sorted(features, key=lambda item: item.start, reverse=(strand == "-"))
         if seqid not in genome:
