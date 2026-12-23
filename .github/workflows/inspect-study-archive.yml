@@ -21,10 +21,10 @@ permissions:
   contents: write
 
 concurrency:
-  # Older runs used one global lock and can block a corrected retry for up to
-  # the 120-minute job timeout. Serialize retries per ref, not across refs.
+  # A newer commit on the same PR branch supersedes an older archive analysis.
+  # Each run is deterministic from the pinned run archive and exact source SHA.
   group: reactr-archive-inspection-${{ github.head_ref || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   inspect:
