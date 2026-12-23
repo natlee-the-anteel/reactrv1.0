@@ -20,7 +20,7 @@ on:
         description: "Prior archive-inspection run ID with a partial artifact to resume; set empty for a clean source-release run"
         required: false
         type: string
-        default: "51463630668"
+        default: "51465623305"
 
 permissions:
   actions: read
@@ -40,7 +40,7 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       STUDY_RUN_ID: ${{ inputs.study_run_id || '51241420309' }}
       RUN_ATTEMPT: ${{ inputs.run_attempt || '1' }}
-      REUSE_PRIOR_INSPECTION_RUN_ID: ${{ github.event_name == 'pull_request' && '51463630668' || inputs.reuse_inspection_run_id }}
+      REUSE_PRIOR_INSPECTION_RUN_ID: ${{ github.event_name == 'pull_request' && '51465623305' || inputs.reuse_inspection_run_id }}
     steps:
       - name: Check out inspection code
         uses: actions/checkout@v7
