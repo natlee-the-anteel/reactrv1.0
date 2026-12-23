@@ -302,9 +302,19 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "full_run_stdout": stdout_path.name,
         "full_run_stderr": stderr_path.name,
     }
+    complete_job_count = (
+        isinstance(steps.get("completed_steps"), int)
+        and isinstance(steps.get("scheduled_steps"), int)
+        and steps["scheduled_steps"] > 0
+        and steps["completed_steps"] == steps["scheduled_steps"]
+    )
     record = {
         "schema_version": "1.0.0",
-        "status": "completed" if exit_status == 0 else "failed",
+        "status": (
+            "completed" if exit_status == 0 and complete_job_count
+            else "failed" if exit_status != 0
+            else "incomplete_job_count"
+        ),
         "exit_status": exit_status,
         "workload_id": workload["id"],
         "replicate": args.replicate,
@@ -332,6 +342,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "inputs": stage_inputs,
         "stage_manifest_sha256": sha256(stage_manifest_path),
         "stage_source_commit": staged_manifest.get("source_run", {}).get("source_commit"),
+        "job_count_complete": complete_job_count,
         "repo_commit": command_version(["git", "rev-parse", "HEAD"]),
         "cache_state": {
             "conda_cache_hit": os.environ.get("CONDA_CACHE_HIT"),
