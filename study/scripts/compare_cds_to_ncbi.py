@@ -80,17 +80,19 @@ def fasta(path: Path) -> tuple[dict[str, str], set[str], int]:
     return records, duplicates, count
 
 
+OPTIONAL_ALIAS_COLUMNS = ("reference_gff_transcript_id",)
+
 def aliases(path: Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8-sig") as handle:
-        reader = csv.DictReader(handle, delimiter="\t")
+        reader = csv.DictReader(handle, delimiter="\\t")
         if reader.fieldnames is None or not set(ALIAS_COLUMNS).issubset(reader.fieldnames):
             raise ValueError("alias TSV must contain columns: " + ", ".join(ALIAS_COLUMNS))
-        rows = [{key: (row.get(key) or "").strip() for key in ALIAS_COLUMNS}
+        columns = (*ALIAS_COLUMNS, *OPTIONAL_ALIAS_COLUMNS)
+        rows = [{key: (row.get(key) or "").strip() for key in columns}
                 for row in reader]
     if not rows:
         raise ValueError("alias TSV contains no mapping rows")
     return rows
-
 
 def parse_gff3(path: Path) -> tuple[dict[str, set[str]], set[str]]:
     parents: dict[str, set[str]] = defaultdict(set)
@@ -197,8 +199,8 @@ def compare_species(label: str, prediction_path: Path, ref_cds_path: Path,
             rna_id, gene_id = row["reference_rna_id"], row["reference_gene_id"]
             result["rna_present"] = (rna_id in ref_rna) if rna_id else None
             result["gene_present_in_gff3"] = (gene_id in gff_ids) if gene_id else None
-            result["transcript_parent_gene_match"] = (
-                gene_id in gff_parents.get(rna_id, set()) if rna_id and gene_id else None)
+            gff_transcript_id = row.get("reference_gff_transcript_id") or rna_id
+                gene_id in gff_parents.get(gff_transcript_id, set())
             if result["sequence_status"] != "exact_match":
                 exceptions.append({"category":"cds_sequence_mismatch","prediction_id":pid,
                                    "reference_cds_id":rid,"detail":f"length_difference_nt={len(pseq)-len(rseq)}"})
