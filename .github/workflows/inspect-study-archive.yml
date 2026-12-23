@@ -27,10 +27,10 @@ permissions:
   contents: write
 
 concurrency:
-  # Preserve expensive real-data work when a newer commit is pushed. Pending
-  # runs may be replaced by GitHub, but an active run is allowed to finish.
+  # A newer PR commit supersedes the older run; the verified partial artifact
+  # lets the replacement resume without repeating QC and OrthoDB extraction.
   group: reactr-archive-inspection-${{ github.head_ref || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   inspect:
