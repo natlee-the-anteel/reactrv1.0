@@ -134,3 +134,10 @@ def test_gmap_mapping_waits_for_the_target_genome_index() -> None:
     indexing_source = (ROOT / "LoadDatasets_modules" / "08_indexing.smk").read_text()
     indexing_rule = indexing_source.split("rule gmap_build_db:", 1)[1].split("rule flashfry_index:", 1)[0]
     assert 'done = config["gmap_marker"]' in indexing_rule
+
+def test_selected_gene_extraction_accepts_empty_gmap_results() -> None:
+    source = (ROOT / "modules" / "07_annotation.smk").read_text()
+    rule = source.split("rule extract_selected_genes:", 1)[1].split("rule extract_promoters:", 1)[0]
+    assert "awk -F'Name='" in rule
+    assert 'grep "Name="' not in rule
+    assert 'sort -u > {output.txt}' in rule
