@@ -122,7 +122,7 @@ jobs:
             "$RUN_ROOT/reproduction.txt" \
             "$RUN_ROOT/file-inventory.tsv" \
             "$RUN_ROOT/work/output/gene_model_qc.json" \
-            "$RUN_ROOT/work/data/genome/target/annotation.filtered.gff3" \
+            "$RUN_ROOT/work/data/genome/target/annotation.gff3" \
             "$RUN_ROOT/work/data/genome/target/cds.fasta" \
             "$RUN_ROOT/logs/snakemake-full-run.stdout.log" \
             "$RUN_ROOT/logs/snakemake-full-run.stderr.log" \
@@ -184,7 +184,7 @@ jobs:
           recalculated_qc = None
           recalculated_qc_error = None
           recalculated_qc_summary = None
-          gff_path = run_root / "work/data/genome/target/annotation.filtered.gff3"
+          gff_path = run_root / "work/data/genome/target/annotation.gff3"
           cds_path = run_root / "work/data/genome/target/cds.fasta"
           if gff_path.is_file() and cds_path.is_file():
               try:
@@ -206,7 +206,7 @@ jobs:
                       },
                   }
                   (root / "recalculated-gene-model-qc.json").write_text(
-                      json.dumps(recalculated_qc, indent=2, sort_keys=True) + "\\n"
+                      json.dumps(recalculated_qc, indent=2, sort_keys=True) + "\n"
                   )
                   sequence_rows = recalculated_qc["sequence_checks"]
                   recalculated_qc_summary = {
