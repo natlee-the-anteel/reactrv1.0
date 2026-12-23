@@ -445,7 +445,7 @@ jobs:
       - name: Reconstruct both study CDS sets and compare with frozen NCBI references
         run: |
           set -euo pipefail
-          RUN_ROOT="$(find archive-inspection -mindepth 2 -maxdepth 2 -name run_manifest.json -printf '%h\\n' | head -n 1)"
+          RUN_ROOT="$(find archive-inspection -mindepth 2 -maxdepth 2 -name run_manifest.json -printf '%h\n' | head -n 1)"
           test -n "$RUN_ROOT"
           SEQ_DIR="$GITHUB_WORKSPACE/archive-inspection/sequence"
           RECON_DIR="$SEQ_DIR/reconstruction"
@@ -532,7 +532,7 @@ jobs:
                   "",
               ])
           with open(Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]), "a") as handle:
-              handle.write("\\n".join(lines))
+              handle.write("\n".join(lines))
           PY
 
       - name: Upload compact inspection evidence
