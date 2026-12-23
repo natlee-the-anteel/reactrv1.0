@@ -45,8 +45,9 @@ jobs:
             sudo apt-get install --yes build-essential curl unzip zstd
           fi
 
-      - name: Cache Conda packages and environments
-        uses: actions/cache@v6
+      - name: Restore Conda packages and environments
+        id: conda-cache
+        uses: actions/cache/restore@v6
         with:
           path: |
             ~/miniforge3/pkgs
@@ -55,10 +56,10 @@ jobs:
           key: reactr-conda-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workflow/envs/controller.yaml', 'workflow/envs/*.yaml', 'dev/requirements-dev.txt') }}
           restore-keys: |
             reactr-conda-${{ runner.os }}-${{ runner.arch }}-
-          save-always: true
 
-      - name: Cache external bioinformatics assets
-        uses: actions/cache@v6
+      - name: Restore external bioinformatics assets
+        id: assets-cache
+        uses: actions/cache/restore@v6
         with:
           path: |
             preset/FlashFry.jar
@@ -68,7 +69,6 @@ jobs:
           key: reactr-assets-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workflow/envs/controller.yaml', 'workflow/envs/*.yaml', 'setup.sh', 'scripts/setup.sh', 'dev/requirements-dev.txt') }}
           restore-keys: |
             reactr-assets-v1-${{ runner.os }}-${{ runner.arch }}-
-          save-always: true
 
       - name: Record runner capacity before installation
         run: |
@@ -82,7 +82,31 @@ jobs:
           } | tee study/runs/full/runner-before-install.txt
 
       - name: Install REACTR and all pinned workflow environments
+        id: install
         run: bash setup.sh
+
+      # Save immediately after successful setup, before the long biological run.
+      # This means a later study failure does not discard the newly built caches.
+      - name: Save Conda packages and environments
+        if: steps.install.outcome == 'success' && steps.conda-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/miniforge3/pkgs
+            ~/miniforge3/envs
+            .snakemake/conda
+          key: reactr-conda-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workflow/envs/controller.yaml', 'workflow/envs/*.yaml', 'dev/requirements-dev.txt') }}
+
+      - name: Save external bioinformatics assets
+        if: steps.install.outcome == 'success' && steps.assets-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            preset/FlashFry.jar
+            preset/MCScanX
+            preset/duplicate_gene_classifier
+            preset/pfam
+          key: reactr-assets-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workflow/envs/controller.yaml', 'workflow/envs/*.yaml', 'setup.sh', 'scripts/setup.sh', 'dev/requirements-dev.txt') }}
 
       - name: Add Miniforge to subsequent step PATH
         run: echo "$HOME/miniforge3/bin" >> "$GITHUB_PATH"
