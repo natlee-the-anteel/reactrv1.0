@@ -61,7 +61,10 @@ def reconstruct(species: str, genome_path: Path, gff3_path: Path,
     for path in (genome_path, gff3_path):
         if not path.is_file():
             raise FileNotFoundError(path)
+    print(f"[{species}] loading archived genome FASTA: {genome_path}", flush=True)
     genome = read_fasta(genome_path)
+    print(f"[{species}] loaded {len(genome):,} genomic sequence records", flush=True)
+    print(f"[{species}] reconstructing CDS from {gff3_path}", flush=True)
     strand_conflicts: list[dict[str, Any]] = []
     coordinate_conflicts: list[dict[str, Any]] = []
     records = reconstruct_cds_records(
@@ -71,6 +74,11 @@ def reconstruct(species: str, genome_path: Path, gff3_path: Path,
         coordinate_conflicts=coordinate_conflicts,
     )
     write_fasta(records, output_path)
+    print(
+        f"[{species}] wrote {len(records):,} CDS records; "
+        f"{len(strand_conflicts):,} strand and {len(coordinate_conflicts):,} coordinate exclusions",
+        flush=True,
+    )
     report_dir.mkdir(parents=True, exist_ok=True)
 
     conflict_paths = {
