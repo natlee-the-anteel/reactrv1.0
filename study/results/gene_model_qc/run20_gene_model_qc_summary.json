@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "report_type": "gene_model_qc_summary",
+  "study_run": {
+    "actions_run_id": 51241420309,
+    "archive_tag": "reactr-study-run-51241420309-1",
+    "source_commit": "1e9e0d17b9a357dac9a4b14425139aa04ea67a1a",
+    "run_attempt": 1
+  },
+  "recalculation": {
+    "actions_run_id": 51454425094,
+    "pull_request": 113,
+    "source_commit": "ac7c41a1653f3b46415bb2f6035b24f9ce5b782b",
+    "actions_artifact_id": 17715015006,
+    "artifact_sha256": "f0567569089f448b2667285db573123642e85c4fa183ad139395f6db3dae2c4b",
+    "full_report_path": "recalculated-gene-model-qc.json",
+    "full_report_bytes": 18933871,
+    "full_report_sha256": "b86a7b395773e851e1b3e134b8a292f90ea2a48976584d7b173707602132d87d",
+    "retrieved_at_utc": "2026-12-23T22:36:22Z"
+  },
+  "inputs": {
+    "work/data/genome/target/annotation.gff3": {
+      "bytes": 182969220,
+      "sha256": "c82599357cdea6fa7a7811aebbd26995af07fbc1a67d13f99b6d7560bc824d24"
+    },
+    "work/data/genome/target/cds.fasta": {
+      "bytes": 63048457,
+      "sha256": "ddb175450aa3c6fb736e1f417d4c932083299ff6fc5ee719abfe05dcdeabbb43"
+    }
+  },
+  "method": {
+    "gff_feature_count": 466897,
+    "exon_overlap_and_geometry": "Compare exon features only when they share an explicit Parent. Overlaps between gene, mRNA, CDS, and exon feature types are not counted as exon overlaps.",
+    "sequence_check_scope": "Heuristic CDS length/frame, start/terminal-stop, and internal-stop checks on the supplied target CDS FASTA.",
+    "checks_not_assessed": [
+      "intron sequence composition",
+      "splice-site motifs",
+      "transcript completeness beyond supplied CDS",
+      "experimental function"
+    ]
+  },
+  "results": {
+    "gff_anomaly_counts": {
+      "exon_intron_consistency": 4
+    },
+    "gff_anomalies": [
+      {
+        "feature": "rna-OrsajCp102",
+        "check": "exon_intron_consistency",
+        "detail": "Exon features for one parent span contigs or strands"
+      },
+      {
+        "feature": "rna-OrsajM_p01",
+        "check": "exon_intron_consistency",
+        "detail": "Exon features for one parent span contigs or strands"
+      },
+      {
+        "feature": "rna-OrsajM_p05",
+        "check": "exon_intron_consistency",
+        "detail": "Exon features for one parent span contigs or strands"
+      },
+      {
+        "feature": "rna-OrsajM_p52",
+        "check": "exon_intron_consistency",
+        "detail": "Exon features for one parent span contigs or strands"
+      }
+    ],
+    "cds_records": 42575,
+    "cds_reconstruction_exclusions": {
+      "ambiguous_strand": 4,
+      "out_of_bounds": 1
+    },
+    "frame_failures": 7,
+    "internal_stop_records": 110,
+    "missing_atg_start": 112,
+    "missing_terminal_stop": 49
+  },
+  "interpretation": "Heuristic flags only; this report is not biological validation. Start-codon and terminal-stop counts are observations against the supplied CDS FASTA; alternative starts, partial records, organellar codes, annotation completeness, and other biological exceptions require separate interpretation."
+}
