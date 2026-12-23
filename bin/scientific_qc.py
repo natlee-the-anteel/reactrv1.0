@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -10,7 +10,13 @@ from Bio import SeqIO
 
 
 def gene_model_qc(gff_path: str | Path, cds_fasta: str | Path) -> dict[str, Any]:
-    """Return auditable GFF/CDS checks; findings are flags, not annotations."""
+    """Return auditable GFF/CDS checks; findings are flags, not annotations.
+
+    Exon geometry checks compare exon features only, grouped by their explicit
+    GFF3 Parent. CDS, mRNA, gene, and other overlapping feature types are not
+    treated as overlapping exons: those overlaps are expected in hierarchical
+    GFF3 annotations.
+    """
     features: dict[str, dict[str, Any]] = {}
     children: dict[str, list[dict[str, Any]]] = defaultdict(list)
     anomalies: list[dict[str, str]] = []
@@ -39,24 +45,57 @@ def gene_model_qc(gff_path: str | Path, cds_fasta: str | Path) -> dict[str, Any]
                     attr_map[key] = value
             fid = attr_map.get("ID", f"line:{line_no}")
             row = {"id": fid, "type": kind, "seqid": seqid, "start": lo,
-                   "end": hi, "strand": strand, "phase": phase}
+                   "end": hi, "strand": strand, "phase": phase,
+                   "line_number": line_no}
             features[fid] = row
             for parent in attr_map.get("Parent", "").split(","):
                 if parent:
                     children[parent].append(row)
 
     for parent, rows in children.items():
-        ordered = sorted(rows, key=lambda x: x["start"])
-        for left, right in zip(ordered, ordered[1:]):
-            if left["seqid"] != right["seqid"] or left["strand"] != right["strand"]:
-                anomalies.append({"check": "exon_intron_consistency", "feature": parent,
-                                  "detail": "Child features span contigs or strands"})
-            if right["start"] <= left["end"]:
-                anomalies.append({"check": "exon_overlap", "feature": parent,
-                                  "detail": f"Overlapping child intervals: {left['id']} and {right['id']}"})
         if parent not in features:
             anomalies.append({"check": "missing_parent", "feature": parent,
                               "detail": "Child Parent ID is absent from this GFF3 file"})
+
+        # Multiple transcript isoforms can overlap each other under a gene.
+        # Compare only exon siblings belonging to the same explicit Parent.
+        exons = [row for row in rows if row["type"].lower() == "exon"]
+        if not exons:
+            continue
+
+        seqids = {row["seqid"] for row in exons}
+        strands = {row["strand"] for row in exons}
+        if len(seqids) > 1 or len(strands) > 1:
+            anomalies.append({
+                "check": "exon_intron_consistency",
+                "feature": parent,
+                "detail": "Exon features for one parent span contigs or strands",
+            })
+
+        # Sweep sorted exon intervals and report every overlapping sibling pair.
+        # Comparing only adjacent rows misses nested intervals.
+        ordered = sorted(exons, key=lambda row: (row["seqid"], row["start"],
+                                                  row["end"], row["line_number"]))
+        active: list[dict[str, Any]] = []
+        active_seqid: str | None = None
+        for current in ordered:
+            if active_seqid != current["seqid"]:
+                active = []
+                active_seqid = current["seqid"]
+            active = [previous for previous in active
+                      if previous["end"] >= current["start"]]
+            for previous in active:
+                if previous["strand"] == current["strand"]:
+                    anomalies.append({
+                        "check": "exon_overlap",
+                        "feature": parent,
+                        "detail": (
+                            f"Overlapping exon intervals: {previous['id']} "
+                            f"(line {previous['line_number']}) and {current['id']} "
+                            f"(line {current['line_number']})"
+                        ),
+                    })
+            active.append(current)
 
     sequence_checks = []
     for record in SeqIO.parse(str(cds_fasta), "fasta"):
@@ -76,11 +115,18 @@ def gene_model_qc(gff_path: str | Path, cds_fasta: str | Path) -> dict[str, Any]
             "limitations": ["ATG is a heuristic start-codon check; alternative biological starts may apply",
                             "CDS FASTA completeness and annotation provenance are not independently established"],
         })
+    anomaly_counts = Counter(row["check"] for row in anomalies)
     return {
-        "schema_version": "1.0.0",
+        "schema_version": "1.1.0",
         "report_type": "gene_model_qc",
         "interpretation": "Heuristic flags only; this report is not biological validation.",
+        "gff_check_method": (
+            "Exon overlap and exon geometry checks compare only exon features "
+            "sharing the same explicit Parent. Overlaps between gene, mRNA, CDS, "
+            "and exon feature types are not counted as exon overlaps."
+        ),
         "gff_feature_count": len(features),
+        "gff_anomaly_counts": dict(sorted(anomaly_counts.items())),
         "gff_anomalies": anomalies,
         "sequence_checks": sequence_checks,
         "checks_not_assessed": ["intron sequence composition", "splice-site motifs",
