@@ -1,10 +1,10 @@
 # REACTR application-note package
 
-This directory contains a journal-neutral application-note draft and an evidence audit. It is deliberately **not submission-ready**. The pinned two-species study has now completed on real Arabidopsis/rice inputs, and the OrthoDB v11 pilot concordance analysis is available. The complete two-species CDS/NCBI consistency comparison and controlled performance replicates are still in progress/not yet measured; independent audit, final container digest, DOI verification and venue selection are also outstanding.
+This directory contains a journal-neutral application-note draft and an evidence audit. It is deliberately **not submission-ready**. The pinned two-species study has now completed on real Arabidopsis/rice inputs, and the OrthoDB v11 pilot concordance analysis is available. The corrected run-20 target-side gene-model QC diagnostics are now available in PR #113 with exact input and report checksums. The complete two-species CDS/NCBI consistency comparison and controlled performance replicates are still in progress/not yet measured; independent audit, final container digest, DOI verification and venue selection are also outstanding.
 
 ## Contents
 
-- [Manuscript draft](manuscript.md) — methods and results supported by run #20 and the OrthoDB v11 pilot; explicit placeholders remain for incomplete CDS and performance evidence.
+- [Manuscript draft](manuscript.md) — methods and results supported by run #20, OrthoDB v11 pilot and target-side heuristic gene-model QC; explicit placeholders remain for incomplete CDS and performance evidence.
 - [Evidence status](evidence_status.md) — what can and cannot be claimed from verified outputs.
 - [Claim/evidence matrix](claim_evidence_matrix.csv) — traceability requirements for every publication-facing claim.
 
@@ -25,8 +25,8 @@ Inputs are optional. Missing inputs are recorded as **NOT PROVIDED**, never conv
 
 ## Required before submission
 
-1. Complete the two-species CDS reconstruction/NCBI comparison; preserve exact crosswalks, per-record outputs and unresolved/ambiguous exceptions.
-2. Review and merge the corrected run-20 gene-model QC calculation.
+1. Review/merge PR #113 and its compact checksummed run-20 QC summary; retain the full report artifact and interpret QC counts as heuristic diagnostics only.
+2. Complete the two-species CDS reconstruction/NCBI comparison; preserve exact crosswalks, per-record outputs and unresolved/ambiguous exceptions.
 3. Run at least three controlled replicates for each 1/5/20-family workload; archive raw records, logs and environment metadata and regenerate summaries/figures from those records.
 4. Archive exact source commit, immutable container digest, full run and evaluation evidence, benchmark manifests/raw data, reference checksums, and generated figures/tables together.
 5. Resolve the Zenodo concept/version DOI discrepancy and verify the repository's archived source.
