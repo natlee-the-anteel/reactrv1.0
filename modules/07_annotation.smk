@@ -100,9 +100,12 @@ rule extract_selected_genes:
     output:
         txt=config["select_genes"]
     shell:
-        # This looks for "Name=" in the GFF, pulls the ID, and removes duplicates
+        # No GMAP hits is a valid biological outcome. awk exits successfully when
+        # no Name= attributes exist, leaving a valid empty selected-gene list.
         """
-        grep "Name=" {input.gmap_gff} | sed 's/.*Name=//;s/;.*//' | sort -u > {output.txt}
+        mkdir -p "$(dirname {output.txt})"
+        awk -F'Name=' 'NF > 1 {{ split($2, value, ";"); print value[1] }}' {input.gmap_gff} \
+            | sort -u > {output.txt}
         """
 
 rule extract_promoters:
