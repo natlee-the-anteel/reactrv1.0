@@ -103,3 +103,22 @@ def test_summary_contains_input_hashes(tmp_path):
     summary = json.loads((output / "arabidopsis_crosswalk_summary.json").read_text())
     assert summary["inputs"]
     assert all(len(item["sha256"]) == 64 for item in summary["inputs"].values())
+
+
+
+def test_gff3_index_retains_only_gene_transcript_and_cds_rows(tmp_path):
+    from study.scripts.build_ncbi_crosswalk import load_gff3
+
+    gff = write(
+        tmp_path / "large-style.gff3",
+        "chr1\\tNCBI\\tregion\\t1\\t1000\\t.\\t+\\t.\\tID=region1\\n"
+        "chr1\\tNCBI\\tgene\\t1\\t100\\t.\\t+\\t.\\tID=gene1\\n"
+        "chr1\\tNCBI\\tmRNA\\t1\\t100\\t.\\t+\\t.\\tID=tx1;Parent=gene1;transcript_id=XM_1.1\\n"
+        "chr1\\tNCBI\\texon\\t1\\t30\\t.\\t+\\t.\\tID=exon1;Parent=tx1\\n"
+        "chr1\\tNCBI\\tCDS\\t1\\t30\\t.\\t+\\t0\\tID=cds1;Parent=tx1;protein_id=NP_1.1\\n"
+    )
+    features, parents, cds, transcripts = load_gff3(gff)
+    assert set(features) == {"gene1", "tx1"}
+    assert set(parents) == {"tx1"}
+    assert set(cds) == {"NP_1.1"}
+    assert transcripts == {"XM_1.1": ["tx1"]}
