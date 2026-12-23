@@ -34,15 +34,13 @@ def test_dry_run_lists_pinned_workloads_and_roles():
     assert "cores=4" in result.stdout and "replicates=3" in result.stdout
 
 
-def test_process_tree_metrics(tmp_path):
-    spec = importlib.util.spec_from_file_location("bench", ROOT / "bin/benchmark_reactr.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    result = module.run(
-        [sys.executable, "-c", "import subprocess,sys;subprocess.run([sys.executable,'-c','sum(range(100000))'])"],
-        tmp_path,
+def test_legacy_runner_refuses_uncontrolled_execution():
+    result = subprocess.run(
+        [
+            sys.executable, str(ROOT / "bin/benchmark_reactr.py"),
+            "--manifest", str(ROOT / "benchmarks/workloads.json"),
+        ],
+        capture_output=True, text=True,
     )
-    assert result["exit_status"] == 0
-    assert result["peak_rss_mib"] > 0
-    assert result["wall_seconds"] >= 0
-    assert result["cpu_hours"] >= 0
+    assert result.returncode == 2
+    assert "run-study-benchmarks.yml" in result.stderr
