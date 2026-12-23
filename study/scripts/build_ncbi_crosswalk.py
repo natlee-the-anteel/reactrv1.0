@@ -201,10 +201,6 @@ def gff_relationships(
         # Do not build a global ID index for all CDS/exon/region rows.
         transcript_gff_ids.extend(attrs.get("Parent", []))
 
-    # Some NCBI GFF3 variants include Parent on CDS rows without an ID.
-    for row in rows:
-        transcript_gff_ids.extend(row["attributes"].get("Parent", []))
-
     for transcript_id in transcript_ids:
         transcript_gff_ids.extend(transcript_features.get(transcript_id, []))
 
@@ -301,7 +297,7 @@ def build_crosswalk(
                 gff_transcript_to_proteins[transcript_id].append(protein_id)
             for parent_id in row["attributes"].get("Parent", []):
                 parent = features.get(parent_id)
-                if parent:
+                if parent and "attributes" in parent:
                     for transcript_id in parent["attributes"].get("transcript_id", []):
                         gff_transcript_to_proteins[transcript_id].append(protein_id)
 
