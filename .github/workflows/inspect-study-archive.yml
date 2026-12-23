@@ -18,7 +18,7 @@ on:
         default: "1"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   # Older runs used one global lock and can block a corrected retry for up to
@@ -544,6 +544,65 @@ jobs:
           with open(Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]), "a") as handle:
               handle.write("\n".join(lines))
           PY
+
+      - name: Publish durable compact study evaluation archive
+        if: success()
+        run: |
+          set -euo pipefail
+          OUT="durable-study-evaluation"
+          mkdir -p "$OUT/orthology-prediction-extraction" "$OUT/orthology-evaluation" "$OUT/sequence/reconstruction"
+          cp archive-inspection/inspection-report.json "$OUT/"
+          cp archive-inspection/recalculated-gene-model-qc.json "$OUT/"
+          cp -a archive-inspection/orthology-prediction-extraction/. "$OUT/orthology-prediction-extraction/"
+          cp -a archive-inspection/orthology-evaluation/. "$OUT/orthology-evaluation/"
+
+          SEQ="archive-inspection/sequence"
+          for file in "$SEQ"/*.tsv "$SEQ"/*.json; do
+            [[ -f "$file" ]] || continue
+            case "$file" in
+              *_reconstructed_cds.fasta) continue ;;
+            esac
+            cp "$file" "$OUT/sequence/"
+          done
+          cp -a "$SEQ/reconstruction/." "$OUT/sequence/reconstruction/"
+
+          RUN_MANIFEST="$(find archive-inspection -mindepth 2 -maxdepth 2 -name run_manifest.json -print -quit)"
+          RUN_ROOT="$(dirname "$RUN_MANIFEST")"
+          cp "$RUN_ROOT/run_manifest.json" "$OUT/source-run-manifest.json"
+          cp "$RUN_ROOT/file-inventory.tsv" "$OUT/source-run-file-inventory.tsv"
+          cat > "$OUT/README.txt" <<EOF
+          REACTR compact biological evaluation archive
+          Repository: ${GITHUB_REPOSITORY}
+          Evaluation workflow: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          Source full-study run: ${STUDY_RUN_ID} (attempt ${RUN_ATTEMPT})
+          Source full-study archive: https://github.com/${GITHUB_REPOSITORY}/releases/tag/reactr-study-run-${STUDY_RUN_ID}-${RUN_ATTEMPT}
+          Base/reference: Arabidopsis thaliana, GCF_000001735.4, taxid 3702
+          Target: Oryza sativa subsp. japonica, GCF_001433935.1, taxid 39947
+          OrthoDB: v11.0 pilot subset; lexicographically first 20 qualifying groups
+          This compact archive contains actual per-record and summary evaluation outputs,
+          retained exceptions, source-run manifest/inventory, and SHA-256 checksums.
+          Large frozen NCBI reference files and reconstructed CDS FASTAs are not duplicated
+          here; their exact checksums, source URLs and retrieval instructions are in the
+          included reports and study/manifests/datasets.yaml. The original full run archive
+          above contains the workflow inputs and full execution outputs.
+          OrthoDB concordance is not biological ground truth. NCBI CDS comparison is a
+          same-assembly consistency check, not independent experimental validation.
+          EOF
+          (cd "$OUT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS)
+
+          tar --use-compress-program="zstd -T0 -3" -cf "$RUNNER_TEMP/reactr-study-evaluation-${GITHUB_RUN_ID}.tar.zst" "$OUT"
+          ARCHIVE="$RUNNER_TEMP/reactr-study-evaluation-${GITHUB_RUN_ID}.tar.zst"
+          split -b 1500m "$ARCHIVE" "$ARCHIVE.part-"
+          TAG="reactr-study-evaluation-${STUDY_RUN_ID}-${RUN_ATTEMPT}"
+          mapfile -t PARTS < <(find "$RUNNER_TEMP" -maxdepth 1 -type f -name "reactr-study-evaluation-${GITHUB_RUN_ID}.tar.zst.part-*" -print | sort)
+          if (( ${#PARTS[@]} == 0 )); then
+            echo "No evaluation archive parts were generated." >&2
+            exit 1
+          fi
+          gh release create "$TAG" "${PARTS[@]}" \
+            --title "REACTR study evaluation ${STUDY_RUN_ID} (attempt ${RUN_ATTEMPT})" \
+            --notes "Compact per-record QC, OrthoDB v11 pilot prediction/evaluation tables and two-species CDS/NCBI crosswalk/comparison outputs from the archived full study. SHA256SUMS is included. Source full-study archive: https://github.com/${GITHUB_REPOSITORY}/releases/tag/reactr-study-run-${STUDY_RUN_ID}-${RUN_ATTEMPT}."
+          echo "Published durable compact evaluation release: $TAG"
 
       - name: Upload compact inspection evidence
         if: always()
