@@ -1,0 +1,408 @@
+name: Run controlled Arabidopsis-rice benchmarks
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_benchmarks:
+        description: "Confirm nine real Snakemake benchmark replicates (1/5/20 families × 3, four cores each)"
+        required: true
+        type: boolean
+        default: false
+      study_run_id:
+        description: "Successful pinned full-study Actions run to use for the frozen base/target input stage"
+        required: true
+        type: string
+        default: "51241420309"
+      run_attempt:
+        description: "Successful source-study run attempt"
+        required: true
+        type: string
+        default: "1"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: reactr-controlled-benchmarks
+  cancel-in-progress: false
+
+jobs:
+  stage:
+    if: inputs.confirm_benchmarks == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      STUDY_RUN_ID: ${{ inputs.study_run_id }}
+      SOURCE_ATTEMPT: ${{ inputs.run_attempt }}
+    steps:
+      - name: Check out exact benchmark source
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install archive and manifest utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes zstd
+          python -m pip install --disable-pip-version-check PyYAML==6.0.3
+
+      - name: Download and verify the source full-study archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="reactr-study-run-${STUDY_RUN_ID}-${SOURCE_ATTEMPT}"
+          PART_DIR="$RUNNER_TEMP/reactr-source-archive-parts"
+          EXTRACT_DIR="$RUNNER_TEMP/reactr-source-archive"
+          mkdir -p "$PART_DIR" "$EXTRACT_DIR"
+
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "${TAG}.tar.zst.part-*" --dir "$PART_DIR"
+
+          mapfile -t PARTS < <(find "$PART_DIR" -maxdepth 1 -type f \
+            -name "${TAG}.tar.zst.part-*" -print | sort)
+          if (( ${#PARTS[@]} != 3 )); then
+            printf 'Expected three study archive parts; found %s\n' "${#PARTS[@]}" >&2
+            exit 1
+          fi
+
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" \
+            --jq '.assets[] | select(.name | contains(".tar.zst.part-")) | [.name, (.digest // ""), (.size | tostring)] | @tsv' \
+            > "$RUNNER_TEMP/release-assets.tsv"
+          while IFS=$'\t' read -r name digest expected_size; do
+            file="$PART_DIR/$name"
+            actual_size="$(stat -c '%s' "$file")"
+            [[ "$actual_size" == "$expected_size" ]] || {
+              echo "Size mismatch for $name" >&2; exit 1;
+            }
+            if [[ -n "$digest" && "$digest" != "null" ]]; then
+              expected_sha="${digest#sha256:}"
+              actual_sha="$(sha256sum "$file" | awk '{print $1}')"
+              [[ "$actual_sha" == "$expected_sha" ]] || {
+                echo "Digest mismatch for $name" >&2; exit 1;
+              }
+            fi
+          done < "$RUNNER_TEMP/release-assets.tsv"
+
+          ARCHIVE="$RUNNER_TEMP/${TAG}.tar.zst"
+          cat "${PARTS[@]}" > "$ARCHIVE"
+          zstd --test "$ARCHIVE"
+          tar --use-compress-program=unzstd -tf "$ARCHIVE" > "$RUNNER_TEMP/archive-members.txt"
+
+          RUN_ROOT="$(awk -F/ '$NF == "run_manifest.json" { sub(/\/[^/]*$/, ""); print; exit }' "$RUNNER_TEMP/archive-members.txt")"
+          [[ -n "$RUN_ROOT" ]] || {
+            echo "run_manifest.json not found in the study archive" >&2; exit 1;
+          }
+
+          MEMBERS=(
+            "$RUN_ROOT/run_manifest.json"
+            "$RUN_ROOT/work/data/genome/base/genome.fna"
+            "$RUN_ROOT/work/data/genome/base/annotation.gff3"
+            "$RUN_ROOT/work/data/genome/base/download_provenance.json"
+            "$RUN_ROOT/work/data/proteome/base/proteins.faa"
+            "$RUN_ROOT/work/data/genome/target/genome.fna"
+            "$RUN_ROOT/work/data/genome/target/annotation.gff3"
+            "$RUN_ROOT/work/data/genome/target/download_provenance.json"
+            "$RUN_ROOT/work/data/proteome/target/proteins.faa"
+          )
+          for member in "${MEMBERS[@]}"; do
+            grep -Fqx "$member" "$RUNNER_TEMP/archive-members.txt" || {
+              echo "Missing required archive member: $member" >&2; exit 1;
+            }
+          done
+          tar --use-compress-program=unzstd -xf "$ARCHIVE" -C "$EXTRACT_DIR" "${MEMBERS[@]}"
+          printf '%s\n' "$EXTRACT_DIR/$RUN_ROOT" > "$RUNNER_TEMP/source-run-root.txt"
+          echo "Verified source study archive: $TAG ($RUN_ROOT)"
+
+      - name: Stage the exact assemblies and generate checksum-pinned workloads
+        run: |
+          set -euo pipefail
+          ARCHIVE_ROOT="$(cat "$RUNNER_TEMP/source-run-root.txt")"
+          python benchmarks/stage_benchmark_inputs.py \
+            --archive-root "$ARCHIVE_ROOT" \
+            --output-dir benchmarks/staged-data
+          python benchmarks/prepare_workloads.py \
+            --repo-root . \
+            --output-root benchmarks/generated \
+            --manifest-output benchmarks/workloads.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("benchmarks/workloads.json").read_text())
+          for row in manifest["workloads"]:
+              print(row["id"], row["actual_query_families"], row["config_sha256"], row["query_fasta_sha256"])
+          assert [row["actual_query_families"] for row in manifest["workloads"]] == [1, 5, 20]
+          assert manifest["execution"]["cores"] == 4
+          assert manifest["execution"]["replicates"] == 3
+          PY
+
+      - name: Upload frozen staging inputs and generated workload configurations
+        uses: actions/upload-artifact@v7
+        with:
+          name: reactr-benchmark-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            benchmarks/staged-data/**
+            benchmarks/generated/**
+            benchmarks/workloads.json
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  benchmark:
+    if: inputs.confirm_benchmarks == true
+    needs: [stage]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        workload: [small, medium, large]
+        replicate: [1, 2, 3]
+    defaults:
+      run:
+        shell: bash -el {0}
+    env:
+      REACTR_ENV_NAME: reactr
+      REACTR_INSTALL_ASSETS: "1"
+
+    steps:
+      - name: Check out exact benchmark source
+        uses: actions/checkout@v7
+
+      - name: Restore Conda packages and environments
+        id: conda-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/miniforge3/pkgs
+            ~/miniforge3/envs
+            .snakemake/conda
+          key: reactr-conda-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workflow/envs/controller.yaml', 'workflow/envs/*.yaml', 'dev/requirements-dev.txt') }}
+          restore-keys: |
+            reactr-conda-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Restore external bioinformatics assets
+        id: assets-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            preset/FlashFry.jar
+            preset/MCScanX
+            preset/duplicate_gene_classifier
+            preset/pfam
+          key: reactr-assets-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workflow/envs/controller.yaml', 'workflow/envs/*.yaml', 'setup.sh', 'scripts/setup.sh', 'dev/requirements-dev.txt') }}
+          restore-keys: |
+            reactr-assets-v1-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Install REACTR and pinned workflow environments
+        id: install
+        run: bash setup.sh
+
+      - name: Save Conda packages and environments
+        if: steps.install.outcome == 'success' && steps.conda-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/miniforge3/pkgs
+            ~/miniforge3/envs
+            .snakemake/conda
+          key: ${{ steps.conda-cache.outputs.cache-primary-key }}
+
+      - name: Save external bioinformatics assets
+        if: steps.install.outcome == 'success' && steps.assets-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            preset/FlashFry.jar
+            preset/MCScanX
+            preset/duplicate_gene_classifier
+            preset/pfam
+          key: ${{ steps.assets-cache.outputs.cache-primary-key }}
+
+      - name: Add Miniforge to subsequent step PATH
+        run: echo "$HOME/miniforge3/bin" >> "$GITHUB_PATH"
+
+      - name: Install the pinned development and benchmark runtime
+        run: conda run --no-capture-output --name reactr python -m pip install -r dev/requirements-dev.txt
+
+      - name: Download frozen stage and workload artifacts
+        uses: actions/download-artifact@v7
+        with:
+          name: reactr-benchmark-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .
+
+      - name: Record per-replicate environment and runner context
+        env:
+          CONDA_CACHE_HIT: ${{ steps.conda-cache.outputs.cache-hit }}
+          ASSETS_CACHE_HIT: ${{ steps.assets-cache.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          OUT="benchmark-results/${{ matrix.workload }}/replicate-${{ matrix.replicate }}"
+          mkdir -p "$OUT/environment"
+          conda env export --name reactr --no-builds > "$OUT/environment/conda-environment.yml"
+          conda list --name reactr --explicit > "$OUT/environment/conda-explicit.txt"
+          conda run --name reactr python --version > "$OUT/environment/python-version.txt"
+          conda run --name reactr snakemake --version > "$OUT/environment/snakemake-version.txt"
+          conda run --name reactr datasets version > "$OUT/environment/datasets-version.txt"
+          {
+            date -u --iso-8601=seconds
+            uname -a
+            nproc
+            free -h
+            df -h
+            echo "conda_cache_hit=$CONDA_CACHE_HIT"
+            echo "assets_cache_hit=$ASSETS_CACHE_HIT"
+            git rev-parse HEAD
+          } > "$OUT/environment/runner-before-run.txt"
+
+      - name: Execute one controlled benchmark replicate
+        id: benchmark-run
+        continue-on-error: true
+        env:
+          CONDA_CACHE_HIT: ${{ steps.conda-cache.outputs.cache-hit }}
+          ASSETS_CACHE_HIT: ${{ steps.assets-cache.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          WORKLOAD="${{ matrix.workload }}"
+          REPLICATE="${{ matrix.replicate }}"
+          conda run --no-capture-output --name reactr python benchmarks/run_controlled_benchmark.py \
+            --repo-root . \
+            --workload-manifest "benchmarks/generated/$WORKLOAD/workload.json" \
+            --config-path "benchmarks/generated/$WORKLOAD/reactr.yaml" \
+            --staged-data "benchmarks/staged-data" \
+            --stage-manifest "benchmarks/staged-data/benchmark-stage-manifest.json" \
+            --work-dir "benchmark-work/$WORKLOAD/replicate-$REPLICATE" \
+            --output-dir "benchmark-results/$WORKLOAD/replicate-$REPLICATE" \
+            --replicate "$REPLICATE"
+
+      - name: Capture post-run runner context
+        if: always()
+        run: |
+          mkdir -p "benchmark-results/${{ matrix.workload }}/replicate-${{ matrix.replicate }}/environment"
+          {
+            date -u --iso-8601=seconds
+            free -h
+            df -h
+          } > "benchmark-results/${{ matrix.workload }}/replicate-${{ matrix.replicate }}/environment/runner-after-run.txt"
+
+      - name: Upload immutable replicate record, logs and environment
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reactr-benchmark-${{ matrix.workload }}-${{ matrix.replicate }}
+          path: benchmark-results/${{ matrix.workload }}/replicate-${{ matrix.replicate }}/**
+          if-no-files-found: warn
+          retention-days: 90
+          compression-level: 0
+
+      - name: Mark a missing or failed replicate as failed after preserving evidence
+        if: always()
+        run: |
+          record="benchmark-results/${{ matrix.workload }}/replicate-${{ matrix.replicate }}/benchmark-record.json"
+          if [[ ! -s "$record" ]]; then
+            echo "Benchmark runner did not produce a raw record." >&2
+            exit 1
+          fi
+          conda run --name reactr python -c 'import json,sys; x=json.load(open(sys.argv[1])); sys.exit(0 if x.get("status")=="completed" and x.get("exit_status")==0 else 1)' "$record"
+
+  summary:
+    if: always() && inputs.confirm_benchmarks == true
+    needs: [stage, benchmark]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Check out benchmark source
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Download all available replicate evidence
+        if: always()
+        uses: actions/download-artifact@v7
+        with:
+          pattern: reactr-benchmark-*
+          path: benchmark-raw
+          merge-multiple: false
+
+      - name: Download frozen stage and generated configurations
+        if: always() && needs.stage.result == 'success'
+        uses: actions/download-artifact@v7
+        with:
+          name: reactr-benchmark-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .
+
+      - name: Generate raw CSV/JSONL, medians and SVG figures
+        id: summary
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p benchmark-summary
+          python benchmarks/summarize_benchmarks.py \
+            --records-dir benchmark-raw \
+            --output-dir benchmark-summary
+
+      - name: Archive raw data, exact configs, stage checksums and summary outputs
+        if: always()
+        id: archive
+        run: |
+          set -euo pipefail
+          mkdir -p benchmark-release
+          cp -a benchmark-raw benchmark-summary benchmark-release/
+          if [[ -d benchmarks/generated ]]; then cp -a benchmarks/generated benchmark-release/; fi
+          if [[ -f benchmarks/workloads.json ]]; then cp benchmarks/workloads.json benchmark-release/; fi
+          if [[ -d benchmarks/staged-data ]]; then cp -a benchmarks/staged-data benchmark-release/; fi
+          cat > benchmark-release/README.txt <<EOF
+          REACTR controlled Arabidopsis-rice benchmark attempt
+          Repository: ${GITHUB_REPOSITORY}
+          Benchmark workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          Source full-study run: ${{ inputs.study_run_id }} (attempt ${{ inputs.run_attempt }})
+          Base: Arabidopsis thaliana, GCF_000001735.4
+          Target: Oryza sativa subsp. japonica, GCF_001433935.1
+          Workloads: 1, 5, and 20 frozen OrthoDB v11 query families
+          Replicates: three per workload, four cores
+          Timed interval: Snakemake full execution only; staging/setup/dry-run excluded
+          RSS/CPU sampling: 200 milliseconds; transient child processes may be missed
+          Disk footprint: recursive size scan after each run
+          Failed and missing replicates are retained and not replaced with imputed values.
+          EOF
+          tar --use-compress-program="zstd -T0 -3" -cf "$RUNNER_TEMP/reactr-benchmarks-${GITHUB_RUN_ID}.tar.zst" -C benchmark-release .
+          split -b 1500m "$RUNNER_TEMP/reactr-benchmarks-${GITHUB_RUN_ID}.tar.zst" "$RUNNER_TEMP/reactr-benchmarks-${GITHUB_RUN_ID}.part-"
+          TAG="reactr-benchmarks-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mapfile -t PARTS < <(find "$RUNNER_TEMP" -maxdepth 1 -type f -name "reactr-benchmarks-${GITHUB_RUN_ID}.part-*" -print | sort)
+          if (( ${#PARTS[@]} == 0 )); then
+            echo "No benchmark archive parts were created." >&2
+            exit 1
+          fi
+          gh release create "$TAG" "${PARTS[@]}" \
+            --title "REACTR benchmark run ${GITHUB_RUN_ID}" \
+            --notes "Raw replicate records, logs, environment snapshots, frozen inputs/config checksums, and generated summaries/plots. No estimated or imputed performance values are included."
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Fail the workflow if any required replicate is incomplete
+        if: always()
+        run: |
+          if [[ "${{ needs.stage.result }}" != "success" ]]; then
+            echo "Benchmark input staging failed; no controlled replicates were run."
+            exit 1
+          fi
+          if [[ "${{ needs.benchmark.result }}" != "success" ]]; then
+            echo "One or more controlled replicates failed or were missing. Raw evidence has been archived."
+            exit 1
+          fi
+          if [[ "${{ steps.summary.outcome }}" != "success" ]]; then
+            echo "Benchmark summary generation failed."
+            exit 1
+          fi
