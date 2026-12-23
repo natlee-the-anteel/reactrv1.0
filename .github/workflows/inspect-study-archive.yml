@@ -1,8 +1,7 @@
 name: Inspect archived REACTR study outputs
 
 on:
-  push:
-    branches: [main]
+  pull_request:
     paths:
       - .github/workflows/inspect-study-archive.yml
   workflow_dispatch:
