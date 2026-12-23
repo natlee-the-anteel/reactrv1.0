@@ -46,8 +46,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install QC runtime dependency
-        run: python -m pip install --disable-pip-version-check biopython
+      - name: Install archived analysis dependencies
+        run: python -m pip install --disable-pip-version-check biopython pyyaml
 
       - name: Download and verify the split study archive
         id: download
@@ -126,6 +126,7 @@ jobs:
             "$RUN_ROOT/work/data/genome/target/cds.fasta" \
             "$RUN_ROOT/work/data/genome/target/cds.fasta.coordinate-conflicts.json" \
             "$RUN_ROOT/work/data/genome/target/cds.fasta.strand-conflicts.json" \
+            "$RUN_ROOT/work/data/proteome/target/proteins.faa" \
             "$RUN_ROOT/logs/snakemake-full-run.stdout.log" \
             "$RUN_ROOT/logs/snakemake-full-run.stderr.log" \
             "$RUN_ROOT/logs/quick-validation.stdout.log" \
@@ -134,6 +135,11 @@ jobs:
               SELECTED+=("$member")
             fi
           done
+          while IFS= read -r member; do
+            if [[ "$member" == "$RUN_ROOT"/work/output/family_*/blast/target_blastp.tsv ]]; then
+              SELECTED+=("$member")
+            fi
+          done < "$MEMBER_LIST"
           if (( ${#SELECTED[@]} < 3 )); then
             echo "The expected run manifest/inventory evidence is incomplete." >&2
             printf 'Selected members: %s\n' "${SELECTED[*]}" >&2
@@ -342,7 +348,62 @@ jobs:
           }, indent=2))
           PY
 
+
+      - name: Extract actual rice hits and evaluate OrthoDB recovery
+        run: |
+          set -euo pipefail
+          RUN_ROOT="$(find archive-inspection -mindepth 2 -maxdepth 2 -name run_manifest.json -printf '%h\\n' | head -n 1)"
+          test -n "$RUN_ROOT"
+          PRED_DIR="$GITHUB_WORKSPACE/archive-inspection/orthology-prediction-extraction"
+          EVAL_DIR="$GITHUB_WORKSPACE/archive-inspection/orthology-evaluation"
+
+          python study/scripts/extract_reactr_predictions.py \\
+            --work-dir "$RUN_ROOT/work" \\
+            --target-proteome "$RUN_ROOT/work/data/proteome/target/proteins.faa" \\
+            --query-reference study/data/processed/orthodb_reference.tsv \\
+            --study-config study/config/reactr.yaml \\
+            --dataset-manifest study/manifests/datasets.yaml \\
+            --output-dir "$PRED_DIR"
+
+          python study/scripts/evaluate_orthodb_recovery.py \\
+            --predictions "$PRED_DIR/actual_reactr_predictions.tsv" \\
+            --prediction-map "$PRED_DIR/prediction_ncbi_mapping.tsv" \\
+            --orthodb-gene-map study/data/processed/orthodb_gene_map.tsv \\
+            --orthodb-groups study/data/processed/orthodb_groups.tsv \\
+            --orthodb-reference study/data/processed/orthodb_reference.tsv \\
+            --output-dir "$EVAL_DIR"
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("archive-inspection")
+          extraction = json.loads((root / "orthology-prediction-extraction/prediction_extraction_summary.json").read_text())
+          evaluation = json.loads((root / "orthology-evaluation/comparison_summary.json").read_text())
+          lines = [
+              "",
+              "## OrthoDB v11 rice-side recovery evaluation",
+              "",
+              f"- Frozen rice protein FASTA checksum matches: **{extraction['rice_proteome_checksum']['matches_frozen_dataset_manifest']}**",
+              f"- Query families: {extraction['query_families']}",
+              f"- Raw BLAST HSP rows: {extraction['blast_hsp_rows']}",
+              f"- Unique family/protein predictions: {extraction['unique_family_protein_predictions']}",
+              f"- Prediction mapping status: `{extraction['prediction_mapping_status_counts']}`",
+              f"- Groups evaluated: {evaluation['groups_evaluated']}",
+              f"- Groups excluded: {evaluation['groups_excluded']}",
+              f"- Micro metrics: `{evaluation['micro']}`",
+              f"- Macro metrics: `{evaluation['macro']}`",
+              f"- Prediction mapping coverage: {evaluation['prediction_mapping_coverage']}",
+              "",
+              "Interpretation is concordance with the frozen OrthoDB v11 computational reference, not biological ground truth.",
+              "",
+          ]
+          with open(Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]), "a") as handle:
+              handle.write("\\n".join(lines))
+          PY
+
       - name: Upload compact inspection evidence
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: reactr-study-archive-inspection-${{ env.STUDY_RUN_ID }}-${{ env.RUN_ATTEMPT }}
