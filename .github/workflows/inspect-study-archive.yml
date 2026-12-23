@@ -21,7 +21,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: reactr-archive-inspection
+  # Older runs used one global lock and can block a corrected retry for up to
+  # the 120-minute job timeout. Serialize retries per ref, not across refs.
+  group: reactr-archive-inspection-${{ github.head_ref || github.ref }}
   cancel-in-progress: false
 
 jobs:
