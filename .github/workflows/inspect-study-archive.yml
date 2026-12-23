@@ -124,6 +124,8 @@ jobs:
             "$RUN_ROOT/work/output/gene_model_qc.json" \
             "$RUN_ROOT/work/data/genome/target/annotation.gff3" \
             "$RUN_ROOT/work/data/genome/target/cds.fasta" \
+            "$RUN_ROOT/work/data/genome/target/cds.fasta.coordinate-conflicts.json" \
+            "$RUN_ROOT/work/data/genome/target/cds.fasta.strand-conflicts.json" \
             "$RUN_ROOT/logs/snakemake-full-run.stdout.log" \
             "$RUN_ROOT/logs/snakemake-full-run.stderr.log" \
             "$RUN_ROOT/logs/quick-validation.stdout.log" \
@@ -186,6 +188,8 @@ jobs:
           recalculated_qc_summary = None
           gff_path = run_root / "work/data/genome/target/annotation.gff3"
           cds_path = run_root / "work/data/genome/target/cds.fasta"
+          coordinate_conflicts_path = run_root / "work/data/genome/target/cds.fasta.coordinate-conflicts.json"
+          strand_conflicts_path = run_root / "work/data/genome/target/cds.fasta.strand-conflicts.json"
           if gff_path.is_file() and cds_path.is_file():
               try:
                   sys.path.insert(0, str(Path.cwd() / "bin"))
@@ -209,6 +213,14 @@ jobs:
                       json.dumps(recalculated_qc, indent=2, sort_keys=True) + "\n"
                   )
                   sequence_rows = recalculated_qc["sequence_checks"]
+                  coordinate_conflicts = (
+                      json.loads(coordinate_conflicts_path.read_text())
+                      if coordinate_conflicts_path.is_file() else {"excluded_count": None}
+                  )
+                  strand_conflicts = (
+                      json.loads(strand_conflicts_path.read_text())
+                      if strand_conflicts_path.is_file() else {"excluded_count": None}
+                  )
                   recalculated_qc_summary = {
                       "report": "recalculated-gene-model-qc.json",
                       "gff_feature_count": recalculated_qc["gff_feature_count"],
@@ -218,6 +230,10 @@ jobs:
                       "missing_atg_start": sum(not row["start_codon_present"] for row in sequence_rows),
                       "missing_terminal_stop": sum(not row["terminal_stop_present"] for row in sequence_rows),
                       "internal_stop_records": sum(bool(row["internal_stop_codon_positions"]) for row in sequence_rows),
+                      "cds_reconstruction_exclusions": {
+                          "out_of_bounds": coordinate_conflicts.get("excluded_count"),
+                          "ambiguous_strand": strand_conflicts.get("excluded_count"),
+                      },
                       "inputs": recalculated_qc["inputs"],
                   }
               except Exception as exc:
