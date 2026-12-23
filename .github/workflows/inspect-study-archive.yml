@@ -17,7 +17,7 @@ on:
         type: string
         default: "1"
       reuse_inspection_run_id:
-        description: "Prior archive-inspection run with a partial artifact to resume (empty to start from the source release)"
+        description: "Prior archive-inspection run ID with a partial artifact to resume; set empty for a clean source-release run"
         required: false
         type: string
         default: "51463630668"
@@ -40,7 +40,7 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       STUDY_RUN_ID: ${{ inputs.study_run_id || '51241420309' }}
       RUN_ATTEMPT: ${{ inputs.run_attempt || '1' }}
-      REUSE_PRIOR_INSPECTION_RUN_ID: ${{ inputs.reuse_inspection_run_id || '51463630668' }}
+      REUSE_PRIOR_INSPECTION_RUN_ID: ${{ github.event_name == 'pull_request' && '51463630668' || inputs.reuse_inspection_run_id }}
     steps:
       - name: Check out inspection code
         uses: actions/checkout@v7
@@ -97,6 +97,11 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --name "$ARTIFACT_NAME" \
             --dir archive-inspection
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$REUSE_PRIOR_INSPECTION_RUN_ID/artifacts" \
+            --jq ".artifacts[] | select(.name == \"$ARTIFACT_NAME\") | {id: .id, name: .name, size_in_bytes: .size_in_bytes, digest: .digest, expired: .expired}" \
+            > "$RUNNER_TEMP/resume-artifact-provenance.json"
+          test -s "$RUNNER_TEMP/resume-artifact-provenance.json"
+          cp "$RUNNER_TEMP/resume-artifact-provenance.json" archive-inspection/resume-provenance.json
           test -s archive-inspection/inspection-report.json
           test -s archive-inspection/sequence/arabidopsis_reconstructed_cds.fasta
           test -s archive-inspection/sequence/reconstruction/arabidopsis_reconstruction_summary.json
@@ -617,6 +622,7 @@ jobs:
           mkdir -p "$OUT/orthology-prediction-extraction" "$OUT/orthology-evaluation" "$OUT/sequence/reconstruction"
           cp archive-inspection/inspection-report.json "$OUT/"
           cp archive-inspection/recalculated-gene-model-qc.json "$OUT/"
+          if [[ -f archive-inspection/resume-provenance.json ]]; then cp archive-inspection/resume-provenance.json "$OUT/"; fi
           cp -a archive-inspection/orthology-prediction-extraction/. "$OUT/orthology-prediction-extraction/"
           cp -a archive-inspection/orthology-evaluation/. "$OUT/orthology-evaluation/"
 
