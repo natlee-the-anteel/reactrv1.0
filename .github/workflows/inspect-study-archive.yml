@@ -399,7 +399,7 @@ jobs:
               "",
           ]
           with open(Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]), "a") as handle:
-              handle.write("\\n".join(lines))
+              handle.write("\n".join(lines))
           PY
 
       - name: Upload compact inspection evidence
