@@ -99,10 +99,10 @@ def test_snakemake_failure_diagnostics_includes_rule_context_and_tail(tmp_path):
     log_dir.mkdir(parents=True)
     log_path = log_dir / "20261223T000000.snakemake.log"
     log_path.write_text(
-        "first line\\n"
-        "Error in rule extract_selected_genes:\\n"
-        "    shell command returned non-zero exit status 1\\n"
-        + "\\n".join(f"tail {i}" for i in range(200))
+        "first line\n"
+        "Error in rule extract_selected_genes:\n"
+        "    shell command returned non-zero exit status 1\n"
+        + "\n".join(f"tail {i}" for i in range(200))
     )
 
     diagnostics = MODULE.snakemake_failure_diagnostics(work_dir, max_lines=20)
