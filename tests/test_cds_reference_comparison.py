@@ -85,15 +85,19 @@ def test_legacy_alias_without_gff_transcript_column_still_works(tmp_path):
 
 
 
+
 def test_gff3_relationship_index_ignores_exon_and_region_rows(tmp_path):
     gff = tmp_path / "large-style.gff3"
-    gff.write_text(
-        "##gff-version 3\n"
-        "chr1\tNCBI\tregion\t1\t100\t.\t+\t.\tID=region1\n"
-        "chr1\tNCBI\tgene\t1\t100\t.\t+\t.\tID=gene1\n"
-        "chr1\tNCBI\tmRNA\t1\t100\t.\t+\t.\tID=tx1;Parent=gene1\n"
-        "chr1\tNCBI\texon\t1\t30\t.\t+\t.\tID=exon1;Parent=tx1\n"
-    )
+    tab = chr(9)
+    newline = chr(10)
+    records = [
+        "##gff-version 3",
+        tab.join(["chr1", "NCBI", "region", "1", "100", ".", "+", ".", "ID=region1"]),
+        tab.join(["chr1", "NCBI", "gene", "1", "100", ".", "+", ".", "ID=gene1"]),
+        tab.join(["chr1", "NCBI", "mRNA", "1", "100", ".", "+", ".", "ID=tx1;Parent=gene1"]),
+        tab.join(["chr1", "NCBI", "exon", "1", "30", ".", "+", ".", "ID=exon1;Parent=tx1"]),
+    ]
+    gff.write_text(newline.join(records) + newline, encoding="utf-8")
     parents, gene_ids = MODULE.parse_gff3(gff)
     assert parents == {"tx1": {"gene1"}}
     assert gene_ids == {"gene1"}
