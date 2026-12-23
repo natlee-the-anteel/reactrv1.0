@@ -4,9 +4,8 @@ from pathlib import Path
 
 import pytest
 
-# The staged-input implementation is introduced by PR #116. Keep this
-# regression suite visible but explicitly skipped until that dependency lands
-# on the base branch; it will execute automatically once the module is present.
+# The staged-input implementation is introduced by PR #116. Keep the regression
+# tests present, but skip collection until that dependency is merged to main.
 _staging = pytest.importorskip(
     "benchmarks.stage_benchmark_inputs",
     reason="staged-input implementation is provided by PR #116",
