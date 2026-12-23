@@ -3,7 +3,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from benchmarks.run_controlled_benchmark import sample_process_tree, step_counts
+from benchmarks.run_controlled_benchmark import main as benchmark_main, sample_process_tree, step_counts
 from benchmarks.summarize_benchmarks import load_records, summarize, write_outputs
 
 
@@ -107,3 +107,28 @@ def test_record_loader_rejects_duplicate_workload_replicates(tmp_path):
         assert "Duplicate benchmark record" in str(exc)
     else:
         raise AssertionError("Duplicate replicate should be rejected")
+
+
+
+def test_preflight_exception_is_preserved_as_a_structured_failed_replicate(tmp_path, monkeypatch):
+    output = tmp_path / "failed-replicate"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "run_controlled_benchmark.py",
+            "--workload-manifest", str(tmp_path / "missing-workload.json"),
+            "--config-path", str(tmp_path / "missing-config.yaml"),
+            "--staged-data", str(tmp_path / "missing-stage"),
+            "--stage-manifest", str(tmp_path / "missing-stage/manifest.json"),
+            "--work-dir", str(tmp_path / "work"),
+            "--output-dir", str(output),
+            "--replicate", "2",
+        ],
+    )
+    assert benchmark_main() == 1
+    record = json.loads((output / "benchmark-record.json").read_text())
+    assert record["status"] == "runner_error"
+    assert record["exit_status"] == 1
+    assert record["replicate"] == 2
+    assert "FileNotFoundError" in record["error"]
+    assert "performance measurement" in record["interpretation"]
