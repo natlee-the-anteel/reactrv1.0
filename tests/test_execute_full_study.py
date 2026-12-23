@@ -111,3 +111,14 @@ def test_snakemake_failure_diagnostics_includes_rule_context_and_tail(tmp_path):
     assert diagnostics["path"] == str(log_path)
     assert "Error in rule extract_selected_genes" in diagnostics["excerpt"]
     assert "tail 199" in diagnostics["excerpt"]
+
+def test_pinned_study_saves_setup_caches_before_long_biological_execution():
+    workflow = (ROOT / ".github" / "workflows" / "execute-pinned-study.yml").read_text()
+    assert "uses: actions/cache/restore@v6" in workflow
+    assert "uses: actions/cache/save@v6" in workflow
+    assert workflow.index("Save Conda packages and environments") < workflow.index(
+        "Execute the full pinned two-species study"
+    )
+    assert workflow.index("Save external bioinformatics assets") < workflow.index(
+        "Execute the full pinned two-species study"
+    )
