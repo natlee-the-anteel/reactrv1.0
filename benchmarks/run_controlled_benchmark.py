@@ -210,18 +210,20 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
     stage_inputs = {
         "workload_inputs": verified_workload_inputs,
-        key: {
-            "bytes": path.stat().st_size,
-            "sha256": sha256(path),
-        }
-        for key, path in (
-            ("study/config/reactr.yaml", repo_root / "study/config/reactr.yaml"),
-            ("study/manifests/datasets.yaml", repo_root / "study/manifests/datasets.yaml"),
-            ("study/manifests/checksums.sha256", repo_root / "study/manifests/checksums.sha256"),
-            ("study/data/processed/query_families.fasta", repo_root / "study/data/processed/query_families.fasta"),
-            ("study/data/processed/orthodb_provenance.json", repo_root / "study/data/processed/orthodb_provenance.json"),
-            ("workflow/Snakefile", repo_root / "workflow/Snakefile"),
-        )
+        **{
+            key: {
+                "bytes": path.stat().st_size,
+                "sha256": sha256(path),
+            }
+            for key, path in (
+                ("study/config/reactr.yaml", repo_root / "study/config/reactr.yaml"),
+                ("study/manifests/datasets.yaml", repo_root / "study/manifests/datasets.yaml"),
+                ("study/manifests/checksums.sha256", repo_root / "study/manifests/checksums.sha256"),
+                ("study/data/processed/query_families.fasta", repo_root / "study/data/processed/query_families.fasta"),
+                ("study/data/processed/orthodb_provenance.json", repo_root / "study/data/processed/orthodb_provenance.json"),
+                ("workflow/Snakefile", repo_root / "workflow/Snakefile"),
+            )
+        },
     }
     stage_inputs["generated_config"] = {
         "bytes": config_path.stat().st_size, "sha256": sha256(config_path)
