@@ -71,6 +71,48 @@ def write_json(path: Path, payload: dict[str, Any]) -> None:
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def snakemake_failure_diagnostics(work_dir: Path, *, max_lines: int = 180) -> dict[str, str] | None:
+    """Return a bounded excerpt from the latest Snakemake log after a failed run."""
+    log_dir = work_dir / ".snakemake" / "log"
+    candidates = sorted(
+        log_dir.glob("*.snakemake.log"),
+        key=lambda path: path.stat().st_mtime,
+    )
+    if not candidates:
+        return None
+
+    log_path = candidates[-1]
+    try:
+        lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError as exc:
+        return {"path": str(log_path), "excerpt": f"Unable to read Snakemake log: {exc}"}
+
+    # Parallel jobs can continue after one rule fails, so the exception may
+    # precede the final lines in the log. Include recent failure markers too.
+    import re
+
+    pattern = re.compile(
+        r"Error in rule|RuleException|MissingOutputException|WorkflowError|"
+        r"Traceback|CalledProcessError|Error:|failed|non-zero exit",
+        re.IGNORECASE,
+    )
+    excerpts: list[str] = []
+    seen: set[int] = set()
+    for index, line in enumerate(lines):
+        if pattern.search(line):
+            start = max(0, index - 5)
+            end = min(len(lines), index + 12)
+            if any(existing in seen for existing in range(start, end)):
+                continue
+            seen.update(range(start, end))
+            excerpts.append("\n".join(lines[start:end]))
+    tail = "\n".join(lines[-max_lines:])
+    excerpt = "\n--- failure marker context ---\n".join(excerpts[-8:])
+    if tail:
+        excerpt = (excerpt + "\n--- log tail ---\n" + tail) if excerpt else tail
+    return {"path": str(log_path), "excerpt": excerpt[-30000:]}
+
+
 def link_external_assets(root: Path, work_dir: Path) -> None:
     """Expose checkout-pinned external assets inside the isolated workflow directory."""
     preset_dir = root / "preset"
@@ -226,12 +268,22 @@ def execute(args: argparse.Namespace) -> int:
         manifest["stages"].append({"name": "full_two_species_workflow",
                                    "status": "passed" if real_run["exit_code"] == 0 else "failed"})
         if real_run["exit_code"] != 0:
+            diagnostics = snakemake_failure_diagnostics(work_dir)
+            if diagnostics:
+                manifest["snakemake_failure_diagnostics"] = diagnostics
+                print(
+                    "--- Snakemake rule-failure diagnostics ---\\n"
+                    + diagnostics["excerpt"],
+                    file=sys.stderr,
+                    flush=True,
+                )
             manifest["blockers"].append({
                 "stage": "full_two_species_workflow",
                 "reason": "Snakemake returned a non-zero exit code; inspect preserved logs and resume command.",
                 "exit_code": real_run["exit_code"],
                 "resume_command": shlex.join(common + ["--rerun-incomplete", "all"]),
                 "stdout": real_run["stdout"], "stderr": real_run["stderr"],
+                "snakemake_log": diagnostics["path"] if diagnostics else None,
             })
             manifest["status"] = "failed"
             return 1
