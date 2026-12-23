@@ -282,6 +282,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reference-gff3", type=Path, required=True)
     parser.add_argument("--aliases", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, default=Path("study/results/sequence"))
+    parser.add_argument(
+        "--allow-exceptions",
+        action="store_true",
+        help="Return zero after writing complete reports even when record-level exceptions are present.",
+    )
     args = parser.parse_args(argv)
     inputs = [args.predicted_cds,args.reference_cds,args.reference_proteins,args.reference_rna,args.reference_gff3,args.aliases]
     missing = [str(p) for p in inputs if not p.is_file()]
@@ -318,7 +323,7 @@ def main(argv: list[str] | None = None) -> int:
         })
         (out/"aggregate_summary.json").write_text(json.dumps(aggregate,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     print(json.dumps(result["summary"],indent=2,sort_keys=True))
-    return 0 if not result["exceptions"] else 1
+    return 0 if args.allow_exceptions or not result["exceptions"] else 1
 
 
 if __name__ == "__main__":
