@@ -135,6 +135,7 @@ jobs:
           import re
           from collections import Counter, defaultdict
           from pathlib import Path
+          import os
 
           root = Path("archive-inspection")
           members = (root / "archive-members.txt").read_text().splitlines()
@@ -252,7 +253,7 @@ jobs:
               "and compact report are included in this inspection artifact.",
               "",
           ]
-          Path("$GITHUB_STEP_SUMMARY").write_text("\n".join(summary))
+          Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text("\n".join(summary))
           print(json.dumps({
               "manifest_status": manifest.get("status"),
               "stage_count": len(manifest.get("stages", [])),
