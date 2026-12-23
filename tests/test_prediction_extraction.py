@@ -117,3 +117,23 @@ def test_preserves_missing_and_invalid_target_hit_outputs_as_exceptions(tmp_path
     with (result_dir / "prediction_extraction_exceptions.tsv").open() as handle:
         rows = list(csv.DictReader(handle, delimiter="\t"))
     assert any(row["category"] == "missing_blast_output" for row in rows)
+
+
+
+def test_rejects_query_from_another_family(tmp_path):
+    work, proteome, reference, config, datasets = _build_fixture(tmp_path)
+    blast = work / "output" / "family_g1" / "blast" / "target_blastp.tsv"
+    text = blast.read_text()
+    blast.write_text(text.replace("ArabA|g1", "ArabB|g2"))
+    output_dir = tmp_path / "results"
+    summary = extract(work, proteome, reference, config, datasets, output_dir)
+
+    assert summary["prediction_mapping_status_counts"] == {
+        "query_family_mismatch": 2,
+        "complete_unique_sequence_match": 1,
+    }
+    with (output_dir / "prediction_ncbi_mapping.tsv").open() as handle:
+        mappings = list(csv.DictReader(handle, delimiter="\\t"))
+    invalid = [row for row in mappings if row["mapping_status"] == "query_family_mismatch"]
+    assert len(invalid) == 2
+    assert all(not row["ncbi_protein_accession"] for row in invalid)
