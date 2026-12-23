@@ -143,7 +143,7 @@ jobs:
       - name: Upload frozen staging inputs and generated workload configurations
         uses: actions/upload-artifact@v7
         with:
-          name: reactr-benchmark-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          name: reactr-staged-inputs-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             benchmarks/staged-data/**
             benchmarks/generated/**
@@ -233,7 +233,7 @@ jobs:
       - name: Download frozen stage and workload artifacts
         uses: actions/download-artifact@v7
         with:
-          name: reactr-benchmark-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          name: reactr-staged-inputs-${{ github.run_id }}-${{ github.run_attempt }}
           path: .
 
       - name: Record per-replicate environment and runner context
@@ -341,7 +341,7 @@ jobs:
         if: always() && needs.stage.result == 'success'
         uses: actions/download-artifact@v7
         with:
-          name: reactr-benchmark-stage-${{ github.run_id }}-${{ github.run_attempt }}
+          name: reactr-staged-inputs-${{ github.run_id }}-${{ github.run_attempt }}
           path: .
 
       - name: Generate raw CSV/JSONL, medians and SVG figures
