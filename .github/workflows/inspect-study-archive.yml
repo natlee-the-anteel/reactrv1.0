@@ -47,7 +47,15 @@ jobs:
           python-version: "3.12"
 
       - name: Install archived analysis dependencies
-        run: python -m pip install --disable-pip-version-check biopython==1.85 pyyaml==6.0.3
+        run: python -m pip install --disable-pip-version-check biopython==1.85 pyyaml==6.0.3 pytest==9.2.0
+
+      - name: Test deterministic CDS crosswalk and reconstruction tools
+        run: |
+          python -m pytest -q \
+            tests/test_cds_reference_comparison.py \
+            tests/test_build_ncbi_crosswalk.py \
+            tests/test_fetch_frozen_ncbi_references.py \
+            tests/test_reconstruct_study_cds.py
 
       - name: Install the frozen NCBI Datasets CLI
         run: |
