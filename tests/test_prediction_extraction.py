@@ -75,7 +75,7 @@ def test_extracts_unique_family_protein_predictions_and_collapses_hsps(tmp_path)
     assert summary["blast_hsp_rows"] == 4
     assert summary["unique_family_protein_predictions"] == 3
     assert summary["prediction_mapping_status_counts"] == {
-        "complete_unique_sequence_match": 3
+        "exact_unique_accession_match": 3
     }
     assert summary["rice_proteome_checksum"]["matches_frozen_dataset_manifest"] is True
 
@@ -130,7 +130,7 @@ def test_rejects_query_from_another_family(tmp_path):
 
     assert summary["prediction_mapping_status_counts"] == {
         "query_family_mismatch": 2,
-        "complete_unique_sequence_match": 1,
+        "exact_unique_accession_match": 1,
     }
     with (output_dir / "prediction_ncbi_mapping.tsv").open() as handle:
         mappings = list(csv.DictReader(handle, delimiter="\\t"))
