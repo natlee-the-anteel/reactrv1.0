@@ -16,15 +16,21 @@ on:
         required: true
         type: string
         default: "1"
+      reuse_inspection_run_id:
+        description: "Prior archive-inspection run with a partial artifact to resume (empty to start from the source release)"
+        required: false
+        type: string
+        default: "51463630668"
 
 permissions:
+  actions: read
   contents: write
 
 concurrency:
-  # A newer commit on the same PR branch supersedes an older archive analysis.
-  # Each run is deterministic from the pinned run archive and exact source SHA.
+  # Preserve expensive real-data work when a newer commit is pushed. Pending
+  # runs may be replaced by GitHub, but an active run is allowed to finish.
   group: reactr-archive-inspection-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   inspect:
@@ -34,6 +40,7 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       STUDY_RUN_ID: ${{ inputs.study_run_id || '51241420309' }}
       RUN_ATTEMPT: ${{ inputs.run_attempt || '1' }}
+      REUSE_PRIOR_INSPECTION_RUN_ID: ${{ inputs.reuse_inspection_run_id || '51463630668' }}
     steps:
       - name: Check out inspection code
         uses: actions/checkout@v7
@@ -80,7 +87,25 @@ jobs:
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
           echo "Verified $OBSERVED"
 
+      - name: Restore previous partial inspection artifact
+        if: ${{ env.REUSE_PRIOR_INSPECTION_RUN_ID != '' }}
+        run: |
+          set -euo pipefail
+          ARTIFACT_NAME="reactr-study-archive-inspection-${STUDY_RUN_ID}-${RUN_ATTEMPT}"
+          mkdir -p archive-inspection
+          gh run download "$REUSE_PRIOR_INSPECTION_RUN_ID" \
+            --repo "$GITHUB_REPOSITORY" \
+            --name "$ARTIFACT_NAME" \
+            --dir archive-inspection
+          test -s archive-inspection/inspection-report.json
+          test -s archive-inspection/sequence/arabidopsis_reconstructed_cds.fasta
+          test -s archive-inspection/sequence/reconstruction/arabidopsis_reconstruction_summary.json
+          test -s archive-inspection/orthology-evaluation/comparison_summary.json
+          echo "Restored partial evidence from run $REUSE_PRIOR_INSPECTION_RUN_ID."
+
+
       - name: Download and verify the split study archive
+        if: ${{ env.REUSE_PRIOR_INSPECTION_RUN_ID == '' }}
         id: download
         shell: bash
         run: |
@@ -131,6 +156,7 @@ jobs:
             "${#PARTS[@]}" "$(stat -c '%s' "$ARCHIVE")"
 
       - name: Inspect archive and extract compact evidence
+        if: ${{ env.REUSE_PRIOR_INSPECTION_RUN_ID == '' }}
         env:
           ARCHIVE: ${{ steps.download.outputs.archive }}
           TAG: ${{ steps.download.outputs.tag }}
@@ -399,6 +425,7 @@ jobs:
 
 
       - name: Extract actual rice hits and evaluate OrthoDB recovery
+        if: ${{ env.REUSE_PRIOR_INSPECTION_RUN_ID == '' }}
         run: |
           set -euo pipefail
           RUN_ROOT="$(find archive-inspection -mindepth 2 -maxdepth 2 -name run_manifest.json -printf '%h\n' | head -n 1)"
@@ -452,22 +479,16 @@ jobs:
           PY
 
 
-      - name: Reconstruct both study CDS sets and compare with frozen NCBI references
+      - name: Reconstruct rice CDS and verify archived workflow identity
         run: |
           set -euo pipefail
-          RUN_ROOT="$(find archive-inspection -mindepth 2 -maxdepth 2 -name run_manifest.json -printf '%h\n' | head -n 1)"
+          RUN_ROOT="$(find archive-inspection -mindepth 2 -maxdepth 2 -name run_manifest.json -printf '%h\\n' | head -n 1)"
           test -n "$RUN_ROOT"
           SEQ_DIR="$GITHUB_WORKSPACE/archive-inspection/sequence"
           RECON_DIR="$SEQ_DIR/reconstruction"
-          REF_DIR="$SEQ_DIR/ncbi-reference-inputs"
-          mkdir -p "$SEQ_DIR" "$RECON_DIR" "$REF_DIR"
-
-          python study/scripts/reconstruct_study_cds.py \
-            --species arabidopsis \
-            --genome "$RUN_ROOT/work/data/genome/base/genome.fna" \
-            --gff3 "$RUN_ROOT/work/data/genome/base/annotation.filtered.gff3" \
-            --output-cds "$SEQ_DIR/arabidopsis_reconstructed_cds.fasta" \
-            --report-dir "$RECON_DIR"
+          mkdir -p "$SEQ_DIR" "$RECON_DIR"
+          test -s "$SEQ_DIR/arabidopsis_reconstructed_cds.fasta"
+          test -s "$RECON_DIR/arabidopsis_reconstruction_summary.json"
 
           python study/scripts/reconstruct_study_cds.py \
             --species rice \
@@ -477,37 +498,79 @@ jobs:
             --report-dir "$RECON_DIR" \
             --archived-cds "$RUN_ROOT/work/data/genome/target/cds.fasta"
 
+      - name: Retrieve and verify frozen NCBI reference packages
+        run: |
+          set -euo pipefail
+          REF_DIR="$GITHUB_WORKSPACE/archive-inspection/sequence/ncbi-reference-inputs"
+          mkdir -p "$REF_DIR"
           python study/scripts/fetch_frozen_ncbi_references.py \
             --manifest study/manifests/datasets.yaml \
             --datasets "$RUNNER_TEMP/datasets" \
             --output-dir "$REF_DIR"
 
-          for SPECIES in arabidopsis rice; do
-            REF_SPECIES="$REF_DIR/$SPECIES"
-            python study/scripts/build_ncbi_crosswalk.py \
-              --species "$SPECIES" \
-              --predicted-cds "$SEQ_DIR/${SPECIES}_reconstructed_cds.fasta" \
-              --reference-cds "$REF_SPECIES/cds_from_genomic.fna" \
-              --reference-proteins "$REF_SPECIES/protein.faa" \
-              --reference-rna "$REF_SPECIES/rna.fna" \
-              --reference-gff3 "$REF_SPECIES/genomic.gff" \
-              --output-dir "$SEQ_DIR"
-          done
+      - name: Build exact Arabidopsis NCBI CDS crosswalk
+        run: |
+          set -euo pipefail
+          SEQ_DIR="$GITHUB_WORKSPACE/archive-inspection/sequence"
+          REF="$SEQ_DIR/ncbi-reference-inputs/arabidopsis"
+          python study/scripts/build_ncbi_crosswalk.py \
+            --species arabidopsis \
+            --predicted-cds "$SEQ_DIR/arabidopsis_reconstructed_cds.fasta" \
+            --reference-cds "$REF/cds_from_genomic.fna" \
+            --reference-proteins "$REF/protein.faa" \
+            --reference-rna "$REF/rna.fna" \
+            --reference-gff3 "$REF/genomic.gff" \
+            --output-dir "$SEQ_DIR"
 
-          for SPECIES in arabidopsis rice; do
-            REF_SPECIES="$REF_DIR/$SPECIES"
-            python study/scripts/compare_cds_to_ncbi.py \
-              --species "$SPECIES" \
-              --predicted-cds "$SEQ_DIR/${SPECIES}_reconstructed_cds.fasta" \
-              --reference-cds "$REF_SPECIES/cds_from_genomic.fna" \
-              --reference-proteins "$REF_SPECIES/protein.faa" \
-              --reference-rna "$REF_SPECIES/rna.fna" \
-              --reference-gff3 "$REF_SPECIES/genomic.gff" \
-              --aliases "$SEQ_DIR/${SPECIES}_aliases.tsv" \
-              --output-dir "$SEQ_DIR" \
-              --allow-exceptions
-          done
+      - name: Build exact rice NCBI CDS crosswalk
+        run: |
+          set -euo pipefail
+          SEQ_DIR="$GITHUB_WORKSPACE/archive-inspection/sequence"
+          REF="$SEQ_DIR/ncbi-reference-inputs/rice"
+          python study/scripts/build_ncbi_crosswalk.py \
+            --species rice \
+            --predicted-cds "$SEQ_DIR/rice_reconstructed_cds.fasta" \
+            --reference-cds "$REF/cds_from_genomic.fna" \
+            --reference-proteins "$REF/protein.faa" \
+            --reference-rna "$REF/rna.fna" \
+            --reference-gff3 "$REF/genomic.gff" \
+            --output-dir "$SEQ_DIR"
 
+      - name: Compare Arabidopsis reconstructed CDS with NCBI
+        run: |
+          set -euo pipefail
+          SEQ_DIR="$GITHUB_WORKSPACE/archive-inspection/sequence"
+          REF="$SEQ_DIR/ncbi-reference-inputs/arabidopsis"
+          python study/scripts/compare_cds_to_ncbi.py \
+            --species arabidopsis \
+            --predicted-cds "$SEQ_DIR/arabidopsis_reconstructed_cds.fasta" \
+            --reference-cds "$REF/cds_from_genomic.fna" \
+            --reference-proteins "$REF/protein.faa" \
+            --reference-rna "$REF/rna.fna" \
+            --reference-gff3 "$REF/genomic.gff" \
+            --aliases "$SEQ_DIR/arabidopsis_aliases.tsv" \
+            --output-dir "$SEQ_DIR" \
+            --allow-exceptions
+
+      - name: Compare rice reconstructed CDS with NCBI
+        run: |
+          set -euo pipefail
+          SEQ_DIR="$GITHUB_WORKSPACE/archive-inspection/sequence"
+          REF="$SEQ_DIR/ncbi-reference-inputs/rice"
+          python study/scripts/compare_cds_to_ncbi.py \
+            --species rice \
+            --predicted-cds "$SEQ_DIR/rice_reconstructed_cds.fasta" \
+            --reference-cds "$REF/cds_from_genomic.fna" \
+            --reference-proteins "$REF/protein.faa" \
+            --reference-rna "$REF/rna.fna" \
+            --reference-gff3 "$REF/genomic.gff" \
+            --aliases "$SEQ_DIR/rice_aliases.tsv" \
+            --output-dir "$SEQ_DIR" \
+            --allow-exceptions
+
+      - name: Validate and summarize the two-species CDS evaluation
+        run: |
+          set -euo pipefail
           python - <<'PY'
           import json
           from pathlib import Path
@@ -532,17 +595,18 @@ jobs:
                   if not archived or not archived["identical"]:
                       raise SystemExit("Rice reconstruction did not reproduce the archived run-20 CDS FASTA exactly.")
           aggregate_path = root / "aggregate_summary.json"
-          if aggregate_path.is_file():
-              aggregate = json.loads(aggregate_path.read_text())
-              lines.extend([
-                  "### Aggregate",
-                  f"- Exact sequence matches: {aggregate['exact_sequence_matches']} / {aggregate['unique_one_to_one_mappings']}",
-                  f"- Exact match rate among mapped: {aggregate['exact_match_rate_among_mapped']}",
-                  f"- Prediction mapping coverage: {aggregate['mapping_coverage_of_predictions']}",
-                  "",
-              ])
+          if not aggregate_path.is_file():
+              raise SystemExit("Two-species aggregate_summary.json was not produced.")
+          aggregate = json.loads(aggregate_path.read_text())
+          lines.extend([
+              "### Aggregate",
+              f"- Exact sequence matches: {aggregate['exact_sequence_matches']} / {aggregate['unique_one_to_one_mappings']}",
+              f"- Exact match rate among mapped: {aggregate['exact_match_rate_among_mapped']}",
+              f"- Prediction mapping coverage: {aggregate['mapping_coverage_of_predictions']}",
+              "",
+          ])
           with open(Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]), "a") as handle:
-              handle.write("\n".join(lines))
+              handle.write("\\n".join(lines))
           PY
 
       - name: Publish durable compact study evaluation archive
