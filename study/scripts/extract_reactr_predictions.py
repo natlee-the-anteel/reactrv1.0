@@ -240,7 +240,13 @@ def extract(
             } else sorted(query_ids)[0]
             prediction_id = f"{family_id}::{subject_id}"
 
-            if not protein_checksum_matches:
+            if query_ids != {f"{expected_query_accession}|{family_id}"}:
+                mapping_status = "query_family_mismatch"
+                mapping_reason = (
+                    "One or more archived BLAST query identifiers do not exactly match "
+                    "the frozen Arabidopsis representative assigned to this family."
+                )
+            elif not protein_checksum_matches:
                 mapping_status = "reference_proteome_checksum_mismatch"
                 mapping_reason = (
                     "Archived run target proteome SHA-256 does not match the frozen NCBI rice protein file."
