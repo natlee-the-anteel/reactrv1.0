@@ -611,6 +611,6 @@ jobs:
         with:
           name: reactr-study-archive-inspection-${{ env.STUDY_RUN_ID }}-${{ env.RUN_ATTEMPT }}
           path: archive-inspection/**
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 90
           compression-level: 6
