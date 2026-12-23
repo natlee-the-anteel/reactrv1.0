@@ -487,8 +487,11 @@ jobs:
       - name: Reconstruct rice CDS and verify archived workflow identity
         run: |
           set -euo pipefail
-          RUN_ROOT="$(find archive-inspection -mindepth 2 -maxdepth 2 -name run_manifest.json -printf '%h\\n' | head -n 1)"
-          test -n "$RUN_ROOT"
+          RUN_MANIFEST="$(find archive-inspection -type f -name run_manifest.json -print -quit)"
+          test -n "$RUN_MANIFEST"
+          RUN_ROOT="$(dirname "$RUN_MANIFEST")"
+          test -s "$RUN_ROOT/work/data/genome/target/genome.fna"
+          test -s "$RUN_ROOT/work/data/genome/target/annotation.filtered.gff3"
           SEQ_DIR="$GITHUB_WORKSPACE/archive-inspection/sequence"
           RECON_DIR="$SEQ_DIR/reconstruction"
           mkdir -p "$SEQ_DIR" "$RECON_DIR"
