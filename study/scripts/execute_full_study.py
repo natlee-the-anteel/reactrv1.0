@@ -200,8 +200,12 @@ def execute(args: argparse.Namespace) -> int:
         # a configfile directive; the environment variable makes selection explicit.
         workflow_env = os.environ.copy()
         workflow_env["REACTR_CONFIG_FILE"] = str(config.resolve())
+        # Reuse the exact rule environments pre-created by setup.sh and cached by CI.
+        # Keep them outside the timestamped run directory so later attempts do not rebuild them.
+        conda_prefix = root / ".snakemake" / "conda"
         common = ["snakemake", "--snakefile", str(snakefile), "--directory", str(work_dir),
                   "--configfile", str(config), "--use-conda", "--conda-frontend", "mamba",
+                  "--conda-prefix", str(conda_prefix),
                   "--cores", str(args.cores), "--printshellcmds"]
         dry_run = run_command(common + ["--dry-run", "all"], cwd=root,
                               log_prefix=log_dir / "snakemake-dry-run", env=workflow_env)
