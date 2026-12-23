@@ -84,7 +84,7 @@ OPTIONAL_ALIAS_COLUMNS = ("reference_gff_transcript_id",)
 
 def aliases(path: Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8-sig") as handle:
-        reader = csv.DictReader(handle, delimiter="\\t")
+        reader = csv.DictReader(handle, delimiter="\t")
         if reader.fieldnames is None or not set(ALIAS_COLUMNS).issubset(reader.fieldnames):
             raise ValueError("alias TSV must contain columns: " + ", ".join(ALIAS_COLUMNS))
         columns = (*ALIAS_COLUMNS, *OPTIONAL_ALIAS_COLUMNS)
@@ -314,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
             "exact_match_rate_among_mapped": aggregate["exact_sequence_matches"] / aggregate["unique_one_to_one_mappings"] if aggregate["unique_one_to_one_mappings"] else None,
             "interpretation":"Aggregate of species-specific same-assembly reconstruction/consistency checks; not independent experimental validation."
         })
-        (out/"aggregate_summary.json").write_text(json.dumps(aggregate,indent=2,sort_keys=True)+"\\n",encoding="utf-8")
+        (out/"aggregate_summary.json").write_text(json.dumps(aggregate,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     print(json.dumps(result["summary"],indent=2,sort_keys=True))
     return 0 if not result["exceptions"] else 1
 
