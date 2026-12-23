@@ -420,7 +420,7 @@ def main() -> int:
         try:
             args.output_dir.mkdir(parents=True, exist_ok=True)
             (args.output_dir / "benchmark-record.json").write_text(
-                json.dumps(failure, indent=2, sort_keys=True) + "\\n",
+                json.dumps(failure, indent=2, sort_keys=True) + "\n",
                 encoding="utf-8",
             )
         except Exception as write_error:
