@@ -1,0 +1,274 @@
+name: Inspect archived REACTR study outputs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/inspect-study-archive.yml
+  workflow_dispatch:
+    inputs:
+      study_run_id:
+        description: "GitHub Actions run ID whose durable release archive should be inspected"
+        required: true
+        type: string
+        default: "51241420309"
+      run_attempt:
+        description: "Run attempt number"
+        required: true
+        type: string
+        default: "1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reactr-archive-inspection
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      STUDY_RUN_ID: ${{ inputs.study_run_id || '51241420309' }}
+      RUN_ATTEMPT: ${{ inputs.run_attempt || '1' }}
+    steps:
+      - name: Check out inspection code
+        uses: actions/checkout@v7
+
+      - name: Install archive utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes zstd
+
+      - name: Download and verify the split study archive
+        id: download
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="reactr-study-run-${STUDY_RUN_ID}-${RUN_ATTEMPT}"
+          PART_DIR="$RUNNER_TEMP/reactr-archive-parts"
+          OUT_DIR="$GITHUB_WORKSPACE/archive-inspection"
+          mkdir -p "$PART_DIR" "$OUT_DIR"
+
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern "${TAG}.tar.zst.part-*" --dir "$PART_DIR"
+
+          mapfile -t PARTS < <(find "$PART_DIR" -maxdepth 1 -type f \
+            -name "${TAG}.tar.zst.part-*" -print | sort)
+          if (( ${#PARTS[@]} != 3 )); then
+            printf 'Expected three split archive parts; found %s\n' "${#PARTS[@]}" >&2
+            printf '%s\n' "${PARTS[@]}" >&2
+            exit 1
+          fi
+
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" \
+            --jq '.assets[] | select(.name | contains(".tar.zst.part-")) | [.name, (.digest // ""), (.size | tostring)] | @tsv' \
+            > "$OUT_DIR/release-assets.tsv"
+
+          while IFS=$'\t' read -r name digest expected_size; do
+            file="$PART_DIR/$name"
+            test -s "$file"
+            actual_size="$(stat -c '%s' "$file")"
+            if [[ "$actual_size" != "$expected_size" ]]; then
+              echo "Asset size mismatch for $name: $actual_size != $expected_size" >&2
+              exit 1
+            fi
+            if [[ -n "$digest" && "$digest" != "null" ]]; then
+              expected_sha="${digest#sha256:}"
+              actual_sha="$(sha256sum "$file" | awk '{print $1}')"
+              if [[ "$actual_sha" != "$expected_sha" ]]; then
+                echo "Asset digest mismatch for $name" >&2
+                exit 1
+              fi
+            fi
+          done < "$OUT_DIR/release-assets.tsv"
+
+          ARCHIVE="$RUNNER_TEMP/${TAG}.tar.zst"
+          cat "${PARTS[@]}" > "$ARCHIVE"
+          zstd --test "$ARCHIVE"
+          printf 'tag=%s\narchive=%s\n' "$TAG" "$ARCHIVE" >> "$GITHUB_OUTPUT"
+          printf 'Downloaded and verified %s split archive parts (%s bytes).\n' \
+            "${#PARTS[@]}" "$(stat -c '%s' "$ARCHIVE")"
+
+      - name: Inspect archive and extract compact evidence
+        env:
+          ARCHIVE: ${{ steps.download.outputs.archive }}
+          TAG: ${{ steps.download.outputs.tag }}
+        run: |
+          set -euo pipefail
+          OUT_DIR="$GITHUB_WORKSPACE/archive-inspection"
+          MEMBER_LIST="$OUT_DIR/archive-members.txt"
+          tar --use-compress-program=unzstd -tf "$ARCHIVE" > "$MEMBER_LIST"
+
+          RUN_ROOT="$(awk -F/ '$NF == "run_manifest.json" { sub(/\/[^/]*$/, ""); print; exit }' "$MEMBER_LIST")"
+          if [[ -z "$RUN_ROOT" ]]; then
+            echo "No run_manifest.json was found inside the archive." >&2
+            exit 1
+          fi
+
+          SELECTED=()
+          for member in \
+            "$RUN_ROOT/run_manifest.json" \
+            "$RUN_ROOT/ARCHIVE-README.txt" \
+            "$RUN_ROOT/reproduction.txt" \
+            "$RUN_ROOT/file-inventory.tsv" \
+            "$RUN_ROOT/work/output/gene_model_qc.json" \
+            "$RUN_ROOT/logs/snakemake-full-run.stdout.log" \
+            "$RUN_ROOT/logs/snakemake-full-run.stderr.log" \
+            "$RUN_ROOT/logs/quick-validation.stdout.log" \
+            "$RUN_ROOT/logs/quick-validation.stderr.log"; do
+            if grep -Fqx "$member" "$MEMBER_LIST"; then
+              SELECTED+=("$member")
+            fi
+          done
+          if (( ${#SELECTED[@]} < 3 )); then
+            echo "The expected run manifest/inventory evidence is incomplete." >&2
+            printf 'Selected members: %s\n' "${SELECTED[*]}" >&2
+            exit 1
+          fi
+          tar --use-compress-program=unzstd -xf "$ARCHIVE" -C "$OUT_DIR" "${SELECTED[@]}"
+
+          python - <<'PY'
+          import json
+          import re
+          from collections import Counter, defaultdict
+          from pathlib import Path
+
+          root = Path("archive-inspection")
+          members = (root / "archive-members.txt").read_text().splitlines()
+          run_manifest_path = next(root.glob("*/run_manifest.json"))
+          run_root = run_manifest_path.parent
+          manifest = json.loads(run_manifest_path.read_text())
+          inventory_path = run_root / "file-inventory.tsv"
+          inventory = []
+          for line in inventory_path.read_text().splitlines():
+              try:
+                  rel, size_text = line.rsplit("\t", 1)
+                  size = int(re.search(r"([0-9]+) bytes", size_text).group(1))
+              except (ValueError, AttributeError):
+                  continue
+              inventory.append({"path": rel, "bytes": size})
+
+          output_files = [x for x in inventory if x["path"].startswith("work/output/")]
+          data_files = [x for x in inventory if x["path"].startswith("work/data/")]
+          ext_counts = Counter(Path(x["path"]).suffix.lower() or "[no extension]" for x in output_files)
+          ext_bytes = defaultdict(int)
+          for x in output_files:
+              ext_bytes[Path(x["path"]).suffix.lower() or "[no extension]"] += x["bytes"]
+
+          qc_path = run_root / "work/output/gene_model_qc.json"
+          qc = None
+          qc_error = None
+          if qc_path.is_file():
+              try:
+                  qc = json.loads(qc_path.read_text())
+              except Exception as exc:
+                  qc_error = f"{type(exc).__name__}: {exc}"
+
+          command_map = {item.get("command", ""): item for item in manifest.get("commands", [])}
+          full_commands = [item for item in manifest.get("commands", [])
+                           if "snakemake" in item.get("command", "") and "--rerun-incomplete" in item.get("command", "")]
+          validation = [item for item in manifest.get("commands", [])
+                        if "validate_reactr.py" in item.get("command", "")]
+          snakemake_log = run_root / "logs/snakemake-full-run.stdout.log"
+          log_text = snakemake_log.read_text(errors="replace") if snakemake_log.is_file() else ""
+          log_lines = log_text.splitlines()
+          progress = [line for line in log_lines if re.search(
+              r"steps? completed|job stats|finished job|rule |\d+ of \d+|nothing to be done|complete",
+              line, re.I)]
+          candidate_outputs = [x for x in output_files if re.search(
+              r"\.(fasta|faa|fna|fa|gff|gff3|tsv|csv|json|txt|html|png|pdf)$",
+              x["path"], re.I)]
+          candidate_data = [x for x in data_files if re.search(
+              r"(cds|protein|proteome|genome|annotation|gff3).*(fasta|faa|fna|fa|gff|gff3)$",
+              x["path"], re.I)]
+
+          report = {
+              "schema_version": "1.0.0",
+              "archive_tag": "${{ steps.download.outputs.tag }}",
+              "run_directory": run_root.name,
+              "manifest": manifest,
+              "manifest_claims": {
+                  "status": manifest.get("status"),
+                  "stages": manifest.get("stages", []),
+                  "blockers": manifest.get("blockers", []),
+                  "inputs": manifest.get("inputs", {}),
+                  "config": manifest.get("config", {}),
+                  "commands": manifest.get("commands", []),
+                  "snakemake_failure_diagnostics": manifest.get("snakemake_failure_diagnostics"),
+              },
+              "gene_model_qc": qc,
+              "gene_model_qc_error": qc_error,
+              "inventory_summary": {
+                  "total_files": len(inventory),
+                  "work_output_files": len(output_files),
+                  "work_output_bytes": sum(x["bytes"] for x in output_files),
+                  "work_data_files": len(data_files),
+                  "work_data_bytes": sum(x["bytes"] for x in data_files),
+                  "work_output_extensions": dict(sorted(ext_counts.items())),
+                  "work_output_bytes_by_extension": dict(sorted(ext_bytes.items())),
+                  "candidate_output_files": candidate_outputs[:1000],
+                  "candidate_reference_data_files": candidate_data[:500],
+              },
+              "snakemake_log": {
+                  "available": snakemake_log.is_file(),
+                  "line_count": len(log_lines),
+                  "progress_or_rule_lines": progress[-250:],
+                  "tail": log_lines[-100:],
+              },
+              "archive_members_count": len(members),
+              "archive_member_examples": members[:50],
+          }
+          (root / "inspection-report.json").write_text(
+              json.dumps(report, indent=2, sort_keys=True) + "\n"
+          )
+          summary = [
+              "# Archived REACTR study inspection",
+              "",
+              f"- Archive: `{report['archive_tag']}`",
+              f"- Run directory: `{run_root.name}`",
+              f"- Runner manifest status: **{manifest.get('status')}**",
+              f"- Recorded stages: {len(manifest.get('stages', []))}",
+              f"- Blockers: {len(manifest.get('blockers', []))}",
+              f"- Inventory files: {len(inventory)}",
+              f"- Files under `work/output`: {len(output_files)}",
+              f"- Bytes under `work/output`: {sum(x['bytes'] for x in output_files)}",
+              f"- Files under `work/data`: {len(data_files)}",
+              f"- Gene-model QC report: {'present and parsed' if qc is not None else 'not parsed'}",
+              "",
+              "## Full workflow command result",
+              "",
+          ]
+          for item in full_commands:
+              summary.append(f"- Exit code: `{item.get('exit_code')}`; stdout: `{item.get('stdout')}`; stderr: `{item.get('stderr')}`")
+          summary += ["", "## Quick validation"]
+          for item in validation:
+              summary.append(f"- Exit code: `{item.get('exit_code')}`")
+          summary += [
+              "",
+              "The complete QC JSON, run manifest, file inventory, selected Snakemake logs,",
+              "and compact report are included in this inspection artifact.",
+              "",
+          ]
+          Path("$GITHUB_STEP_SUMMARY").write_text("\n".join(summary))
+          print(json.dumps({
+              "manifest_status": manifest.get("status"),
+              "stage_count": len(manifest.get("stages", [])),
+              "blocker_count": len(manifest.get("blockers", [])),
+              "inventory_files": len(inventory),
+              "work_output_files": len(output_files),
+              "qc_parsed": qc is not None,
+              "full_run_commands": full_commands,
+          }, indent=2))
+          PY
+
+      - name: Upload compact inspection evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: reactr-study-archive-inspection-${{ env.STUDY_RUN_ID }}-${{ env.RUN_ATTEMPT }}
+          path: archive-inspection/**
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 6
