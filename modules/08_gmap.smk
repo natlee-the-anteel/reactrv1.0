@@ -6,7 +6,9 @@
 rule gmap_per_domain:
     conda: "../workflow/envs/annotation.yaml"
     input:
-        cds=config["domain_cds"]
+        cds=config["domain_cds"],
+        # Require the target GMAP index before mapping any domain CDS sequences.
+        gmap_index=config["gmap_marker"]
     output:
         gff=config["gmap_annotation"]
     threads: 4
