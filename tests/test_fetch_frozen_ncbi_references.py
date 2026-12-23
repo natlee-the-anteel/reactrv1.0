@@ -106,3 +106,30 @@ def test_manifest_loader_requires_exact_versioned_assembly_and_file_hashes(tmp_p
     manifest.write_text(manifest.read_text().replace("GCF_001433935.1", "GCF_001433935.2"))
     with pytest.raises(ValueError, match="manifest selector mismatch"):
         MODULE.load_manifest(manifest, ["rice"])
+
+
+
+def test_fetch_refuses_ncbi_datasets_version_different_from_freeze(tmp_path, monkeypatch):
+    record, _archive, _files = _fixture(tmp_path)
+    record["verified_assembly_report"] = {
+        "accession": record["accession"],
+        "taxid": record["taxid"],
+    }
+    record["ftp_directory_url"] = "https://ftp.ncbi.nlm.nih.gov/example/"
+    manifest = tmp_path / "datasets.yaml"
+    manifest.write_text(
+        MODULE.yaml.safe_dump({
+            "datasets_cli_version": "datasets version: 18.44.1",
+            "assemblies": [record],
+        }),
+        encoding="utf-8",
+    )
+
+    class VersionResult:
+        stdout = "datasets version: 18.30.1\n"
+        stderr = ""
+        returncode = 0
+
+    monkeypatch.setattr(MODULE.subprocess, "run", lambda *args, **kwargs: VersionResult())
+    with pytest.raises(ValueError, match="CLI version mismatch"):
+        MODULE.fetch(["rice"], manifest, "datasets", tmp_path / "references")
