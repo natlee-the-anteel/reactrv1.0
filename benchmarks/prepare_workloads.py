@@ -180,12 +180,24 @@ def prepare(repo_root: Path, output_root: Path | None = None,
         output_root = repo_root / "benchmarks/generated"
     output_root.mkdir(parents=True, exist_ok=True)
 
+    workflow_inputs = [
+        repo_root / "workflow/Snakefile",
+        repo_root / "Snakefile",
+        repo_root / "setup.sh",
+        repo_root / "scripts/setup.sh",
+        repo_root / "dev/requirements-dev.txt",
+        *sorted((repo_root / "workflow/envs").glob("*.yaml")),
+    ]
+    absent_workflow_inputs = [str(path.relative_to(repo_root)) for path in workflow_inputs if not path.is_file()]
+    if absent_workflow_inputs:
+        raise FileNotFoundError("Missing workflow/environment inputs: " + ", ".join(absent_workflow_inputs))
+    exact_inputs = list(dict.fromkeys([*required, *workflow_inputs]))
     inputs = {
         str(path.relative_to(repo_root)): {
             "bytes": path.stat().st_size,
             "sha256": sha256(path),
         }
-        for path in required
+        for path in exact_inputs
     }
     for name in required_ortho_outputs:
         path = repo_root / "study/data/processed" / name
