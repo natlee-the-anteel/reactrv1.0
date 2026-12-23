@@ -92,3 +92,22 @@ def test_runner_fails_clearly_when_repository_preset_assets_are_missing(tmp_path
         assert "Required external asset directory is missing" in str(exc)
     else:
         raise AssertionError("Missing preset directory must block the full study")
+
+def test_snakemake_failure_diagnostics_includes_rule_context_and_tail(tmp_path):
+    work_dir = tmp_path / "work"
+    log_dir = work_dir / ".snakemake" / "log"
+    log_dir.mkdir(parents=True)
+    log_path = log_dir / "20261223T000000.snakemake.log"
+    log_path.write_text(
+        "first line\\n"
+        "Error in rule extract_selected_genes:\\n"
+        "    shell command returned non-zero exit status 1\\n"
+        + "\\n".join(f"tail {i}" for i in range(200))
+    )
+
+    diagnostics = MODULE.snakemake_failure_diagnostics(work_dir, max_lines=20)
+
+    assert diagnostics is not None
+    assert diagnostics["path"] == str(log_path)
+    assert "Error in rule extract_selected_genes" in diagnostics["excerpt"]
+    assert "tail 199" in diagnostics["excerpt"]
