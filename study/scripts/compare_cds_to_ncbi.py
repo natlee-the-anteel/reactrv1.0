@@ -200,7 +200,9 @@ def compare_species(label: str, prediction_path: Path, ref_cds_path: Path,
             result["rna_present"] = (rna_id in ref_rna) if rna_id else None
             result["gene_present_in_gff3"] = (gene_id in gff_ids) if gene_id else None
             gff_transcript_id = row.get("reference_gff_transcript_id") or rna_id
+            result["transcript_parent_gene_match"] = (
                 gene_id in gff_parents.get(gff_transcript_id, set())
+                if gff_transcript_id and gene_id else None)
             if result["sequence_status"] != "exact_match":
                 exceptions.append({"category":"cds_sequence_mismatch","prediction_id":pid,
                                    "reference_cds_id":rid,"detail":f"length_difference_nt={len(pseq)-len(rseq)}"})
