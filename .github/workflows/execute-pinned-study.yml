@@ -30,9 +30,7 @@ jobs:
 
     steps:
       - name: Check out exact source revision
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+        uses: actions/checkout@v7
 
       - name: Install missing system utilities
         run: |
@@ -95,7 +93,7 @@ jobs:
             ~/miniforge3/pkgs
             ~/miniforge3/envs
             .snakemake/conda
-          key: reactr-conda-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workflow/envs/controller.yaml', 'workflow/envs/*.yaml', 'dev/requirements-dev.txt') }}
+          key: ${{ steps.conda-cache.outputs.cache-primary-key }}
 
       - name: Save external bioinformatics assets
         if: steps.install.outcome == 'success' && steps.assets-cache.outputs.cache-hit != 'true'
@@ -106,7 +104,7 @@ jobs:
             preset/MCScanX
             preset/duplicate_gene_classifier
             preset/pfam
-          key: reactr-assets-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workflow/envs/controller.yaml', 'workflow/envs/*.yaml', 'setup.sh', 'scripts/setup.sh', 'dev/requirements-dev.txt') }}
+          key: ${{ steps.assets-cache.outputs.cache-primary-key }}
 
       - name: Add Miniforge to subsequent step PATH
         run: echo "$HOME/miniforge3/bin" >> "$GITHUB_PATH"
@@ -245,7 +243,7 @@ jobs:
 
       - name: Upload convenience copy to Actions artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: reactr-study-run-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
