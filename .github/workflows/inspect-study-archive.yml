@@ -573,6 +573,7 @@ jobs:
           cat > "$OUT/README.txt" <<EOF
           REACTR compact biological evaluation archive
           Repository: ${GITHUB_REPOSITORY}
+          Evaluation source commit: ${GITHUB_SHA}
           Evaluation workflow: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
           Source full-study run: ${STUDY_RUN_ID} (attempt ${RUN_ATTEMPT})
           Source full-study archive: https://github.com/${GITHUB_REPOSITORY}/releases/tag/reactr-study-run-${STUDY_RUN_ID}-${RUN_ATTEMPT}
@@ -593,7 +594,7 @@ jobs:
           tar --use-compress-program="zstd -T0 -3" -cf "$RUNNER_TEMP/reactr-study-evaluation-${GITHUB_RUN_ID}.tar.zst" "$OUT"
           ARCHIVE="$RUNNER_TEMP/reactr-study-evaluation-${GITHUB_RUN_ID}.tar.zst"
           split -b 1500m "$ARCHIVE" "$ARCHIVE.part-"
-          TAG="reactr-study-evaluation-${STUDY_RUN_ID}-${RUN_ATTEMPT}"
+          TAG="reactr-study-evaluation-${STUDY_RUN_ID}-${RUN_ATTEMPT}-workflow-${GITHUB_RUN_ID}"
           mapfile -t PARTS < <(find "$RUNNER_TEMP" -maxdepth 1 -type f -name "reactr-study-evaluation-${GITHUB_RUN_ID}.tar.zst.part-*" -print | sort)
           if (( ${#PARTS[@]} == 0 )); then
             echo "No evaluation archive parts were generated." >&2
