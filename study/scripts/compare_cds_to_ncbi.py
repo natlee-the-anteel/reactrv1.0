@@ -113,6 +113,8 @@ def parse_gff3(path: Path) -> tuple[dict[str, set[str]], set[str]]:
     gene_identifiers: set[str] = set()
     with path.open(encoding="utf-8") as handle:
         for line_no, line in enumerate(handle, 1):
+            if line_no % 500000 == 0:
+                print(f"[CDS comparison] scanned {line_no:,} GFF3 rows", flush=True)
             if not line.strip() or line.startswith("#"):
                 continue
             fields = line.rstrip("\r\n").split("\t")
@@ -151,12 +153,19 @@ def translate(cds: str) -> tuple[str, bool, bool]:
 def compare_species(label: str, prediction_path: Path, ref_cds_path: Path,
                     ref_protein_path: Path, ref_rna_path: Path, gff_path: Path,
                     alias_path: Path) -> dict[str, Any]:
+    print(f"[{label}] loading predicted/reference FASTA and alias rows", flush=True)
     pred, pred_duplicates, pred_total = fasta(prediction_path)
     ref_cds, cds_duplicates, cds_total = fasta(ref_cds_path)
     ref_protein, protein_duplicates, _ = fasta(ref_protein_path)
     ref_rna, rna_duplicates, _ = fasta(ref_rna_path)
     rows = aliases(alias_path)
+    print(
+        f"[{label}] indexing transcript/gene relationships from {gff_path} "
+        f"({gff_path.stat().st_size:,} bytes)",
+        flush=True,
+    )
     gff_parents, gff_ids = parse_gff3(gff_path)
+    print(f"[{label}] GFF3 relationship index ready: {len(gff_ids):,} gene IDs", flush=True)
     pred_counts = Counter(row["prediction_id"] for row in rows)
     cds_counts = Counter(row["reference_cds_id"] for row in rows if row["reference_cds_id"])
     exceptions: list[dict[str, Any]] = []
