@@ -47,7 +47,28 @@ jobs:
           python-version: "3.12"
 
       - name: Install archived analysis dependencies
-        run: python -m pip install --disable-pip-version-check biopython pyyaml
+        run: python -m pip install --disable-pip-version-check biopython==1.85 pyyaml==6.0.3
+
+      - name: Install the frozen NCBI Datasets CLI
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
+            --output "$RUNNER_TEMP/datasets"
+          chmod +x "$RUNNER_TEMP/datasets"
+          OBSERVED="$("$RUNNER_TEMP/datasets" version)"
+          EXPECTED="$(python - <<'PY'
+          import yaml
+          from pathlib import Path
+          print(yaml.safe_load(Path("study/manifests/datasets.yaml").read_text())["datasets_cli_version"])
+          PY
+          )"
+          [[ "$OBSERVED" == "$EXPECTED" ]] || {
+            echo "NCBI Datasets CLI version mismatch: $OBSERVED != $EXPECTED" >&2
+            exit 1
+          }
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          echo "Verified $OBSERVED"
 
       - name: Download and verify the split study archive
         id: download
@@ -122,6 +143,10 @@ jobs:
             "$RUN_ROOT/reproduction.txt" \
             "$RUN_ROOT/file-inventory.tsv" \
             "$RUN_ROOT/work/output/gene_model_qc.json" \
+            "$RUN_ROOT/work/data/genome/base/genome.fna" \
+            "$RUN_ROOT/work/data/genome/base/annotation.filtered.gff3" \
+            "$RUN_ROOT/work/data/genome/target/genome.fna" \
+            "$RUN_ROOT/work/data/genome/target/annotation.filtered.gff3" \
             "$RUN_ROOT/work/data/genome/target/annotation.gff3" \
             "$RUN_ROOT/work/data/genome/target/cds.fasta" \
             "$RUN_ROOT/work/data/genome/target/cds.fasta.coordinate-conflicts.json" \
@@ -140,6 +165,20 @@ jobs:
               SELECTED+=("$member")
             fi
           done < "$MEMBER_LIST"
+          REQUIRED_MEMBERS=(
+            "$RUN_ROOT/run_manifest.json"
+            "$RUN_ROOT/work/data/genome/base/genome.fna"
+            "$RUN_ROOT/work/data/genome/base/annotation.filtered.gff3"
+            "$RUN_ROOT/work/data/genome/target/genome.fna"
+            "$RUN_ROOT/work/data/genome/target/annotation.filtered.gff3"
+            "$RUN_ROOT/work/data/genome/target/cds.fasta"
+          )
+          for member in "${REQUIRED_MEMBERS[@]}"; do
+            grep -Fqx "$member" "$MEMBER_LIST" || {
+              echo "Missing required CDS evaluation archive member: $member" >&2
+              exit 1
+            }
+          done
           if (( ${#SELECTED[@]} < 3 )); then
             echo "The expected run manifest/inventory evidence is incomplete." >&2
             printf 'Selected members: %s\n' "${SELECTED[*]}" >&2
@@ -400,6 +439,100 @@ jobs:
           ]
           with open(Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]), "a") as handle:
               handle.write("\n".join(lines))
+          PY
+
+
+      - name: Reconstruct both study CDS sets and compare with frozen NCBI references
+        run: |
+          set -euo pipefail
+          RUN_ROOT="$(find archive-inspection -mindepth 2 -maxdepth 2 -name run_manifest.json -printf '%h\\n' | head -n 1)"
+          test -n "$RUN_ROOT"
+          SEQ_DIR="$GITHUB_WORKSPACE/archive-inspection/sequence"
+          RECON_DIR="$SEQ_DIR/reconstruction"
+          REF_DIR="$SEQ_DIR/ncbi-reference-inputs"
+          mkdir -p "$SEQ_DIR" "$RECON_DIR" "$REF_DIR"
+
+          python study/scripts/reconstruct_study_cds.py \
+            --species arabidopsis \
+            --genome "$RUN_ROOT/work/data/genome/base/genome.fna" \
+            --gff3 "$RUN_ROOT/work/data/genome/base/annotation.filtered.gff3" \
+            --output-cds "$SEQ_DIR/arabidopsis_reconstructed_cds.fasta" \
+            --report-dir "$RECON_DIR"
+
+          python study/scripts/reconstruct_study_cds.py \
+            --species rice \
+            --genome "$RUN_ROOT/work/data/genome/target/genome.fna" \
+            --gff3 "$RUN_ROOT/work/data/genome/target/annotation.filtered.gff3" \
+            --output-cds "$SEQ_DIR/rice_reconstructed_cds.fasta" \
+            --report-dir "$RECON_DIR" \
+            --archived-cds "$RUN_ROOT/work/data/genome/target/cds.fasta"
+
+          python study/scripts/fetch_frozen_ncbi_references.py \
+            --manifest study/manifests/datasets.yaml \
+            --datasets "$RUNNER_TEMP/datasets" \
+            --output-dir "$REF_DIR"
+
+          for SPECIES in arabidopsis rice; do
+            REF_SPECIES="$REF_DIR/$SPECIES"
+            python study/scripts/build_ncbi_crosswalk.py \
+              --species "$SPECIES" \
+              --predicted-cds "$SEQ_DIR/${SPECIES}_reconstructed_cds.fasta" \
+              --reference-cds "$REF_SPECIES/cds_from_genomic.fna" \
+              --reference-proteins "$REF_SPECIES/protein.faa" \
+              --reference-rna "$REF_SPECIES/rna.fna" \
+              --reference-gff3 "$REF_SPECIES/genomic.gff" \
+              --output-dir "$SEQ_DIR"
+          done
+
+          for SPECIES in arabidopsis rice; do
+            REF_SPECIES="$REF_DIR/$SPECIES"
+            python study/scripts/compare_cds_to_ncbi.py \
+              --species "$SPECIES" \
+              --predicted-cds "$SEQ_DIR/${SPECIES}_reconstructed_cds.fasta" \
+              --reference-cds "$REF_SPECIES/cds_from_genomic.fna" \
+              --reference-proteins "$REF_SPECIES/protein.faa" \
+              --reference-rna "$REF_SPECIES/rna.fna" \
+              --reference-gff3 "$REF_SPECIES/genomic.gff" \
+              --aliases "$SEQ_DIR/${SPECIES}_aliases.tsv" \
+              --output-dir "$SEQ_DIR" \
+              --allow-exceptions
+          done
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("archive-inspection/sequence")
+          lines = ["", "## Two-species CDS reconstruction / NCBI consistency evaluation", ""]
+          for species in ("arabidopsis", "rice"):
+              reconstruction = json.loads((root / "reconstruction" / f"{species}_reconstruction_summary.json").read_text())
+              crosswalk = json.loads((root / f"{species}_crosswalk_summary.json").read_text())
+              comparison = json.loads((root / f"{species}_summary.json").read_text())
+              lines.extend([
+                  f"### {species.title()}",
+                  f"- Reconstructed CDS records: {reconstruction['reconstructed_cds_records']}",
+                  f"- Unique exact NCBI CDS crosswalks: {crosswalk['prediction_records_with_unique_cds_crosswalk']}",
+                  f"- Crosswalk coverage: {crosswalk['crosswalk_coverage_of_predictions']}",
+                  f"- Exact CDS sequence matches: {comparison['exact_sequence_matches']} / {comparison['unique_one_to_one_mappings']}",
+                  f"- Exact match rate among mapped: {comparison['exact_match_rate_among_mapped']}",
+                  f"- Exceptions: {comparison['exception_count']}",
+                  "",
+              ])
+              if species == "rice":
+                  archived = reconstruction["archived_workflow_cds_comparison"]
+                  if not archived or not archived["identical"]:
+                      raise SystemExit("Rice reconstruction did not reproduce the archived run-20 CDS FASTA exactly.")
+          aggregate_path = root / "aggregate_summary.json"
+          if aggregate_path.is_file():
+              aggregate = json.loads(aggregate_path.read_text())
+              lines.extend([
+                  "### Aggregate",
+                  f"- Exact sequence matches: {aggregate['exact_sequence_matches']} / {aggregate['unique_one_to_one_mappings']}",
+                  f"- Exact match rate among mapped: {aggregate['exact_match_rate_among_mapped']}",
+                  f"- Prediction mapping coverage: {aggregate['mapping_coverage_of_predictions']}",
+                  "",
+              ])
+          with open(Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]), "a") as handle:
+              handle.write("\\n".join(lines))
           PY
 
       - name: Upload compact inspection evidence
