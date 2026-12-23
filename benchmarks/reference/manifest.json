@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0.0",
-  "dataset_status": "selection_documented_export_not_yet_frozen",
+  "schema_version": "2.0.0",
+  "dataset_status": "frozen_pilot_subset",
   "resource": "OrthoDB",
   "release": "v11.0",
   "release_date": "2022-11",
@@ -8,12 +8,85 @@
   "license": "CC BY 3.0",
   "license_url": "https://creativecommons.org/licenses/by/3.0/",
   "publication_doi": "10.1093/nar/gkac996",
-  "retrieval_date": "2026-12-20",
+  "retrieval_date": "2026-12-21",
   "species": [
-    {"name": "Arabidopsis thaliana", "ncbi_taxonomy_id": 3702, "assembly_accession": "GCF_000001735.4", "assembly_name": "TAIR10"},
-    {"name": "Oryza sativa subsp. japonica", "ncbi_taxonomy_id": 39947, "assembly_accession": "GCF_001433935.1", "assembly_name": "IRGSP-1.0"}
+    {
+      "name": "Arabidopsis thaliana",
+      "ncbi_taxonomy_id": 3702,
+      "assembly_accession": "GCF_000001735.4"
+    },
+    {
+      "name": "Oryza sativa subsp. japonica",
+      "ncbi_taxonomy_id": 39947,
+      "assembly_accession": "GCF_001433935.1"
+    }
   ],
-  "files": [],
-  "checksum_policy": "Every provisioned reference TSV must have a SHA-256 recorded and verified by the comparator.",
-  "note": "No biological export is bundled. Synthetic tests are not biological evidence. Freeze and review the exact OrthoDB group subset and file checksums before publishing metrics."
+  "selection": {
+    "rule": "Select lexicographically smallest group IDs with at least one complete, uniquely exact-sequence-mapped member from each study species; maximum requested groups 20.",
+    "groups_reported_by_search": 8559,
+    "groups_checked_with_orthologs": 26,
+    "qualifying_groups": 20,
+    "selected_groups": 20,
+    "unexamined_candidate_groups": 8533,
+    "excluded_groups": 6,
+    "selection_is_lexically_complete": true,
+    "selected_group_ids": [
+      "100096at33090",
+      "100197at33090",
+      "100206at33090",
+      "100327at33090",
+      "100343at33090",
+      "100359at33090",
+      "100426at33090",
+      "100466at33090",
+      "10050at33090",
+      "100595at33090",
+      "100614at33090",
+      "100665at33090",
+      "100797at33090",
+      "100838at33090",
+      "100at33090",
+      "10104at33090",
+      "101288at33090",
+      "1012at33090",
+      "10135at33090",
+      "101379at33090"
+    ],
+    "representativeness": "This is a deterministic pilot subset, not a random sample and not an exhaustive survey of all OrthoDB candidates."
+  },
+  "files": [
+    {
+      "path": "study/data/processed/orthodb_groups.tsv",
+      "bytes": 1727,
+      "sha256": "d3a3d2365ab24e13f1000f13e7e63215956c9c73d4c326a2213746db739dbb67",
+      "role": "candidate-group qualification/exclusion table"
+    },
+    {
+      "path": "study/data/processed/orthodb_gene_map.tsv",
+      "bytes": 43211,
+      "sha256": "bf6eb43964d2ff563e1de409e5949c9ab947f71eeddc1dd9701afec79d725051",
+      "role": "audited exact sequence/accession mapping table"
+    },
+    {
+      "path": "study/data/processed/orthodb_reference.tsv",
+      "bytes": 542,
+      "sha256": "86e11c65fb4fd172c18a3bcce6d2549fd7c3a4ad3a12e7b11ca39132e260aebe",
+      "role": "selected Arabidopsis representative queries"
+    },
+    {
+      "path": "study/data/processed/query_families.fasta",
+      "bytes": 9743,
+      "sha256": "b0dfa068a2cb12df61ae55046c2765d54ffd6c09c312d42a1a6f1c7fb71628aa",
+      "role": "20 query protein sequences used by the pinned study"
+    }
+  ],
+  "checksum_policy": "Every listed file is SHA-256 pinned; orthodb_provenance.json also records exact API requests, raw-response checksums, and frozen output checksums.",
+  "provenance_path": "study/data/processed/orthodb_provenance.json",
+  "provenance_sha256": "046a695ce451cf141d52a352c67c91decc1411695a5030b7988ecfeeceff34ee",
+  "limitations": [
+    "OrthoDB membership is an external computational reference, not biological ground truth.",
+    "The selected first 20 qualifying groups may be biased by lexical selection order.",
+    "8,533 candidate groups reported by the API were not examined for qualification.",
+    "Six of the 26 examined groups were excluded because they lacked complete unique sequence mappings in both study species."
+  ]
 }
