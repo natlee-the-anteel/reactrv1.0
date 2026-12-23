@@ -223,7 +223,7 @@ def main() -> int:
     write_tsv(out / "prediction_exceptions.tsv", result["prediction_exceptions"])
     write_tsv(out / "reference_exceptions.tsv", result["reference_exceptions"])
     (out / "comparison_summary.json").write_text(
-        json.dumps(result["summary"], indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+        json.dumps(result["summary"], indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(result["summary"], indent=2, sort_keys=True))
     return 0 if result["summary"]["groups_evaluated"] >= 10 else 2
 
