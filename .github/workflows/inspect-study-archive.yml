@@ -352,25 +352,25 @@ jobs:
       - name: Extract actual rice hits and evaluate OrthoDB recovery
         run: |
           set -euo pipefail
-          RUN_ROOT="$(find archive-inspection -mindepth 2 -maxdepth 2 -name run_manifest.json -printf '%h\\n' | head -n 1)"
+          RUN_ROOT="$(find archive-inspection -mindepth 2 -maxdepth 2 -name run_manifest.json -printf '%h\n' | head -n 1)"
           test -n "$RUN_ROOT"
           PRED_DIR="$GITHUB_WORKSPACE/archive-inspection/orthology-prediction-extraction"
           EVAL_DIR="$GITHUB_WORKSPACE/archive-inspection/orthology-evaluation"
 
-          python study/scripts/extract_reactr_predictions.py \\
-            --work-dir "$RUN_ROOT/work" \\
-            --target-proteome "$RUN_ROOT/work/data/proteome/target/proteins.faa" \\
-            --query-reference study/data/processed/orthodb_reference.tsv \\
-            --study-config study/config/reactr.yaml \\
-            --dataset-manifest study/manifests/datasets.yaml \\
+          python study/scripts/extract_reactr_predictions.py \
+            --work-dir "$RUN_ROOT/work" \
+            --target-proteome "$RUN_ROOT/work/data/proteome/target/proteins.faa" \
+            --query-reference study/data/processed/orthodb_reference.tsv \
+            --study-config study/config/reactr.yaml \
+            --dataset-manifest study/manifests/datasets.yaml \
             --output-dir "$PRED_DIR"
 
-          python study/scripts/evaluate_orthodb_recovery.py \\
-            --predictions "$PRED_DIR/actual_reactr_predictions.tsv" \\
-            --prediction-map "$PRED_DIR/prediction_ncbi_mapping.tsv" \\
-            --orthodb-gene-map study/data/processed/orthodb_gene_map.tsv \\
-            --orthodb-groups study/data/processed/orthodb_groups.tsv \\
-            --orthodb-reference study/data/processed/orthodb_reference.tsv \\
+          python study/scripts/evaluate_orthodb_recovery.py \
+            --predictions "$PRED_DIR/actual_reactr_predictions.tsv" \
+            --prediction-map "$PRED_DIR/prediction_ncbi_mapping.tsv" \
+            --orthodb-gene-map study/data/processed/orthodb_gene_map.tsv \
+            --orthodb-groups study/data/processed/orthodb_groups.tsv \
+            --orthodb-reference study/data/processed/orthodb_reference.tsv \
             --output-dir "$EVAL_DIR"
 
           python - <<'PY'
