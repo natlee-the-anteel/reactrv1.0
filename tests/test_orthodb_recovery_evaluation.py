@@ -20,14 +20,14 @@ def fixtures(tmp_path: Path):
          "p3\tOG2\tqueryB\tresults/run1.tsv\t{}"])
     mapping = tsv(tmp_path / "map.tsv",
         "prediction_id\tncbi_protein_accession\tmapping_status",
-        ["p1\tXP_1\tcomplete_unique_sequence_match",
-         "p2\tXP_2\tcomplete_unique_sequence_match",
-         "p3\tXP_9\tcomplete_unique_sequence_match"])
+        ["p1\tXP_1\texact_unique_accession_match",
+         "p2\tXP_2\texact_unique_accession_match",
+         "p3\tXP_9\texact_unique_accession_match"])
     reference = tsv(tmp_path / "ref.tsv",
         "group_id\torthodb_gene_id\ttaxid\tncbi_protein_accession\tmapping_status",
-        ["OG1\t39947_1\t39947\tXP_1\tcomplete_unique_sequence_match",
-         "OG1\t39947_2\t39947\tXP_3\tcomplete_unique_sequence_match",
-         "OG2\t39947_4\t39947\tXP_9\tcomplete_unique_sequence_match"])
+        ["OG1\t39947_1\t39947\tXP_1\texact_unique_accession_match",
+         "OG1\t39947_2\t39947\tXP_3\texact_unique_accession_match",
+         "OG2\t39947_4\t39947\tXP_9\texact_unique_accession_match"])
     groups = tsv(tmp_path / "groups.tsv",
         "group_id\tqualifies\texclusion_reason",
         ["OG1\ttrue\t", "OG2\ttrue\t", "OG3\tfalse\tmissing_one_or_both_species"])
@@ -62,7 +62,7 @@ def test_unmapped_prediction_is_reported_not_counted_as_tp(tmp_path):
 def test_ambiguous_mapping_is_not_resolved_implicitly(tmp_path):
     pred, mapping, reference, groups, query_reference = fixtures(tmp_path)
     with mapping.open("a") as handle:
-        handle.write("p1\tXP_99\tcomplete_unique_sequence_match\n")
+        handle.write("p1\tXP_99\texact_unique_accession_match\n")
     result = MODULE.evaluate(pred, mapping, reference, groups, query_reference)
     assert result["summary"]["ambiguous_mapping_ids"] == 1
     assert any(row["category"] == "duplicate_or_ambiguous_prediction_mapping"
