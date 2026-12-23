@@ -88,40 +88,43 @@ def validate_stage(staged_data: Path, stage_manifest_path: Path) -> dict[str, An
     return manifest
 
 
-def sample_process_tree(pid: int, interval_seconds: float) -> tuple[float, float, int]:
-    """Return sampled peak aggregate RSS, summed observed CPU seconds, and sample count."""
-    root = psutil.Process(pid)
+def sample_process_tree(process: subprocess.Popen, interval_seconds: float) -> tuple[float, float, int]:
+    """Sample aggregate RSS and cumulative CPU time until the Snakemake parent exits.
+
+    Process sampling is intentionally approximate: children that start and exit
+    between 200-ms samples can be missed, and the final RSS sample is not a
+    guaranteed peak for short-lived processes.
+    """
+    root = psutil.Process(process.pid)
     peak_rss = 0
     cpu_by_process: dict[tuple[int, float], float] = {}
     samples = 0
+
     while True:
         try:
-            descendants = root.children(recursive=True)
-            processes = [root, *descendants]
+            processes = [root, *root.children(recursive=True)]
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             processes = []
+
         current_rss = 0
         for proc in processes:
             try:
-                created = proc.create_time()
+                key = (proc.pid, proc.create_time())
                 times = proc.cpu_times()
-                key = (proc.pid, created)
                 cpu_by_process[key] = max(
-                    cpu_by_process.get(key, 0.0), float(times.user + times.system)
+                    cpu_by_process.get(key, 0.0),
+                    float(times.user + times.system),
                 )
                 current_rss += proc.memory_info().rss
             except (psutil.NoSuchProcess, psutil.AccessDenied, ProcessLookupError):
                 continue
         peak_rss = max(peak_rss, current_rss)
         samples += 1
-        try:
-            if root.wait(timeout=0):
-                break
-        except psutil.TimeoutExpired:
-            pass
-        except psutil.NoSuchProcess:
+
+        if process.poll() is not None:
             break
         time.sleep(interval_seconds)
+
     return peak_rss / (1024 * 1024), sum(cpu_by_process.values()), samples
 
 
@@ -233,6 +236,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         record = {
             "schema_version": "1.0.0",
             "status": "dry_run_failed",
+            "workload_id": workload["id"],
+            "replicate": args.replicate,
             "exit_status": dry.returncode,
             "dry_run_started_at_utc": dry_started,
             "dry_run_completed_at_utc": dry_completed,
@@ -243,6 +248,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "host": host_metadata(),
             "dry_run_stdout": str(dry_stdout),
             "dry_run_stderr": str(dry_stderr),
+            "interpretation": "Timed execution was not started because the exact workload config failed a fresh Snakemake dry-run.",
         }
         (output_dir / "benchmark-record.json").write_text(
             json.dumps(record, indent=2, sort_keys=True) + "\n", encoding="utf-8"
@@ -258,7 +264,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         process = subprocess.Popen(
             run_command, cwd=repo_root, env=env, stdout=out, stderr=err
         )
-        peak_rss_mib, cpu_seconds, samples = sample_process_tree(process.pid, 0.2)
+        peak_rss_mib, cpu_seconds, samples = sample_process_tree(process, 0.2)
         exit_status = process.wait()
     completed_monotonic = time.monotonic()
     run_completed = datetime.now(timezone.utc)
