@@ -1,18 +1,20 @@
 # REACTR: a reproducible workflow for comparative gene-family exploration
 
-**Application note draft — not submission-ready**
+**Application note draft — evidence updated 2026-12-23; not submission-ready**
 
 Nathan Lee
 
 ## Abstract
 
-Comparative characterization of gene families requires coordinated retrieval and processing of genome assemblies, gene annotations, protein sequences, and analysis tools. REACTR is an open-source, Snakemake-based workflow that organizes these operations into a configurable, provenance-aware pipeline. It supports dataset preparation, sequence similarity and domain searches, multiple-sequence alignment and phylogenetic inference, annotation and synteny analyses, and optional downstream analyses including promoter characterization and experimental-design utilities. The workflow includes offline software-validation fixtures, independent sequence/annotation comparison utilities, and a benchmark runner designed to capture runtime and resource use. The current repository documents OrthoDB v11.0 as a candidate reference resource and two plant assembly contexts, but the exact reference export has not yet been frozen and the small, medium, and large benchmark workloads remain blocked. Accordingly, this draft reports the software architecture and reproducibility design, not biological accuracy or measured scalability. Completion of checksum-pinned reference comparisons and replicated performance experiments is required before quantitative results or broad performance claims can be added.
+Comparative characterization of gene families requires coordinated retrieval and processing of genome assemblies, gene annotations, protein sequences, and analysis tools. REACTR is an open-source, Snakemake-based workflow that organizes these operations into a configurable, provenance-aware pipeline. It supports dataset preparation, sequence-similarity and domain searches, multiple-sequence alignment and phylogenetic inference, annotation and synteny analyses, and optional downstream analyses including promoter characterization and experimental-design utilities.
+
+We executed the pinned two-species workflow using *Arabidopsis thaliana* as the base/reference (NCBI assembly GCF_000001735.4) and *Oryza sativa* subsp. *japonica* as the target (GCF_001433935.1). The full Snakemake run completed 2,456 of 2,456 steps. A pilot comparison against a frozen OrthoDB v11.0 subset evaluated 20 qualifying groups and 69 unique rice-side family/protein predictions. All 69 prediction accessions mapped uniquely to the checksum-verified rice proteome. The comparison yielded 37 true positives, 32 false positives, and 4 false negatives (micro precision 0.536, recall 0.902, and F1 0.673; macro F1 0.698). These figures measure concordance with a small, lexicographically selected computational reference subset, not biological ground truth. A complete two-species CDS/NCBI consistency evaluation and controlled performance replicates are in progress; no sequence-concordance rates or performance measurements are reported here.
 
 ## Introduction
 
 Gene-family analysis commonly spans heterogeneous reference resources and command-line tools. Reproducibility depends not only on recording software versions, but also on defining assembly inputs, annotation identifiers, parameter choices, intermediate-file contracts, and provenance across workflow stages. REACTR addresses this integration problem through a modular workflow with configurable target and comparison taxa and explicit analysis outputs.
 
-The intended contribution is an auditable computational workflow for organizing comparative gene-family exploration. The software should be evaluated on three distinct axes: (i) implementation correctness under deterministic tests, (ii) concordance with independent public reference data, and (iii) empirical resource requirements on representative workloads. These axes are not interchangeable: passing software tests does not establish biological correctness, and agreement with a reference resource is not proof of biological truth.
+The intended contribution is an auditable computational workflow for organizing comparative gene-family exploration. The software is evaluated on three distinct axes: (i) implementation correctness under deterministic tests, (ii) concordance with independent public computational references, and (iii) empirical resource requirements on representative workloads. These axes are not interchangeable: passing software tests does not establish biological correctness, and agreement with a reference resource is not proof of biological truth.
 
 ## Implementation
 
@@ -22,60 +24,67 @@ The data-preparation stage retrieves configured genome, proteome, and annotation
 
 ## Reproducibility and validation methods
 
-### Software validation
+### Fixed study design and full workflow execution
 
-The offline quick profile is run from a clean checkout with Python 3.12 and the pinned development requirements:
+The primary study design uses *A. thaliana* (NCBI taxonomy 3702; RefSeq assembly GCF_000001735.4, TAIR10.1) as the base/reference and *O. sativa* subsp. *japonica* (taxonomy 39947; assembly GCF_001433935.1, IRGSP-1.0) as the target. Taxon discovery is disabled and assembly accessions are explicit. The exact NCBI Datasets retrieval package, required CDS/protein/RNA/GFF3/genome file sizes and SHA-256 values, and a checksum list are committed in `study/manifests/datasets.yaml` and `study/manifests/checksums.sha256`. The study configuration pins OrthoDB v11.0, preserves isoforms, and uses 20 representative protein query families.
 
-```bash
-python -m pip install -r dev/requirements-dev.txt
-python bin/validate_reactr.py --profile quick
-```
+The full pinned workflow was executed on 2026-12-23 from source commit `1e9e0d17b9a357dac9a4b14425139aa04ea67a1a`, using four cores. The runner recorded a completed run manifest with the exact selectors, config/input checksums, software environment, commands and stage outcomes. The Snakemake log records 2,456/2,456 steps complete. The run and its environment, logs, file inventory and work directory are preserved in [GitHub Actions run #20](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51241420309) and the corresponding [durable study archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1). The offline quick-validation stage also passed; this profile is a software check and not a biological validation.
 
-The runner records per-check status and duration, tool versions, Python/platform metadata, repository commit and working-tree state, configuration checksum, and command logs. It exercises syntax and lint checks, the pytest suite, configuration validation, Snakemake rulegraph parsing, and small deterministic workflow fixtures. JSON, Markdown, and TSV reports are written for each run. This profile does not download production genomes, invoke the complete production bioinformatics stack, compare biological reference datasets, or measure large-genome performance.
+### OrthoDB v11.0 reference selection and evaluation
 
-### Independent reference comparisons
+The external gene-family reference was OrthoDB v11.0 (November 2022; Kuznetsov et al., 2023; DOI: 10.1093/nar/gkac996), distributed under CC BY 3.0 according to the project reference documentation. Retrieval used the versioned v11 API, not a moving `current` endpoint. The pilot taxonomic contexts were *A. thaliana* (taxid 3702) and *O. sativa* subsp. *japonica* (taxid 39947).
 
-The initial reference resource selected for gene-family comparison is OrthoDB v11.0 (November 2022; Kuznetsov et al., 2023; DOI: 10.1093/nar/gkac996), distributed under CC BY 3.0 according to the project reference documentation. The pilot taxonomic contexts are *Arabidopsis thaliana* (NCBI taxonomy 3702; assembly GCF_000001735.4, TAIR10) and *Oryza sativa* subsp. *japonica* (taxonomy 39947; assembly GCF_001433935.1, IRGSP-1.0). These accessions define comparison contexts; they do not establish that every OrthoDB record maps unambiguously to those exact assembly releases.
+The OrthoDB search returned 8,559 candidate groups. Qualification was checked for 26 groups; 20 groups with complete, unique cross-species mappings were selected, and six checked groups were excluded. The selected groups were the lexicographically earliest qualifying group IDs. Thus, 8,533 candidates were not examined, and the selected set is a deterministic pilot subset, not a random or exhaustive sample. The group table, audited member-to-NCBI mapping table, representative query reference, query FASTA, API request provenance, and SHA-256 checksums are committed under `study/data/processed/` and documented in `benchmarks/reference/manifest.json`.
 
-The comparison utility requires explicit gene and family identifiers, exact matching by default, and optional explicit alias mappings. It retains one-to-many memberships and reports precision, recall, F1, denominators, unmatched pairs, exclusions, and the verified reference checksum. The reference export is not yet frozen or approved; no gene-family recovery metric is therefore reported in this draft.
+Actual rice-side predictions were extracted from the archived per-family target-BLASTP outputs. Multiple HSP rows for the same family/protein subject were consolidated into one family-scoped prediction; each subject accession had to match exactly one record in the checksum-verified rice proteome. All 69 unique family/protein predictions passed that accession crosswalk. OrthoDB reference-member mapping used complete, unique exact-sequence mappings; eight ambiguous mappings and one incomplete sequence were retained as exceptions rather than silently resolved. The full extraction and comparison reports are preserved in [the OrthoDB evaluation workflow run](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51455709009).
 
-Independent sequence checks compare predicted transcript, CDS, and protein records with checksum-pinned references and report exact matches, length or sequence mismatches, missing records, translation quality-control flags, and annotation mapping exceptions. The currently documented public Arabidopsis positive control is a short partial sequence excerpt. It validates handling of an independent sequence example, not complete gene-model reconstruction or general annotation accuracy. Complete version-matched genomic, transcript, CDS, protein, and GFF3 references are required for stronger reconstruction claims.
+### Sequence and annotation consistency checks
+
+The repository provides a deterministic CDS reconstruction implementation, exact NCBI crosswalk builder, and a comparator for sequence identity, length/frame, translation, and transcript/gene relationships. A separate archive-based evaluation is reconstructing both species from the completed run and retrieving the exact frozen NCBI CDS, protein, RNA, and GFF3 files. The rice reconstruction is required to reproduce the archived run's target CDS FASTA record-for-record before sequence comparison is accepted.
+
+That two-species CDS/NCBI evaluation is still in progress. Consequently, this draft does not report exact-match rates, translation concordance rates, or aggregate CDS mapping coverage. Same-assembly NCBI comparison is a reconstruction/annotation consistency check, not independent experimental validation or proof of biological correctness. Exact versioned identifiers and GFF3 Parent relationships are used for crosswalks; ambiguous, missing, duplicated, and one-to-many records remain explicit exceptions. Translation checks use the standard genetic code and require separate interpretation for organellar, exceptional, partial, or non-standard translation cases.
 
 ### Performance measurement
 
-The benchmark runner is designed to execute manifest-defined workloads repeatedly and record wall time, sampled process-tree peak resident memory, summed process CPU time in CPU-hours, output-directory disk bytes, best-effort job count, command and logs, input hashes, configuration, commit, host, CPU, memory, operating system, Python, and Snakemake versions. At least three replicates per workload and a documented cache protocol are specified. Process-tree sampling at 200-ms intervals can miss short-lived processes; distributed workloads should additionally use scheduler accounting. Disk use is measured after completion rather than as peak transient use.
+The benchmark protocol defines nested workloads containing 1, 5, and 20 query families from the frozen OrthoDB pilot, with three replicates per scale and four cores per replicate. The base/target assembly roles and benchmark commands have been corrected to use the pinned Arabidopsis-base / rice-target study configuration. The benchmark workflow stages the same genome, annotation, and proteome inputs before timing; downloads and environment setup are outside the timed Snakemake execution interval.
 
-The small, medium, and large workload entries are currently blocked because the exact OrthoDB group export and corresponding inputs have not been frozen and checksum-pinned. The checked-in benchmark CSV contains a header only. Consequently, this draft reports no runtime, CPU-hour, memory, disk, job-count, or scaling values.
+The runner records wall time, sampled process-tree CPU time and aggregate peak RSS (200-ms sampling), Snakemake step counts, post-run output/work-directory disk footprints, exact input/configuration hashes, host/software metadata, cache state, and logs. Short-lived processes may be missed by 200-ms sampling; disk footprint is measured after completion, not as peak transient use. Three controlled replicates per workload have not yet been executed. The checked-in `benchmarks/benchmark-results.csv` remains header-only, and this draft reports no runtime, CPU-hour, memory, disk, job-count, or scaling values.
 
 ## Results
 
 ### Software and workflow validation
 
-[Insert the archived validation run identifier, exact commit, environment, required-check counts, and report links after selecting the release candidate. Distinguish required checks from optional skips and warnings. Do not use a CI badge or a single pass as evidence of biological validity.]
+The pinned two-species workflow completed successfully from source commit `1e9e0d17b9a357dac9a4b14425139aa04ea67a1a`. The Snakemake execution completed all 2,456 scheduled steps. The run manifest records the fixed Arabidopsis and rice assembly selectors, unchanged scientific parameters, configuration and biological-input checksums, environment records, and completed workflow stages. The run is archived with its logs and complete work directory in [Actions run #20](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51241420309) and [release archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1). This establishes successful execution on the pinned study inputs; it does not by itself establish biological correctness.
 
-### Reference concordance
+### OrthoDB v11.0 pilot concordance
 
-[Insert metrics only after the OrthoDB export is frozen, licensed, checksum-verified, and approved. Report precision, recall, F1, denominators, alias policy, excluded/unmatched records, and exceptions. Include the exact reference release and SHA-256 values.]
+Across the 20 selected groups, the extracted rice-side predictions produced 37 true positives (TP), 32 false positives (FP), and 4 false negatives (FN). All 69 unique predicted family/protein accessions mapped exactly and uniquely to the frozen NCBI rice proteome (69/69; 100% prediction-side accession mapping coverage). The micro metrics were:
+
+- Precision: TP/(TP+FP) = 37/69 = 0.536.
+- Recall: TP/(TP+FN) = 37/41 = 0.902.
+- F1: 2TP/(2TP+FP+FN) = 74/110 = 0.673.
+
+The macro-averaged precision, recall, and F1 across groups were 0.600, 0.925, and 0.698, respectively. Nine rice-side OrthoDB reference-member mapping exceptions (eight ambiguous exact-sequence matches and one incomplete sequence) were preserved and excluded from unique reference mapping. The group selection and mapping rules constrain interpretation: only 26 of 8,559 candidate groups were checked in detail, the 20 selected groups were the lexicographically earliest qualifying groups, and the selection is neither random nor exhaustive. These results quantify agreement with the selected OrthoDB v11 computational reference subset; they are not biological ground truth, experimental function, or proof of orthology.
 
 ### Sequence and annotation checks
 
-[Insert exact-match denominators and exception counts from complete version-matched public reference inputs. Describe partial controls separately. Do not infer exon reconstruction correctness from a transcript/CDS/protein excerpt without a matched genomic assembly and annotation.]
+The complete two-species CDS reconstruction / NCBI comparison is pending. No exact sequence-concordance rate, prediction/reference mapping rate, translation concordance rate, or aggregate CDS result is asserted at this stage. These results will be added only after the archived rice reconstruction passes its record-for-record identity check against the original run output and the two exact NCBI reference packages pass the frozen checksums.
 
 ### Runtime and resource use
 
-[Insert per-workload replicate values and medians with variability, machine/container metadata, cache protocol, filesystem, concurrency, and raw measurement links. Do not compare different hardware or configurations as if they were controlled replicates.]
+No benchmark replicates have yet been run. No measured runtime, CPU-hour, RSS, disk footprint, or scaling result is reported.
 
 ## Discussion
 
-The current engineering provides a structured basis for reproducible comparative gene-family exploration: workflow orchestration, configuration validation, provenance capture, offline regression fixtures, independent-comparison utilities, and resource-measurement tooling. The strongest claims supported by the repository at this stage concern software architecture and the existence of these validation mechanisms.
+The full run demonstrates that the pinned REACTR workflow can execute the defined Arabidopsis-base / rice-target pilot on real, checksum-pinned inputs and that its rice-side predictions can be compared reproducibly with a selected OrthoDB v11 pilot subset. The measured OrthoDB concordance is useful as a transparent computational reference comparison, but its modest precision, small lexically selected sample, incomplete candidate search, and retained reference mapping exceptions limit generalization. The results should not be framed as an estimate of genome-wide biological accuracy.
 
-Several limitations constrain biological interpretation. Reference-based metrics depend on the selected resource, taxonomic scope, assembly release, gene-model quality, identifier crosswalks, and matching policy. OrthoDB membership is an independent computational reference, not experimental ground truth. The public sequence control is partial and cannot validate genomic exon reconstruction. The offline test profile is intentionally small and does not exercise every external executable, database, download path, or production-scale workflow. Performance claims require the blocked workloads to be populated and measured under controlled conditions. Optional analyses depend on external tools and databases and may have separate licensing or provisioning requirements.
+Several limitations constrain biological interpretation. OrthoDB membership is an independent computational reference, not experimental ground truth; the pilot is lexically selected and not representative by design. Same-assembly NCBI CDS comparison checks consistency with the public annotation for the same assembly, not independent biological truth. Identifier crosswalk coverage and annotation structure affect the measurable subset. Translation checks use the standard genetic code unless exceptions are separately stratified. The offline validation profile does not exercise every external executable or production path. Performance claims require the predeclared replicated workloads and matching environment/cache protocol. Optional analyses depend on external tools and databases and may have separate licensing or provisioning requirements.
 
 No wet-lab experiments are reported or implied. Predicted gene functions, homology assignments, synteny relationships, evolutionary estimates, and experimental-design candidates remain computational outputs requiring domain-specific interpretation and, where appropriate, independent experimental follow-up.
 
 ## Data and software availability
 
-The source repository is https://github.com/natlee-the-anteel/reactrv1.0. The release-specific source commit, immutable container digest, validation reports, benchmark manifests and raw records, reference-data checksums, and archived source DOI must be added here after a publication release is created and verified. The current `CITATION.cff` contains a Zenodo DOI that has not been verified against a matching live record; it must not be cited as an established archive identifier until resolved. The target journal and its current author instructions have not yet been selected.
+The source repository is https://github.com/natlee-the-anteel/reactrv1.0. The full study run is preserved at [Actions run #20](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51241420309) and [durable run archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1). The frozen NCBI manifest/checksum list and OrthoDB v11 pilot provenance/reference tables are committed in the repository. The release-specific software commit, immutable container digest, complete CDS-comparison output, benchmark raw records/figures, independently audited publication package, and verified archival DOI must be added after those deliverables are complete. The existing `CITATION.cff` contains a Zenodo DOI that has not been independently verified against a matching live record; it must not be cited as an established archive identifier until resolved. The target journal and its current author instructions have not yet been selected.
 
 ## References
 
