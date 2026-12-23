@@ -223,7 +223,7 @@ def prepare(repo_root: Path, output_root: Path | None = None,
 
         workload_inputs = dict(inputs)
         for path in (config_path, query_path):
-            workload_inputs[str(path.relative_to(repo_root))] = {
+            workload_inputs[_path_label(path, repo_root)] = {
                 "bytes": path.stat().st_size,
                 "sha256": sha256(path),
             }
