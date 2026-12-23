@@ -272,7 +272,7 @@ def execute(args: argparse.Namespace) -> int:
             if diagnostics:
                 manifest["snakemake_failure_diagnostics"] = diagnostics
                 print(
-                    "--- Snakemake rule-failure diagnostics ---\\n"
+                    "--- Snakemake rule-failure diagnostics ---\n"
                     + diagnostics["excerpt"],
                     file=sys.stderr,
                     flush=True,
