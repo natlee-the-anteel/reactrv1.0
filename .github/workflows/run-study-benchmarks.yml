@@ -359,7 +359,7 @@ jobs:
         id: archive
         run: |
           set -euo pipefail
-          mkdir -p benchmark-release
+          mkdir -p benchmark-release benchmark-raw benchmark-summary
           cp -a benchmark-raw benchmark-summary benchmark-release/
           if [[ -d benchmarks/generated ]]; then cp -a benchmarks/generated benchmark-release/; fi
           if [[ -f benchmarks/workloads.json ]]; then cp benchmarks/workloads.json benchmark-release/; fi
