@@ -17,6 +17,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 ALIAS_COLUMNS = ("prediction_id", "reference_cds_id", "reference_protein_id",
                  "reference_rna_id", "reference_gene_id")
@@ -94,27 +95,48 @@ def aliases(path: Path) -> list[dict[str, str]]:
         raise ValueError("alias TSV contains no mapping rows")
     return rows
 
+GFF_GENE_TYPES = {"gene", "pseudogene"}
+GFF_TRANSCRIPT_TYPES = {
+    "mrna", "transcript", "ncrna", "rrna", "trna", "lnc_rna",
+    "pseudogenic_transcript", "primary_transcript",
+}
+
+
 def parse_gff3(path: Path) -> tuple[dict[str, set[str]], set[str]]:
+    """Retain only gene IDs and transcript→gene Parent edges from a large GFF3.
+
+    Exon, CDS, region and other rows are not needed for this relationship check.
+    The file is still streamed and every non-comment row is checked for its
+    nine-column structure, but irrelevant attributes are not materialized.
+    """
     parents: dict[str, set[str]] = defaultdict(set)
-    identifiers: set[str] = set()
+    gene_identifiers: set[str] = set()
     with path.open(encoding="utf-8") as handle:
         for line_no, line in enumerate(handle, 1):
             if not line.strip() or line.startswith("#"):
                 continue
-            fields = line.rstrip("\n").split("\t")
+            fields = line.rstrip("\r\n").split("\t")
             if len(fields) != 9:
                 raise ValueError(f"invalid GFF3 row at {path}:{line_no}: expected 9 columns")
-            attrs = {}
+            kind = fields[2].lower()
+            if kind not in GFF_GENE_TYPES and kind not in GFF_TRANSCRIPT_TYPES:
+                continue
+            attributes: dict[str, list[str]] = {}
             for item in fields[8].split(";"):
-                if "=" in item:
-                    key, value = item.split("=", 1)
-                    attrs[key] = value
-            if attrs.get("ID"):
-                identifiers.add(attrs["ID"])
-                for parent in attrs.get("Parent", "").split(","):
-                    if parent:
-                        parents[attrs["ID"]].add(parent)
-    return parents, identifiers
+                if "=" not in item:
+                    continue
+                key, value = item.split("=", 1)
+                attributes[unquote(key)] = [unquote(part) for part in value.split(",")]
+            identifiers = attributes.get("ID", [])
+            if kind in GFF_GENE_TYPES:
+                gene_identifiers.update(identifier for identifier in identifiers if identifier)
+            else:
+                for identifier in identifiers:
+                    if identifier:
+                        parents[identifier].update(
+                            parent for parent in attributes.get("Parent", []) if parent
+                        )
+    return parents, gene_identifiers
 
 
 def translate(cds: str) -> tuple[str, bool, bool]:
