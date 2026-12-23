@@ -123,7 +123,6 @@ def replay(repo_root: Path, output_dir: Path, sleep_fn=time.sleep) -> dict[str, 
         raise ValueError("OrthoDB API base is not the pinned v11 endpoint")
 
     records = request_records(provenance)
-    raw_root = output_dir / "study/data/raw/orthodb_v11"
     verified: list[dict[str, Any]] = []
     last_fasta_request = 0.0
 
