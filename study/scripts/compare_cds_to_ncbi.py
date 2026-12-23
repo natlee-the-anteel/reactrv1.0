@@ -80,17 +80,19 @@ def fasta(path: Path) -> tuple[dict[str, str], set[str], int]:
     return records, duplicates, count
 
 
+OPTIONAL_ALIAS_COLUMNS = ("reference_gff_transcript_id",)
+
 def aliases(path: Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle, delimiter="\t")
         if reader.fieldnames is None or not set(ALIAS_COLUMNS).issubset(reader.fieldnames):
             raise ValueError("alias TSV must contain columns: " + ", ".join(ALIAS_COLUMNS))
-        rows = [{key: (row.get(key) or "").strip() for key in ALIAS_COLUMNS}
+        columns = (*ALIAS_COLUMNS, *OPTIONAL_ALIAS_COLUMNS)
+        rows = [{key: (row.get(key) or "").strip() for key in columns}
                 for row in reader]
     if not rows:
         raise ValueError("alias TSV contains no mapping rows")
     return rows
-
 
 def parse_gff3(path: Path) -> tuple[dict[str, set[str]], set[str]]:
     parents: dict[str, set[str]] = defaultdict(set)
@@ -197,8 +199,10 @@ def compare_species(label: str, prediction_path: Path, ref_cds_path: Path,
             rna_id, gene_id = row["reference_rna_id"], row["reference_gene_id"]
             result["rna_present"] = (rna_id in ref_rna) if rna_id else None
             result["gene_present_in_gff3"] = (gene_id in gff_ids) if gene_id else None
+            gff_transcript_id = row.get("reference_gff_transcript_id") or rna_id
             result["transcript_parent_gene_match"] = (
-                gene_id in gff_parents.get(rna_id, set()) if rna_id and gene_id else None)
+                gene_id in gff_parents.get(gff_transcript_id, set())
+                if gff_transcript_id and gene_id else None)
             if result["sequence_status"] != "exact_match":
                 exceptions.append({"category":"cds_sequence_mismatch","prediction_id":pid,
                                    "reference_cds_id":rid,"detail":f"length_difference_nt={len(pseq)-len(rseq)}"})
@@ -278,6 +282,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reference-gff3", type=Path, required=True)
     parser.add_argument("--aliases", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, default=Path("study/results/sequence"))
+    parser.add_argument(
+        "--allow-exceptions",
+        action="store_true",
+        help="Return zero after writing complete reports even when record-level exceptions are present.",
+    )
     args = parser.parse_args(argv)
     inputs = [args.predicted_cds,args.reference_cds,args.reference_proteins,args.reference_rna,args.reference_gff3,args.aliases]
     missing = [str(p) for p in inputs if not p.is_file()]
@@ -312,9 +321,9 @@ def main(argv: list[str] | None = None) -> int:
             "exact_match_rate_among_mapped": aggregate["exact_sequence_matches"] / aggregate["unique_one_to_one_mappings"] if aggregate["unique_one_to_one_mappings"] else None,
             "interpretation":"Aggregate of species-specific same-assembly reconstruction/consistency checks; not independent experimental validation."
         })
-        (out/"aggregate_summary.json").write_text(json.dumps(aggregate,indent=2,sort_keys=True)+"\\n",encoding="utf-8")
+        (out/"aggregate_summary.json").write_text(json.dumps(aggregate,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     print(json.dumps(result["summary"],indent=2,sort_keys=True))
-    return 0 if not result["exceptions"] else 1
+    return 0 if args.allow_exceptions or not result["exceptions"] else 1
 
 
 if __name__ == "__main__":
