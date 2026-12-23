@@ -62,6 +62,7 @@ jobs:
         with:
           path: |
             ~/miniforge3/pkgs
+            ~/miniforge3/envs
             .snakemake/conda
           key: reactr-conda-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workflow/envs/controller.yaml', 'workflow/envs/*.yaml', 'dev/requirements-dev.txt') }}
           restore-keys: |

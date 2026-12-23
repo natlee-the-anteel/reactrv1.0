@@ -125,3 +125,12 @@ def test_development_and_runtime_snakemake_versions_match() -> None:
     runtime_version = next(str(dep).split("=", 1)[1] for dep in runtime["dependencies"] if str(dep).startswith("snakemake="))
     dev_version = next(line.split("==", 1)[1] for line in (ROOT / "dev/requirements-dev.txt").read_text().splitlines() if line.startswith("snakemake=="))
     assert dev_version == runtime_version
+
+def test_gmap_mapping_waits_for_the_target_genome_index() -> None:
+    mapping_source = (ROOT / "modules" / "08_gmap.smk").read_text()
+    mapping_rule = mapping_source.split("rule gmap_per_domain:", 1)[1]
+    assert 'gmap_index=config["gmap_marker"]' in mapping_rule
+
+    indexing_source = (ROOT / "LoadDatasets_modules" / "08_indexing.smk").read_text()
+    indexing_rule = indexing_source.split("rule gmap_build_db:", 1)[1].split("rule flashfry_index:", 1)[0]
+    assert 'done = config["gmap_marker"]' in indexing_rule
