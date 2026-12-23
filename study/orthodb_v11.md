@@ -70,12 +70,19 @@ The compact outputs under study/data/processed/ are:
 - orthodb_provenance.json: fixed release, input proteome checksums, pagination,
   exact API requests, raw-response and generated-output checksums.
 
-The raw API response files are preserved under study/data/raw/orthodb_v11/.
-The CI run archives that raw directory as a temporary artifact for inspection;
-the final publication archive must preserve the raw response bundle and
-checksums durably. Synthetic fixtures test parser/mapping behavior only and
-are not biological evidence.
+The raw API response files are preserved under study/data/raw/orthodb_v11/
+outside Git. After the compact provenance is committed to main,
+.github/workflows/archive-orthodb-v11-raw.yml re-fetches every exact URL
+recorded in orthodb_provenance.json, including all paginated search pages
+and all /orthologs and /fasta requests. It requires response byte counts and
+SHA-256 values to match the original freeze record before publishing the raw
+response bundle, compact tables, verification report and an internal
+SHA256SUMS file as a durable GitHub Release. The workflow can also be manually
+dispatched. A retrieval or checksum mismatch fails closed and does not
+publish a replacement archive.
 
+Synthetic fixtures test parser/mapping behavior only and are not biological
+evidence.
 ## Source
 
 OrthoDB v11 API user guide:
