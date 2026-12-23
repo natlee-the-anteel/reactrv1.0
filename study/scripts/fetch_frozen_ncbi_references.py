@@ -207,12 +207,22 @@ def fetch(groups: list[str], manifest_path: Path, datasets: str,
             "--include", "gff3,rna,cds,protein",
             "--filename", str(package),
         ]
-        subprocess.run(command, check=True)
+        print(
+            f"[NCBI references] downloading {group} {record['accession']} "
+            "CDS/protein/RNA/GFF3 package",
+            flush=True,
+        )
+        subprocess.run(command, check=True, timeout=1800)
         if not package.is_file() or package.stat().st_size == 0:
             raise RuntimeError(f"{group}: NCBI Datasets did not produce a non-empty package")
+        print(
+            f"[NCBI references] verifying assembly identity, byte counts and SHA-256 for {group}",
+            flush=True,
+        )
         verified = extract_verified_reference_files(
             package, record, output_dir / group
         )
+        print(f"[NCBI references] {group} package verified", flush=True)
         package_info = {
             "path": str(package),
             "bytes": package.stat().st_size,
