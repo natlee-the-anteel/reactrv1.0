@@ -1,0 +1,102 @@
+name: Archive frozen OrthoDB v11 raw evidence
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "study/data/processed/orthodb_provenance.json"
+      - "study/scripts/archive_orthodb_raw.py"
+      - ".github/workflows/archive-orthodb-v11-raw.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reactr-orthodb-v11-raw-archive
+  cancel-in-progress: false
+
+jobs:
+  archive-raw:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Check out the frozen study reference
+        uses: actions/checkout@v7
+
+      - name: Install archive utilities
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes zstd
+
+      - name: Re-fetch and verify every frozen raw API response
+        run: |
+          set -euo pipefail
+          python study/scripts/archive_orthodb_raw.py \
+            --repo-root . \
+            --output-dir "$RUNNER_TEMP/orthodb-v11-raw-bundle"
+
+          REPORT_PATH="$RUNNER_TEMP/orthodb-v11-raw-bundle/ORTHODB-RAW-ARCHIVE-VERIFICATION.json" python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          report = json.loads(Path(os.environ["REPORT_PATH"]).read_text())
+          assert report["raw_request_count"] == len(report["raw_files"])
+          assert all(row["matches_frozen_provenance"] for row in report["raw_files"])
+          print(
+              "Verified", report["raw_request_count"], "exact v11 API responses;",
+              report["raw_bytes_total"], "bytes"
+          )
+          PY
+
+      - name: Build checksummed raw-response archive
+        id: archive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          ROOT="$RUNNER_TEMP/orthodb-v11-raw-bundle"
+          cat > "$ROOT/README.txt" <<EOF
+          REACTR OrthoDB v11.0 frozen raw API evidence
+          Repository: ${GITHUB_REPOSITORY}
+          Source commit: ${GITHUB_SHA}
+          Archive workflow: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          API: https://data.orthodb.org/v11/ (version-pinned; not /current/)
+          Reference: OrthoDB v11.0, Viridiplantae level 33090
+          Study taxa: Arabidopsis thaliana (3702) and Oryza sativa subsp. japonica (39947)
+          The raw responses were re-fetched from the exact request URLs recorded in
+          study/data/processed/orthodb_provenance.json. Every response matched its
+          original byte count and SHA-256. See ORTHODB-RAW-ARCHIVE-VERIFICATION.json.
+          This bundle contains the raw nine-page /search result and the recorded
+          /orthologs and /fasta responses for inspected candidate groups, together
+          with the compact mapping/reference/query tables and provenance.
+          The study selected the lexicographically first 20 qualifying groups after
+          checking 26 of 8,559 candidates; 8,533 remained unexamined. It is a
+          deterministic pilot subset, not an exhaustive or random sample.
+          OrthoDB v11 is distributed under CC BY 3.0; cite Kuznetsov et al. (2023),
+          Nucleic Acids Research 51(D1):D445-D451, DOI: 10.1093/nar/gkac996.
+          EOF
+
+          (cd "$ROOT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS)
+          tar --use-compress-program="zstd -T0 -5" -cf "$RUNNER_TEMP/orthodb-v11-raw.tar.zst" -C "$RUNNER_TEMP" orthodb-v11-raw-bundle
+          sha256sum "$RUNNER_TEMP/orthodb-v11-raw.tar.zst" > "$RUNNER_TEMP/orthodb-v11-raw.tar.zst.sha256"
+
+          TAG="reactr-orthodb-v11-raw-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$TAG" \
+            "$RUNNER_TEMP/orthodb-v11-raw.tar.zst" \
+            "$RUNNER_TEMP/orthodb-v11-raw.tar.zst.sha256" \
+            --title "REACTR OrthoDB v11 raw evidence ${GITHUB_RUN_ID}" \
+            --notes "Exact re-fetch of the 61 version-pinned OrthoDB v11 API responses recorded in study/data/processed/orthodb_provenance.json. Every response passed the original byte-count and SHA-256 check. Includes raw responses, compact outputs and an internal checksum inventory. The study subset is the first 20 qualifying groups selected lexicographically after 26/8,559 groups were checked; 8,533 candidates remain unexamined."
+          echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Upload verification summary
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reactr-orthodb-v11-raw-verification-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/orthodb-v11-raw-bundle/ORTHODB-RAW-ARCHIVE-VERIFICATION.json
+            ${{ runner.temp }}/orthodb-v11-raw.tar.zst.sha256
+          if-no-files-found: warn
+          retention-days: 90
