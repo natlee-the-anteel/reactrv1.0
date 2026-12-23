@@ -85,7 +85,51 @@ def query_config_entries(config: dict[str, Any]) -> dict[str, str]:
     return result
 
 
-def prepare(repo_root: Path, output_root: Path | None = None) -> dict[str, Any]:
+def _path_label(path: Path, repo_root: Path) -> str:
+    try:
+        return path.resolve().relative_to(repo_root.resolve()).as_posix()
+    except ValueError:
+        return str(path.resolve())
+
+
+def validate_manifest(manifest: dict[str, Any]) -> None:
+    if manifest.get("base", {}).get("assembly_accession") != BASE_ACCESSION:
+        raise ValueError("Benchmark base assembly role is incorrect")
+    if manifest.get("target", {}).get("assembly_accession") != TARGET_ACCESSION:
+        raise ValueError("Benchmark target assembly role is incorrect")
+    if manifest.get("execution", {}).get("cores") != 4:
+        raise ValueError("All benchmarks must use exactly four cores")
+    workloads = manifest.get("workloads") or []
+    if [row.get("id") for row in workloads] != ["small", "medium", "large"]:
+        raise ValueError("Benchmark workloads must be ordered small, medium, large")
+    for row in workloads:
+        if row.get("status") != "ready":
+            raise ValueError(f"Workload {row.get('id')} is not pinned and ready")
+        if row.get("cores") != 4:
+            raise ValueError(f"Workload {row.get('id')} has a different core allocation")
+        if row.get("target_accession") != TARGET_ACCESSION or row.get("base_accession") != BASE_ACCESSION:
+            raise ValueError(f"Workload {row.get('id')} has swapped or incorrect assembly roles")
+        if "config/config.yaml" in row.get("config_path", ""):
+            raise ValueError(f"Workload {row.get('id')} points at the unrelated example config")
+        if not row.get("family_ids") or len(row["family_ids"]) != row.get("actual_query_families"):
+            raise ValueError(f"Workload {row.get('id')} has an incomplete family set")
+        if len(row.get("input_checksums", {})) < 8:
+            raise ValueError(f"Workload {row.get('id')} is missing input checksums")
+        for path, record in row["input_checksums"].items():
+            if not isinstance(record.get("bytes"), int) or record["bytes"] <= 0:
+                raise ValueError(f"Workload {row.get('id')} has invalid input size for {path}")
+            digest = str(record.get("sha256") or "")
+            if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+                raise ValueError(f"Workload {row.get('id')} has invalid checksum for {path}")
+        command = row.get("command", [])
+        if not any("study/config/reactr.yaml" in token or "{config_path}" in token for token in command):
+            raise ValueError(f"Workload {row.get('id')} command does not use the generated study config")
+        if "4" not in command:
+            raise ValueError(f"Workload {row.get('id')} command does not pin four cores")
+
+
+def prepare(repo_root: Path, output_root: Path | None = None,
+            manifest_output: Path | None = None) -> dict[str, Any]:
     repo_root = repo_root.resolve()
     source_config_path = repo_root / "study/config/reactr.yaml"
     source_query_fasta = repo_root / "study/data/processed/query_families.fasta"
@@ -200,9 +244,9 @@ def prepare(repo_root: Path, output_root: Path | None = None) -> dict[str, Any]:
             "base_accession": BASE_ACCESSION,
             "base_taxid": BASE_TAXID,
             "cores": 4,
-            "config_path": str(config_path.relative_to(repo_root)),
+            "config_path": _path_label(config_path, repo_root),
             "config_sha256": sha256(config_path),
-            "query_fasta_path": str(query_path.relative_to(repo_root)),
+            "query_fasta_path": _path_label(query_path, repo_root),
             "query_fasta_sha256": sha256(query_path),
             "query_residues": sum(len(fasta_by_family[group_id][1]) for group_id in selected_ids),
             "input_checksums": workload_inputs,
@@ -219,7 +263,7 @@ def prepare(repo_root: Path, output_root: Path | None = None) -> dict[str, Any]:
             json.dumps(row, indent=2, sort_keys=True) + "\n",
             encoding="utf-8",
         )
-        row["workload_manifest_path"] = str(workload_path.relative_to(repo_root))
+        row["workload_manifest_path"] = _path_label(workload_path, repo_root)
         row["workload_manifest_sha256"] = sha256(workload_path)
         workload_rows.append(row)
 
@@ -264,7 +308,8 @@ def prepare(repo_root: Path, output_root: Path | None = None) -> dict[str, Any]:
         "workloads": workload_rows,
         "benchmark_results_status": "not_yet_measured",
     }
-    manifest_path = repo_root / "benchmarks/workloads.json"
+    validate_manifest(manifest)
+    manifest_path = manifest_output or (repo_root / "benchmarks/workloads.json")
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n",
@@ -277,8 +322,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", type=Path, default=Path("."))
     parser.add_argument("--output-root", type=Path)
+    parser.add_argument("--manifest-output", type=Path)
     args = parser.parse_args()
-    manifest = prepare(args.repo_root, args.output_root)
+    manifest = prepare(args.repo_root, args.output_root, args.manifest_output)
     print(json.dumps({
         "workloads": [
             {
