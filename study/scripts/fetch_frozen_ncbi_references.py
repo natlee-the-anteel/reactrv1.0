@@ -133,7 +133,7 @@ def extract_verified_reference_files(archive_path: Path, record: dict[str, Any],
             if len(candidates) != 1:
                 raise ValueError(f"{group}: expected one packaged {filename}, found {len(candidates)}")
             member = candidates[0]
-            if PurePosixPath(member).parts[-3] != accession:
+            if PurePosixPath(member).parent.name != accession:
                 raise ValueError(f"{group}: {member} is not inside accession directory {accession}")
             destination = output_dir / filename
             temp = destination.with_suffix(destination.suffix + ".tmp")
