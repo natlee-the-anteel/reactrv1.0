@@ -92,8 +92,15 @@ def load_gff3(path: Path) -> tuple[dict[str, dict[str, Any]], dict[str, list[str
     cds_by_protein: dict[str, list[dict[str, Any]]] = defaultdict(list)
     transcript_features: dict[str, list[str]] = defaultdict(list)
 
+    retained_rows = 0
     with path.open(encoding="utf-8") as handle:
         for line_number, line in enumerate(handle, 1):
+            if line_number % 500000 == 0:
+                print(
+                    f"[GFF3 crosswalk] scanned {line_number:,} rows; "
+                    f"retained {retained_rows:,} gene/transcript/CDS rows",
+                    flush=True,
+                )
             if not line.strip() or line.startswith("#"):
                 continue
             columns = line.rstrip("\r\n").split("\t")
@@ -104,6 +111,7 @@ def load_gff3(path: Path) -> tuple[dict[str, dict[str, Any]], dict[str, list[str
             kind_lower = kind.lower()
             if kind_lower not in GFF_GENE_TYPES | GFF_TRANSCRIPT_TYPES | {"cds"}:
                 continue
+            retained_rows += 1
 
             try:
                 start_i, end_i = int(start), int(end)
@@ -268,6 +276,7 @@ def build_crosswalk(
     reference_gff3_path: Path,
     output_dir: Path,
 ) -> dict[str, Any]:
+    print(f"[{species}] reading prediction and NCBI FASTA records", flush=True)
     predictions, prediction_duplicates, prediction_total = read_fasta(predicted_cds_path)
     reference_cds, reference_cds_duplicates, reference_cds_total = read_fasta(reference_cds_path)
     reference_proteins, protein_duplicates, protein_total = read_fasta(reference_proteins_path)
@@ -283,7 +292,17 @@ def build_crosswalk(
 
     protein_index = index_fasta_accessions(reference_proteins, "protein_id")
     rna_index = index_fasta_accessions(reference_rna, "transcript_id")
+    print(
+        f"[{species}] indexing exact IDs and transcript/gene relationships from {reference_gff3_path} "
+        f"({reference_gff3_path.stat().st_size:,} bytes)",
+        flush=True,
+    )
     features, parents, cds_features, transcript_features = load_gff3(reference_gff3_path)
+    print(
+        f"[{species}] GFF3 index ready: {len(features):,} retained gene/transcript IDs; "
+        f"{sum(map(len, cds_features.values())):,} CDS rows grouped by protein",
+        flush=True,
+    )
 
     # Match predicted IDs only through exact protein_id, exact GFF CDS ID, or
     # exact transcript_id when the linked transcript resolves to one protein.
