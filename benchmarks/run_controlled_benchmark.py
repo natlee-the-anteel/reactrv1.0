@@ -161,6 +161,25 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         raise ValueError("Benchmark workload has incorrect/swapped base-target selectors")
     if workload.get("config_sha256") != sha256(config_path):
         raise ValueError("Generated config SHA-256 differs from workload manifest")
+    import yaml
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    if config.get("assembly_accessions") != {
+        "target": TARGET_ACCESSION, "base": BASE_ACCESSION
+    }:
+        raise ValueError("Generated config has incorrect base/target assembly roles")
+    expected_query_keys = [f"family_{family}" for family in workload["family_ids"]]
+    if list(config.get("queries", {})) != expected_query_keys:
+        raise ValueError("Generated config query-family keys differ from the workload manifest")
+    verified_workload_inputs = {}
+    for label, expected in workload.get("input_checksums", {}).items():
+        candidate = Path(label)
+        source = candidate if candidate.is_absolute() else repo_root / candidate
+        if not source.is_file():
+            raise FileNotFoundError(f"Frozen workload input is missing: {label}")
+        actual = {"bytes": source.stat().st_size, "sha256": sha256(source)}
+        if actual != {"bytes": expected.get("bytes"), "sha256": expected.get("sha256")}:
+            raise ValueError(f"Frozen workload input checksum/size mismatch: {label}")
+        verified_workload_inputs[label] = actual
     query_path = config_path.parent / "query_families.fasta"
     if not query_path.is_file() or workload.get("query_fasta_sha256") != sha256(query_path):
         raise ValueError("Generated query FASTA SHA-256 differs from workload manifest")
@@ -190,6 +209,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     (output_dir / "benchmark-stage-manifest.json").write_bytes(stage_manifest_path.read_bytes())
 
     stage_inputs = {
+        "workload_inputs": verified_workload_inputs,
         key: {
             "bytes": path.stat().st_size,
             "sha256": sha256(path),
@@ -238,6 +258,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "status": "dry_run_failed",
             "workload_id": workload["id"],
             "replicate": args.replicate,
+            "requested_query_families": workload["requested_query_families"],
+            "actual_query_families": workload["actual_query_families"],
+            "family_ids": workload["family_ids"],
             "exit_status": dry.returncode,
             "dry_run_started_at_utc": dry_started,
             "dry_run_completed_at_utc": dry_completed,
@@ -349,8 +372,48 @@ def main() -> int:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--replicate", type=int, choices=(1, 2, 3), required=True)
     args = parser.parse_args()
-    record = run(args)
-    return int(record.get("exit_status", 1) != 0)
+    try:
+        record = run(args)
+        return int(record.get("exit_status", 1) != 0)
+    except Exception as exc:
+        # Preserve a structured failed replicate even when preflight, staging,
+        # dry-run setup, or process launch fails before the timed interval.
+        try:
+            workload_path = args.workload_manifest.resolve()
+            workload = (
+                json.loads(workload_path.read_text(encoding="utf-8"))
+                if workload_path.is_file() else {}
+            )
+        except Exception:
+            workload = {}
+        failure = {
+            "schema_version": "1.0.0",
+            "status": "runner_error",
+            "exit_status": 1,
+            "workload_id": workload.get("id"),
+            "replicate": args.replicate,
+            "requested_query_families": workload.get("requested_query_families"),
+            "actual_query_families": workload.get("actual_query_families"),
+            "family_ids": workload.get("family_ids", []),
+            "base_accession": workload.get("base_accession"),
+            "target_accession": workload.get("target_accession"),
+            "cores": workload.get("cores"),
+            "error": f"{type(exc).__name__}: {exc}",
+            "failed_at_utc": datetime.now(timezone.utc).isoformat(),
+            "repo_commit": command_version(["git", "rev-parse", "HEAD"]),
+            "host": host_metadata(),
+            "interpretation": "Execution failed before a complete benchmark result was recorded; this failure is retained and is not a performance measurement.",
+        }
+        try:
+            args.output_dir.mkdir(parents=True, exist_ok=True)
+            (args.output_dir / "benchmark-record.json").write_text(
+                json.dumps(failure, indent=2, sort_keys=True) + "\\n",
+                encoding="utf-8",
+            )
+        except Exception as write_error:
+            print(f"Could not persist structured failure record: {write_error}", file=sys.stderr)
+        print(f"Benchmark replicate failed: {failure['error']}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
