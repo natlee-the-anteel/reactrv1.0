@@ -177,6 +177,15 @@ def fetch(groups: list[str], manifest_path: Path, datasets: str,
         [datasets, "version"], check=True, text=True,
         capture_output=True
     ).stdout.strip()
+    frozen_manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+    expected_version = str(frozen_manifest.get("datasets_cli_version") or "").strip()
+    if not expected_version:
+        raise ValueError(f"{manifest_path}: missing frozen datasets_cli_version")
+    if version != expected_version:
+        raise ValueError(
+            f"NCBI Datasets CLI version mismatch: observed {version!r}, "
+            f"frozen dataset retrieval used {expected_version!r}"
+        )
     output_dir.mkdir(parents=True, exist_ok=True)
     package_dir = output_dir / ".packages"
     package_dir.mkdir(exist_ok=True)
@@ -196,7 +205,7 @@ def fetch(groups: list[str], manifest_path: Path, datasets: str,
         command = [
             datasets, "download", "genome", "accession", record["accession"],
             "--include", "gff3,rna,cds,protein",
-            "--no-progressbar", "--filename", str(package),
+            "--filename", str(package),
         ]
         subprocess.run(command, check=True)
         if not package.is_file() or package.stat().st_size == 0:
