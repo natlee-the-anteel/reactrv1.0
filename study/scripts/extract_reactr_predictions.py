@@ -19,7 +19,7 @@ from typing import Any
 from Bio import SeqIO
 import yaml
 
-UNIQUE_MAPPING_STATUS = "complete_unique_sequence_match"
+UNIQUE_MAPPING_STATUS = "exact_unique_accession_match"
 BLAST_COLUMNS = 12
 
 
@@ -259,7 +259,7 @@ def extract(
                 mapping_reason = "Subject identifier occurs more than once in the target proteome FASTA."
             else:
                 mapping_status = UNIQUE_MAPPING_STATUS
-                mapping_reason = "Exact case-sensitive BLAST subject ID occurs once in the checksum-verified NCBI proteome."
+                mapping_reason = "Exact case-sensitive BLAST subject accession occurs once in the checksum-verified NCBI proteome."
 
             predictions.append({
                 "prediction_id": prediction_id,
