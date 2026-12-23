@@ -152,10 +152,9 @@ def load_gff3(path: Path) -> tuple[dict[str, dict[str, Any]], dict[str, list[str
 def index_fasta_accessions(records: dict[str, Any], tag_name: str) -> dict[str, list[str]]:
     index: dict[str, list[str]] = defaultdict(list)
     for record_id, record in records.items():
-        index[record_id].append(record_id)
         tagged = header_tags(record.description).get(tag_name)
-        if tagged:
-            index[tagged].append(record_id)
+        for accession in dict.fromkeys(value for value in (record_id, tagged) if value):
+            index[accession].append(record_id)
     return index
 
 
