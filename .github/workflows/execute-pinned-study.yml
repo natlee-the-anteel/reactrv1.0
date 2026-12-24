@@ -163,6 +163,15 @@ jobs:
       - name: Install pinned validation dependencies
         run: conda run --name reactr python -m pip install pytest==9.2.0 ruff==0.14.10
 
+      - name: Capture final controller environment after validation dependencies
+        run: |
+          mkdir -p study/runs/full/ci-environment
+          conda env export --name reactr --no-builds > study/runs/full/ci-environment/conda-environment-final.yml
+          conda list --name reactr --explicit > study/runs/full/ci-environment/conda-explicit-final.txt
+          conda list --name reactr --json > study/runs/full/ci-environment/conda-packages-final.json
+          conda run --name reactr python -m pip freeze > study/runs/full/ci-environment/pip-freeze-final.txt
+          conda run --name reactr datasets version > study/runs/full/ci-environment/datasets-version-final.txt
+
       - name: Execute the full pinned two-species study
         id: study
         continue-on-error: true
@@ -197,6 +206,49 @@ jobs:
           if [[ -d study/runs/full/ci-environment ]]; then
             cp -an study/runs/full/ci-environment/. "$RUN_DIR/ci-environment/" || true
           fi
+
+          # Preserve every resolved Snakemake rule environment, not only the
+          # controller environment. This makes future run archives sufficient
+          # to inspect exact package builds and runtime tool versions.
+          RULE_ENV_ROOT=".snakemake/conda"
+          RULE_ENV_OUT="$RUN_DIR/per-rule-environments"
+          mkdir -p "$RULE_ENV_OUT"
+          printf 'environment_hash\tenvironment_export\texplicit_lock\tpackage_json\tmeme_version\n' > "$RULE_ENV_OUT/manifest.tsv"
+          if command -v conda >/dev/null 2>&1 && [[ -d "$RULE_ENV_ROOT" ]]; then
+            shopt -s nullglob
+            for ENV_PREFIX in "$RULE_ENV_ROOT"/*; do
+              [[ -d "$ENV_PREFIX/conda-meta" ]] || continue
+              ENV_ID="$(basename "$ENV_PREFIX")"
+              ENV_OUT="$RULE_ENV_OUT/$ENV_ID"
+              mkdir -p "$ENV_OUT"
+              ENV_STATUS="ok"
+              EXPLICIT_STATUS="ok"
+              JSON_STATUS="ok"
+              MEME_STATUS="not-installed"
+
+              if ! conda env export --prefix "$ENV_PREFIX" --no-builds > "$ENV_OUT/environment.yml"; then
+                ENV_STATUS="failed"
+              fi
+              if ! conda list --prefix "$ENV_PREFIX" --explicit > "$ENV_OUT/explicit.txt"; then
+                EXPLICIT_STATUS="failed"
+              fi
+              if ! conda list --prefix "$ENV_PREFIX" --json > "$ENV_OUT/packages.json"; then
+                JSON_STATUS="failed"
+              fi
+              if [[ -x "$ENV_PREFIX/bin/meme" ]]; then
+                if "$ENV_PREFIX/bin/meme" -version > "$ENV_OUT/meme-version.txt" 2>&1; then
+                  MEME_STATUS="recorded"
+                else
+                  MEME_STATUS="version-command-failed"
+                fi
+              fi
+              printf '%s\t%s\t%s\t%s\t%s\n' "$ENV_ID" "$ENV_STATUS" "$EXPLICIT_STATUS" "$JSON_STATUS" "$MEME_STATUS" >> "$RULE_ENV_OUT/manifest.tsv"
+            done
+            shopt -u nullglob
+          else
+            printf 'Rule environment cache unavailable; inspect setup logs.\n' > "$RULE_ENV_OUT/EXPORTS_NOT_AVAILABLE.txt"
+          fi
+
           cat > "$RUN_DIR/ARCHIVE-README.txt" <<EOF
           REACTR pinned Arabidopsis-rice full-study attempt
           Repository: ${GITHUB_REPOSITORY}

@@ -18,7 +18,7 @@
 - [Outputs and provenance](#outputs-and-provenance)
 - [Testing and validation](#testing-and-validation)
 - [Reference benchmarks](docs/reference_benchmarks.md)
-- [Research manuscript and evidence package](docs/manuscript/README.md)
+- [Current Protocols Basic Protocol draft and evidence package](docs/manuscript/README.md)
 - [Controlled Arabidopsis–rice benchmark results](docs/benchmarks.md)
 - [Documentation and repository map](#documentation-and-repository-map)
 - [Citation and licensing](#citation-and-licensing)

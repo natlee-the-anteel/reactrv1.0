@@ -1,234 +1,215 @@
-# REACTR: a reproducible workflow for comparative gene-family exploration, evaluated on Arabidopsis and rice
-
-**Research article draft — evidence updated 2026-12-24; author revision required; target journal not selected**
+# Basic Protocol: Using REACTR for comparative gene-family characterization across plant genomes
 
 Nathan Lee
 
-**Keywords:** comparative genomics; gene families; Snakemake; orthology; synteny; reproducibility; Arabidopsis; rice
-
 ## Abstract
 
-Comparative characterization of gene families requires coordinated retrieval and processing of genome assemblies, gene annotations, protein sequences, and analysis tools. REACTR is an open-source, Snakemake-based workflow that organizes these operations into a configurable, provenance-aware pipeline. It supports dataset preparation, sequence-similarity and domain searches, multiple-sequence alignment and phylogenetic inference, annotation and synteny analyses, and optional downstream analyses including promoter characterization and experimental-design utilities.
+Comparative gene-family studies require consistent assembly selection, annotation handling, sequence analysis, and traceable software execution. REACTR is a configurable Snakemake workflow that coordinates genome and annotation preparation, protein-similarity searches, domain analysis, evolutionary comparisons, synteny, and optional downstream analyses. This protocol describes how to install REACTR, configure base and target species with versioned NCBI assembly accessions, provide protein query families, validate a workflow plan, execute the analysis, and preserve outputs and provenance. The worked example uses *Arabidopsis thaliana* assembly GCF_000001735.4 as the base and *Oryza sativa* subsp. *japonica* assembly GCF_001433935.1 as the target. The archived full workflow completed 2,456 of 2,456 scheduled Snakemake steps. Supporting evaluations include a 20-group OrthoDB v11 pilot, a same-assembly CDS reconstruction comparison, and a nine-replicate 1/5/20-family performance benchmark. These evaluations are deliberately treated as separate evidence types: the OrthoDB subset was lexicographically selected and is not a representative random sample; same-assembly sequence concordance is not experimental validation; and benchmark measurements were collected on heterogeneous hosted runners. The protocol emphasizes explicit assembly selection, input checksums, review of annotation exceptions, and retention of resolved software environments. It is intended for computational biologists and molecular biologists with basic command-line familiarity.
 
-We executed the pinned two-species workflow using *Arabidopsis thaliana* as the base/reference (NCBI assembly GCF_000001735.4) and *Oryza sativa* subsp. *japonica* as the target (GCF_001433935.1). The full Snakemake run completed 2,456 of 2,456 steps. A pilot comparison against a frozen OrthoDB v11.0 subset evaluated 20 qualifying groups and 69 unique rice-side family/protein predictions. All 69 prediction accessions mapped uniquely to the checksum-verified rice proteome. The comparison yielded 37 true positives, 32 false positives, and 4 false negatives (micro precision 0.536, recall 0.902, and F1 0.673; macro F1 0.698). These figures measure concordance with a small, lexicographically selected computational reference subset, not biological ground truth. The completed CDS/NCBI consistency evaluation uniquely mapped all 90,836 reconstructed CDS predictions to matching-assembly NCBI CDS records; 90,835 (99.9989%) were exact nucleotide matches. Arabidopsis matched 48,260/48,261 predictions (99.9979%), and rice 42,575/42,575 (100%). Nine additional NCBI reference CDS records (four Arabidopsis and five rice) had no corresponding prediction mapping. The comparison retained one same-length Arabidopsis nucleotide mismatch and separately flagged 42 CDS lengths not divisible by three, 152 internal-stop records, and 348 predicted-translation/reference-protein mismatches; these categories can overlap and translation checks use the standard genetic code. Crosswalk exceptions were retained, including unresolved RNA links and one explicitly annotated trans-splicing interval.
+**Basic Protocol 1: Running and auditing REACTR for comparative gene-family characterization**
 
-Controlled four-core performance runs evaluated nested workloads of 1, 5, and 20 OrthoDB families with three replicates per workload; all nine replicates completed all scheduled Snakemake steps. Median timed execution was 79.0, 112.7, and 192.4 minutes, respectively, with median sampled aggregate peak RSS of 7.66, 8.33, and 8.59 GiB. These are descriptive measurements from GitHub-hosted Ubuntu runners: underlying CPU models varied between replicates, and the external-asset cache was missed by the three small-workload jobs, although setup and asset installation were outside the timed interval. The results therefore do not establish hardware-controlled or generally portable scaling.
+**Keywords:** comparative genomics; gene families; Snakemake; plant genomes; reproducibility
 
 ## Introduction
 
-Gene-family analysis commonly spans heterogeneous reference resources and command-line tools. Reproducibility depends not only on recording software versions, but also on defining assembly inputs, annotation identifiers, parameter choices, intermediate-file contracts, and provenance across workflow stages. REACTR addresses this integration problem through a modular workflow with configurable target and comparison taxa and explicit analysis outputs.
+Gene-family characterization combines information distributed across genome assemblies, gene annotations, predicted proteins, sequence-search databases, and specialist analysis tools. Results can be difficult to reproduce when assembly versions, transcript identifiers, isoform policies, and software environments are not recorded together. REACTR (Rapid Exploration and Characterization Tool for Research) addresses this integration problem with a modular Snakemake workflow and explicit configuration and provenance files (Köster & Rahmann, 2012; Mölder et al., 2025).
 
-The intended contribution is an auditable computational workflow for organizing comparative gene-family exploration. The software is evaluated on three distinct axes: (i) implementation correctness under deterministic tests, (ii) concordance with independent public computational references, and (iii) empirical resource requirements on representative workloads. These axes are not interchangeable: passing software tests does not establish biological correctness, and agreement with a reference resource is not proof of biological truth.
+REACTR organizes genome and annotation preparation with query-family analyses. Depending on configuration and available dependencies, analyses can include BLASTP (Camacho et al., 2009) and DIAMOND (Buchfink et al., 2021) searches, HMMER domain searches (Eddy, 2011), Pfam annotation (Mistry et al., 2021), multiple-sequence alignment (Edgar, 2022), phylogenetic inference (Wong et al., 2026), synteny and collinearity analysis (Wang et al., 2012), motif analysis (Bailey et al., 2009), promoter characterization, primer design and primer searching (Rice et al., 2000), Ka/Ks calculation (Wang et al., 2010), sequence handling with Biopython (Cock et al., 2009), and optional CRISPR guide discovery (McKenna & Shendure, 2018). Genome and annotation retrieval use NCBI Datasets (O'Leary et al., 2024). Optional modules are not necessarily executed in every run. Some outputs, including CRISPR candidates generated from spliced CDS input, require additional genomic-locus validation before experimental use.
 
-## Workflow design and implementation
+This article provides a reproducible route from installation to interpretation of a comparative gene-family workflow. Basic Protocol 1 describes environment setup, explicit assembly and query configuration, dry-run review, execution, output inspection, and provenance archiving. The worked Arabidopsis–rice study illustrates the expected evidence and the limits that must be retained when interpreting computational comparisons.
 
-REACTR is implemented as a Snakemake workflow. The recommended catalog entry point is `workflow/Snakefile`, which includes the compatibility root workflow. Workflow configuration is maintained under `config/`; rule-specific Conda environments are defined under `workflow/envs/`. The repository also provides OCI and Apptainer build recipes for portable execution. The controller and analysis environments, optional dependencies, external databases, and licensed assets are documented separately; optional tools are not assumed to be present in the core environment.
+## Strategic Planning
 
-The data-preparation stage retrieves configured genome, proteome, and annotation resources, processes GFF3 annotations, extracts coding sequences, prepares search databases, and creates species-scoped identifiers and synteny inputs. Download and assembly provenance are retained. The query-family stage prepares protein query sets and coordinates sequence-similarity searches, HMMER domain discovery, and query-scoped downstream analyses. Depending on configuration and available dependencies, downstream analyses include multiple-sequence alignment, phylogenetic inference, annotation and gene-structure summaries, chromosomal visualization, promoter analysis, primer design, and optional CRISPR guide discovery. The exact enabled stages are determined by the workflow rules and configuration; optional analyses must not be described as universally executed.
+Before starting, define the biological comparison and the direction of the workflow. The *base* species supplies the reference context for comparative analyses, while the *target* species is the organism in which query-family recovery and related analyses are performed. Confirm the exact NCBI assembly accession for each species; taxon identifiers alone can resolve to changing or ambiguous assemblies and should not replace explicit accessions in a reproducible analysis.
 
-## Materials and methods
+Prepare protein sequences for each query family in FASTA format. Use stable, unique FASTA identifiers and retain a mapping from each query identifier to its source gene, transcript, or protein accession. Decide whether to retain all protein isoforms or select a representative isoform. REACTR preserves isoforms by default; changing this policy changes the set of sequences available for downstream comparison.
 
-### Fixed study design and full workflow execution
+Review the enabled workflow modules and their external data requirements before installation. Pfam, MCScanX, FlashFry, and other external assets may require substantial downloads, local compilation, or separate license/attribution review. The exact analysis path is determined by the checked-out repository revision, configuration, and available rule environments.
 
-The primary study design uses *A. thaliana* (NCBI taxonomy 3702; RefSeq assembly GCF_000001735.4, TAIR10.1) as the base/reference and *O. sativa* subsp. *japonica* (taxonomy 39947; assembly GCF_001433935.1, IRGSP-1.0) as the target. Taxon discovery is disabled and assembly accessions are explicit. The exact NCBI assembly package sizes and SHA-256 values are committed in `study/manifests/datasets.yaml` and `study/manifests/checksums.sha256`. There is a documented NCBI Datasets CLI provenance discrepancy: the full-study `run_manifest.json` reports 18.30.1, whereas the dataset specification and later archive-inspection reference-package downloader report 18.44.1; see `docs/manuscript/software_inventory.md`. The study configuration pins OrthoDB v11.0 (1), preserves isoforms, and uses 20 representative protein query families. The Snakemake workflow engine is described in (2, 3).
+## Basic Protocol 1: Running and auditing REACTR for comparative gene-family characterization
 
-The full pinned workflow was executed on 2026-12-23 from source commit `1e9e0d17b9a357dac9a4b14425139aa04ea67a1a`, using four cores. The runner recorded a completed run manifest with the exact selectors, config/input checksums, software environment, commands and stage outcomes. The Snakemake log records 2,456/2,456 steps complete. The run and its environment, logs, file inventory and work directory are preserved in [GitHub Actions run #20](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51241420309) and the corresponding [durable study archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1). The offline quick-validation stage also passed; this profile is a software check and not a biological validation.
+### Introduction
 
-### Recorded software and database versions
+This protocol uses the catalog entry point at the repository root and its configured workflow. For a study-specific reproduction of the archived Arabidopsis–rice example, use the study configuration and execution wrapper described in Step 10. The general workflow and the fixed case-study runner are distinct entry points and should not be combined in a single command.
 
-The original full-study `run_manifest.json` directly records Python 3.12.10, Snakemake 8.25.5, and NCBI Datasets CLI 18.30.1. The archived full-run stdout identifies HMMER 3.4 and DIAMOND 2.1.12.166 by their executable banners. Other tool versions in `docs/manuscript/software_inventory.md` are dependency or external-asset pins from the repository configuration, not independently observed versions from a complete archived Conda package export. The dataset specification lists NCBI Datasets CLI 18.44.1, and the later archive-inspection reference-package download manifest also records 18.44.1; this differs from the original full-study runtime record (18.30.1) and is retained as an unresolved provenance discrepancy. The MCScanX bounds-safety patch `dag-score-vector-bounds-v1` was added after the full study, for the controlled benchmark run, and was not part of the original run-20 software state.
+### Necessary Resources
 
-The motif-analysis rules also invoke MEME Suite, but the exact executable version was not captured in the full-study environment manifest reviewed for this draft. We cite the suite paper but do not assign an exact MEME version; that version remains a release-audit item. The corresponding primary references are cited for NCBI Datasets (4), BLAST+ (5), DIAMOND (6), HMMER (7), Pfam (8), MUSCLE (9), IQ-TREE (10), MCScanX (11), FlashFry (12), MEME Suite (13), KaKs_Calculator (14), EMBOSS (15), Biopython (16), and SAMtools (17). Container/image digests and software licenses are tracked separately and must be verified for the exact release candidate.
+**Hardware.** A 64-bit Linux or macOS workstation or compute node with a compiler toolchain, internet access for initial installation and data retrieval, and sufficient storage for genome assemblies, annotations, sequence databases, and intermediate outputs. The worked study was executed on an Ubuntu 24.04 runner with four cores. This is a demonstrated configuration, not a universal minimum-resource guarantee. Memory and disk requirements depend on assembly size, enabled tools, and the number of query families.
 
-### OrthoDB v11.0 reference selection and evaluation
+**Software.** Git, curl, unzip, GNU make, a C/C++ compiler, and Conda/Miniforge. The repository installer provisions the REACTR controller environment and the declared Snakemake rule environments. The archived case study used Python 3.12.10 and Snakemake 8.25.5. Versions in the rule-specific environment files are configuration pins; do not assume that a pin alone proves the exact executable version used in a historical run.
 
-The external gene-family reference was OrthoDB v11.0 (November 2022; Kuznetsov et al., 2023; DOI: 10.1093/nar/gkac996), distributed under CC BY 3.0 according to the project reference documentation. Retrieval used the versioned v11 API, not a moving `current` endpoint. The pilot taxonomic contexts were *A. thaliana* (taxid 3702) and *O. sativa* subsp. *japonica* (taxid 39947).
+**Files.** The repository configuration file (config/config.yaml), base and target assembly accessions, query protein FASTA records, and any study-specific input or reference manifests. For the worked example, the pinned assemblies are *A. thaliana* GCF_000001735.4 and *O. sativa* subsp. *japonica* GCF_001433935.1. Study-specific input checksums and the frozen OrthoDB v11 provenance are provided under study/manifests/ and study/data/processed/.
 
-The OrthoDB search returned 8,559 candidate groups. Qualification was checked for 26 groups; 20 groups with complete, unique cross-species mappings were selected, and six checked groups were excluded. The selected groups were the lexicographically earliest qualifying group IDs. Thus, 8,533 candidates were not examined, and the selected set is a deterministic pilot subset, not a random or exhaustive sample. The group table, audited member-to-NCBI mapping table, representative query reference, query FASTA, API request provenance, and SHA-256 checksums are committed under `study/data/processed/` and documented in `benchmarks/reference/manifest.json`.
+### Steps
 
-Actual rice-side predictions were extracted from the archived per-family target-BLASTP outputs. Multiple HSP rows for the same family/protein subject were consolidated into one family-scoped prediction; each subject accession had to match exactly one record in the checksum-verified rice proteome. All 69 unique family/protein predictions passed that accession crosswalk. OrthoDB reference-member mapping used complete, unique exact-sequence mappings; eight ambiguous mappings and one incomplete sequence were retained as exceptions rather than silently resolved. The extracted predictions, HSP detail, exact accession mappings, per-group and aggregate metrics, exclusions, exceptions, input checksums, and recalculated QC JSON are preserved in the durable [OrthoDB evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-evaluation-51241420309-1-51470064884) (archive SHA-256 `61e13f8c61e0b183b29b451c80e872c68d3d2e7b479ff8271f485e8cd0292a6e`). The successful [archive-inspection workflow run](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51470064884) records the extraction, comparison, and archive publication.
+#### Install and prepare the computing environment
 
-### Gene-model QC on the archived rice annotation
+**1. Obtain the source repository.** Clone the repository and change into the project directory.
 
-A corrected gene-model QC pass was run against the exact target-side GFF3 annotation and reconstructed CDS FASTA archived from full-study run #20. The checker evaluates exon geometry only between exon features sharing the same explicit GFF3 `Parent`; it does not misclassify the expected containment or overlap between gene, transcript, CDS, and exon feature types. The corrected report records 466,897 GFF3 features and four exon/intron-consistency flags, each involving exon features for a parent that span contigs or strands. The flagged transcript identifiers are `rna-OrsajCp102`, `rna-OrsajM_p01`, `rna-OrsajM_p05`, and `rna-OrsajM_p52`.
+~~~bash
+git clone https://github.com/natlee-the-anteel/reactrv1.0.git
+cd reactrv1.0
+~~~
 
-The archived target CDS FASTA contained 42,575 records. The associated reconstruction diagnostics retained four ambiguous-strand and one out-of-bounds exclusions. Among the CDS records assessed, the heuristic checks flagged seven frame-length failures, 110 records with internal stop codons, 112 records without an ATG start, and 49 records without a terminal stop. These categories are separate observations and may overlap; they are not mutually exclusive error classes. Alternative starts, partial models, pseudogenes, organellar translation codes, frameshifts, and other annotation-specific exceptions can affect these flags. They should be interpreted as QC indicators for review, not as proof that a record is biologically incorrect.
+Use a tagged release or immutable commit for a publication analysis. Record the exact commit identifier with the run outputs; do not cite a moving branch name as the only source-version identifier.
 
-The compact, checksummed result summary is committed on `main` at `study/results/gene_model_qc/run20_gene_model_qc_summary.json` (merged in [PR #113](https://github.com/natlee-the-anteel/reactrv1.0/pull/113)). The full per-record JSON and its recorded hash are also preserved in the durable [OrthoDB evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-evaluation-51241420309-1-51470064884). The exact GFF3 input was 182,969,220 bytes (SHA-256 `c82599357cdea6fa7a7811aebbd26995af07fbc1a67d13f99b6d7560bc824d24`); the CDS FASTA was 63,048,457 bytes (SHA-256 `ddb175450aa3c6fb736e1f417d4c932083299ff6fc5ee719abfe05dcdeabbb43`). The full recalculated report is 18,933,871 bytes (SHA-256 `b86a7b395773e851e1b3e134b8a292f90ea2a48976584d7b173707602132d87d`).
+**2. Install REACTR and its declared dependencies.** Run the repository installer from the project root.
 
-### Sequence and annotation consistency checks
+~~~bash
+bash setup.sh
+~~~
 
-The repository provides a deterministic CDS reconstruction implementation, exact NCBI crosswalk builder, and comparator for nucleotide identity, CDS length/frame, translation, and transcript/gene relationships. PR #117 completed the analysis from the archived run #20 genomes and filtered GFF3 annotations, then retrieved the checksum-pinned NCBI CDS, protein, RNA, and GFF3 packages for both assemblies. The rice reconstruction was identical to the original archived workflow CDS FASTA across all 42,575 record identifiers and sequences. Crosswalks used exact versioned accessions and GFF3 Parent relationships; gene symbols, descriptions, substring matching, version stripping, fuzzy matching, and sequence similarity were not used to create aliases.
+The installer creates or updates the Conda controller environment, checks core executables, installs or verifies configured external assets, and asks Snakemake to create the declared rule environments. Allow sufficient time and disk space for package resolution, database installation, and compilation. On a managed cluster, follow the installation guide and adapt the environment and storage paths to local policy.
 
-### Performance measurement
+**3. Activate the environment.** For the default Miniforge installation, source the Conda shell hook and activate the environment.
 
-The benchmark used nested query subsets of 1, 5, and 20 families from the frozen OrthoDB v11 pilot, with three fresh-work-directory replicates per scale and four Snakemake cores per replicate. The source study inputs were staged from successful full-study run #20 before timing. All replicates used repository commit `c270ec0dc9923c104bb9ebb516c0866c1867ffc3`, the same source study commit (`1e9e0d17b9a357dac9a4b14425139aa04ea67a1a`), the fixed Arabidopsis-base / rice-target assemblies, and identical staged genome, annotation, and proteome files. The staged-input manifest SHA-256 was `6f5759db11a9dea9714a2f8e119fd3798a2dd799be5c92ddcec2149e1c2dc088`.
+~~~bash
+source "$HOME/miniforge3/etc/profile.d/conda.sh"
+conda activate reactr
+~~~
 
-The timed interval covered full Snakemake execution only; archive retrieval, staging, Conda and external-asset setup, config generation, and dry-run were excluded. The runner recorded wall time, process-tree CPU time and aggregate RSS sampled every 200 ms, completed/scheduled Snakemake steps, post-run output and work-directory footprints, input/configuration checksums, software versions, cache state, and runner metadata. Conda cache was hit in all nine jobs. The external bioinformatics asset cache was missed in all three small replicates and hit in all six medium/large replicates; small jobs began concurrently and raced to populate the cache. Asset installation completed before the timed interval, so the cache difference does not enter the reported Snakemake wall time, but the differing cache state is retained as a comparability limitation.
+If Conda is installed elsewhere, source that installation's shell hook. Confirm that the environment is active and that Snakemake is available before proceeding.
 
-All jobs used the `ubuntu-24.04` runner label, exposed four logical CPUs and approximately 16 GiB RAM, but the recorded underlying CPU models varied across replicates (AMD EPYC and Intel Xeon families). The measurements are therefore descriptive for this hosted-runner class, not a hardware-controlled scaling experiment. RSS and process-tree CPU are sampled estimates that may miss short-lived processes; disk footprints are recursive after-run measurements, not peak-disk measurements. The OrthoDB family selection is lexicographic and is not a random or exhaustive sample.
+#### Configure inputs and verify the workflow
 
-## Results
+**4. Set the base and target assemblies.** Edit config/config.yaml and set the base and target taxon identifiers and explicit NCBI assembly accessions. Confirm that the accessions correspond to the intended species, assembly name, and release. Disable taxon-based discovery for a fixed-assembly analysis. Preserve the configuration file with the run.
 
-### Frozen study inputs
+**5. Add query-family sequences.** Provide protein FASTA records under the query configuration. Use a unique, stable identifier for each record and avoid reusing one identifier for multiple isoforms. Keep a separate query-reference table that records source accessions and family membership. If the number of sequences is large, prepare a FASTA file and a corresponding configuration that follows the repository's user-configuration guide.
 
-**Table 1.** Frozen NCBI reference assemblies used in the run-20 case study.
+**6. Review analysis parameters and optional modules.** Inspect the configured BLASTP thresholds, isoform policy, database releases, resource allocation, and optional analyses. Record any parameter that differs from the repository defaults. Treat gene-family assignment as a computational hypothesis: sequence-similarity hits and synteny support interpretation but do not establish orthology or biological function by themselves.
 
-| Role | Species | Taxonomy ID | Assembly | Genome FASTA, bytes | Genome FASTA SHA-256 |
-| --- | --- | ---: | --- | ---: | --- |
-| Base/reference | *Arabidopsis thaliana* | 3702 | GCF_000001735.4 | 121,164,952 | `de99316d1d5597e9a5d40d943ff919c17d59b77116354a5d388b183b6f21075f` |
-| Target | *Oryza sativa* subsp. *japonica* | 39947 | GCF_001433935.1 | 379,109,349 | `9410fd4f65d64314cc3e48fc8620172ad0713eaef9f5cdf9dcf92929407d23ff` |
+**7. Validate the configuration and inspect a dry run.** Run the configuration validator and ask Snakemake to construct the workflow without executing it.
 
-The frozen input manifest includes genome, GFF3, CDS, RNA and protein package checksums; the table summarizes the assembly FASTA checksums. Full per-file checksums are in [`study/manifests/datasets.yaml`](../../study/manifests/datasets.yaml) and the [archived study-evaluation bundle](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590). A compact archive-derived copy is in [`dataset_summary.tsv`](../../study/results/publication_evidence/run20/dataset/dataset_summary.tsv).
+~~~bash
+python -c 'import yaml; from pathlib import Path; import sys; sys.path.insert(0, "bin"); from config_validation import validate_user_config; validate_user_config(yaml.safe_load(Path("config/config.yaml").read_text()))'
+snakemake -s workflow/Snakefile --use-conda --conda-frontend mamba --cores 4 --dry-run
+~~~
 
-### Software and workflow validation
+Review the planned rules, input paths, output paths, and resource requests. Resolve missing files, conflicting identifiers, or unexpected rules before executing the workflow. A successful dry run checks workflow construction; it does not establish that external tools will complete or that biological results are correct.
 
-The pinned two-species workflow completed successfully from source commit `1e9e0d17b9a357dac9a4b14425139aa04ea67a1a`. The Snakemake execution completed all 2,456 scheduled steps. The run manifest records the fixed Arabidopsis and rice assembly selectors, unchanged scientific parameters, configuration and biological-input checksums, environment records, and completed workflow stages. The run is archived with its logs and complete work directory in [Actions run #20](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51241420309) and [release archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1). This establishes successful execution on the pinned study inputs; it does not by itself establish biological correctness.
+#### Execute, inspect, and preserve outputs
 
-### OrthoDB v11.0 pilot concordance
+**8. Execute the workflow.** When the dry run matches the intended analysis, execute the same workflow without the dry-run option.
 
-Across the 20 selected groups, the extracted rice-side predictions produced 37 true positives (TP), 32 false positives (FP), and 4 false negatives (FN). All 69 unique predicted family/protein accessions mapped exactly and uniquely to the frozen NCBI rice proteome (69/69; 100% prediction-side accession mapping coverage). The micro metrics were:
+~~~bash
+snakemake -s workflow/Snakefile --use-conda --conda-frontend mamba --cores 4
+~~~
 
-- Precision: TP/(TP+FP) = 37/69 = 0.536.
-- Recall: TP/(TP+FN) = 37/41 = 0.902.
-- F1: 2TP/(2TP+FP+FN) = 74/110 = 0.673.
+Use a clean output directory for each independent analysis. Record the start and end times, host, cores, source commit, configuration checksum, and any external database versions. Do not change assembly selectors or biological parameters during a run without creating a new, separately documented analysis.
 
-The macro-averaged precision, recall, and F1 across groups were 0.600, 0.925, and 0.698, respectively.
+**9. Inspect the principal outputs and exceptions.** Review data preparation, protein search, domain, alignment, phylogeny, annotation, and synteny outputs for the modules enabled in the configuration. Examine logs and status outputs for failed, skipped, and no-hit states; these are not interchangeable. Confirm that predicted gene and transcript identifiers map to the intended source records. Retain ambiguous or missing crosswalks as exceptions rather than resolving them through fuzzy identifier matching.
 
-**Table 2.** Aggregate agreement between REACTR rice-side predictions and frozen OrthoDB v11 rice-side membership.
+**10. Reproduce the archived Arabidopsis–rice case study (optional worked example).** To run the fixed study configuration rather than the general root configuration, activate the same REACTR environment and invoke the study runner from the repository root.
 
-| Measure | Value |
-| --- | ---: |
-| Frozen candidate groups | 26 |
-| Qualifying groups evaluated | 20 |
-| Groups excluded before evaluation | 6 |
-| Distinct predicted rice accessions | 69 |
-| Unique prediction-to-proteome mappings | 69/69 (100%) |
-| True positives / false positives / false negatives | 37 / 32 / 4 |
-| Micro precision / recall / F1 | 0.536 / 0.902 / 0.673 |
-| Macro precision / recall / F1 | 0.600 / 0.925 / 0.698 |
-| Reference-member mapping exceptions | 9 |
+~~~bash
+python study/scripts/execute_full_study.py --cores 4
+~~~
 
-The 20 per-family TP/FP/FN, precision, recall and F1 values are retained in [`per_group_metrics.tsv`](../../study/results/publication_evidence/run20/orthology/per_group_metrics.tsv); the six excluded groups and nine unresolved reference-member mappings are separately listed in [`excluded_groups.tsv`](../../study/results/publication_evidence/run20/orthology/excluded_groups.tsv) and [`reference_exceptions.tsv`](../../study/results/publication_evidence/run20/orthology/reference_exceptions.tsv). Nine rice-side OrthoDB reference-member mapping exceptions (eight ambiguous exact-sequence matches and one incomplete sequence) were preserved and excluded from unique reference mapping. Only 26 of 8,559 candidate groups were checked in detail; the 20 selected groups were the lexicographically earliest qualifying groups, so the selection is neither random nor exhaustive. Figure 1 shows the per-family F1 distribution. The aggregate metrics and source-input checksums are in [`comparison_summary.json`](../../study/results/publication_evidence/run20/orthology/comparison_summary.json). The compact package records the source archive artifact ID and ZIP digest in [`evidence_manifest.json`](../../study/results/publication_evidence/run20/evidence_manifest.json). These results quantify agreement with the selected OrthoDB v11 computational reference subset; they are not biological ground truth, experimental function, or proof of orthology.
+This runner validates the frozen study configuration and input checksums, records software and execution provenance, and runs the pinned two-species workflow. The example uses *A. thaliana* GCF_000001735.4 as base/reference and *O. sativa* subsp. *japonica* GCF_001433935.1 as target. Do not edit the study manifests or replace the frozen inputs when reproducing the published example; create a new manifest and analysis record for a different assembly or query set.
 
-**Figure 1.** Rice-side F1 concordance for each of the 20 lexicographically selected OrthoDB v11 qualifying groups. Group-level scores are descriptive and are not independent biological validation.
+**11. Archive the complete run record.** Preserve the run manifest, full logs, input and output checksums, configuration, software environment exports, host information, and workflow outputs. The controller Conda environment should be exported in both readable and explicit package-list forms. Each Snakemake rule environment should also be captured separately; the historical full-study archive contains a controller export but not a complete set of rule-environment lockfiles. The updated workflow archive step records per-rule environments and MEME version information for future runs. Retain the original archive unchanged after publication.
 
-![Figure 1. OrthoDB per-family F1](../../study/results/publication_evidence/run20/plots/orthodb_per_group_f1.svg)
+**12. Prepare a reproducibility bundle for sharing.** Include a README with the repository commit, assembly accessions, database versions, command line, configuration checksum, expected output layout, limitations, and citation. Provide permanent release URLs and SHA-256 digests for downloadable archives. Do not claim that a DOI archives a particular source revision or file inventory until its live metadata and deposited objects have been inspected.
 
+### Guidelines for Understanding Results
 
-### Gene-model QC diagnostics
+A completed Snakemake DAG indicates that the configured rules executed successfully on the chosen inputs. It does not show that gene-family predictions are biologically correct. Assess different validation types separately:
 
-The corrected target-side QC analysis reported four exon/intron-consistency flags among 466,897 GFF3 features. All four were exon-feature relationships whose features for one parent span contigs or strands; the checker was restricted to exon-vs-exon geometry within a shared explicit Parent. The archived target CDS FASTA contained 42,575 records. Heuristic sequence checks recorded seven frame-length failures, 110 internal-stop records, 112 records without an ATG start, and 49 without a terminal stop. CDS reconstruction retained four ambiguous-strand and one out-of-bounds exclusions. These counts describe specific QC observations and exclusions; they do not establish general annotation accuracy, and the individual sequence flags may overlap. Alternative starts, partial/pseudogene models, organellar translation codes, and other biological exceptions require separate consideration. The summary and input/report checksums are preserved in [PR #113](https://github.com/natlee-the-anteel/reactrv1.0/pull/113) and the linked archive-inspection evidence.
+* **Workflow execution:** report scheduled and completed steps, exit status, logs, and exact source revision.
+* **Sequence reconstruction:** compare reconstructed CDS records with matching-assembly reference records, preserve unmatched records, and report exact sequence concordance separately from frame, stop-codon, translation, and crosswalk flags.
+* **Family concordance:** compare predictions against a versioned external reference, specify sampling and mapping rules, and distinguish computational group-membership disagreement from experimentally verified error.
+* **Performance:** report workload composition, replicate count, cores, host model, cache state, timer boundaries, and resource-sampling method.
 
-### Sequence and annotation checks
+For the fixed Arabidopsis–rice example, the full workflow completed 2,456/2,456 scheduled steps. The OrthoDB v11 reference (Kuznetsov et al., 2023) pilot evaluated 20 qualifying groups selected lexicographically after 26 of 8,559 candidates had been checked; six checked groups were excluded for incomplete or non-unique mappings and 8,533 candidates were not examined. The pilot produced 37 true-positive, 32 additional-prediction, and 4 false-negative membership calls (micro precision 0.536, recall 0.902, F1 0.673; macro F1 0.698). The 32 additional calls occurred across 15 of the 20 groups. They were defined as predicted accessions absent from the corresponding frozen OrthoDB group. They have not been classified as paralogs, isoforms, or database-granularity mismatches, and should not be described as confirmed biological false positives.
 
-All 48,261 Arabidopsis predictions and all 42,575 rice predictions received unique one-to-one NCBI CDS mappings (90,836/90,836; 100% prediction-side mapping coverage). Exact nucleotide matches were 48,260/48,261 for Arabidopsis (99.9979%) and 42,575/42,575 for rice (100%); aggregate exact matches were 90,835/90,836 (99.9989%). Nine NCBI reference CDS records did not map back to a prediction (four Arabidopsis and five rice), giving 90,836/90,845 (99.9901%) reference-side coverage. No prediction records were unmapped or ambiguously mapped, and no transcript-to-gene relationship mismatches or missing gene/RNA records were recorded by the comparator.
+The CDS comparison uniquely mapped 90,836 reconstructed predictions to matching-assembly NCBI CDS records; 90,835 were exact nucleotide matches (99.9989%). The one same-length Arabidopsis exception is chloroplast *rps12* protein NP_051037.1 on NC_000932.1. Its 372-nt reconstructed sequence is a circular rotation of the NCBI record, consistent with the trans-spliced multi-part GFF3 model and the order of its joined segments. It is therefore a model-order/join-boundary exception, not evidence of a single nucleotide substitution.
 
-Separate diagnostic flags included 42 CDS lengths not divisible by three (35 Arabidopsis, seven rice), 152 CDS records containing an internal stop codon (37 and 115), and 348 translated-prediction/reference-protein mismatches (70 and 278). These exception categories may overlap and are not additional nucleotide sequence mismatches. Standard-code translation does not adjudicate organellar genetic codes, RNA editing, trans-splicing, pseudogenes, partial models, or other exceptional annotations; the flags therefore identify records for review rather than proving biological error. Crosswalk exception tables preserved 275 additional identifier/annotation relationship issues: 272 unresolved RNA FASTA links (114 Arabidopsis and 158 rice), two rice transcript-to-gene Parent relationships without a unique gene parent, and one Arabidopsis explicitly annotated noncanonical trans-splicing interval (`rna-DA397_mgp34`, GFF3 line 708,794; descending `450745..234132`, strand `?`, annotated `RNA editing, trans-splicing`). That interval was retained without coordinate normalization and used only for exact ID/Parent relationships. These relationship exceptions did not reduce the CDS prediction-side one-to-one mapping coverage.
+The 42 non-triplet CDS lengths, 152 internal-stop flags, and 348 translation mismatches are diagnostic flags, not mutually exclusive counts of confirmed errors. When records are separated by assembly contig accession, 38 non-triplet records, 147 internal-stop records, and 285 translation-mismatch records are nuclear; 4, 5, and 63 records, respectively, are organellar. The QC translation check uses the standard genetic code and does not model organellar translation tables, RNA editing, or trans-splicing. Organellar flags must therefore be interpreted separately and reviewed against the source annotation. In the rice QC, 110 internal-stop records belong to an earlier archive-specific inspection; Table 3's 115 records come from the later matching-assembly NCBI package re-evaluation. These values describe different input packages and should not be compared as if they came from one identical file set.
 
-**Table 3.** Same-assembly CDS reconstruction concordance with NCBI reference CDS records.
+The controlled benchmark completed three replicates for each of 1-, 5-, and 20-family workloads. Median timed workflow durations were 79.0, 112.7, and 192.4 min, with median sampled peak RSS of 7.66, 8.33, and 8.59 GiB. The timer covered the full downstream Snakemake workflow after raw assembly, annotation, and proteome inputs had been staged. It did not include external asset installation or staging, but did include downstream indexing and shared preparation. The small workload therefore is not a measurement of query-only compute. The available logs report individual tool timings for selected operations but do not provide a complete, additive per-rule setup-versus-family-compute breakdown. These benchmark observations are descriptive only: the hosted CPU models varied, and external-asset cache state differed between small and larger jobs.
 
-| Species | Reconstructed CDS | NCBI reference CDS | Unique prediction mappings | Exact nucleotide matches | Exact-match rate | Unmatched reference CDS | Non-triplet lengths | Internal stops | Translation/protein mismatches | Crosswalk exceptions |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| *A. thaliana* | 48,261 | 48,265 | 48,261/48,261 | 48,260 | 99.9979% | 4 | 35 | 37 | 70 | 115 |
-| *O. sativa* subsp. *japonica* | 42,575 | 42,580 | 42,575/42,575 | 42,575 | 100% | 5 | 7 | 115 | 278 | 160 |
-| Aggregate | 90,836 | 90,845 | 90,836/90,836 | 90,835 | 99.9989% | 9 | 42 | 152 | 348 | 275 |
+## Commentary
 
-All reconstructed predictions received unique one-to-one NCBI CDS mappings. The unmatched reference records are reference-side omissions, not unmapped predictions. Crosswalk exception totals comprise 272 unresolved RNA FASTA relationships, two rice gene-parent relationships without a unique parent, and one explicitly annotated Arabidopsis noncanonical RNA-editing/trans-splicing interval. The one nucleotide mismatch, frame-length flags, internal-stop flags and translation/protein mismatches can overlap and are not mutually exclusive failure categories. The detailed summaries and crosswalk exception composition are retained in [`cds_comparison_summary.tsv`](../../study/results/publication_evidence/run20/sequence/cds_comparison_summary.tsv) and [`crosswalk_exception_summary.tsv`](../../study/results/publication_evidence/run20/sequence/crosswalk_exception_summary.tsv); full per-record outputs remain in the [durable study-evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590).
+### Background Information
 
-The per-record comparison results, crosswalk exception tables, summaries, source-run manifest, and internal checksums are preserved in the [durable study-evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590); the completed [archive-inspection workflow](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51473356590) records the checksum verification, comparisons, and publication. Same-assembly NCBI comparison is a reconstruction/annotation consistency check, not independent experimental validation or proof of biological correctness.
+REACTR was developed to consolidate common comparative-genomics stages into one configurable workflow. Snakemake expresses dependencies and execution order, while Conda environments separate tool dependencies. The workflow's modularity allows a user to enable only the analyses required by a project, but optional tools and data resources introduce extra installation, licensing, and interpretation requirements.
 
-### Runtime and resource use
-All nine predeclared benchmark replicates succeeded (three per workload), and every replicate completed every scheduled Snakemake step. The workload sets contained 1, 5, and 20 families (417, 1,486, and 9,179 query residues). Table 4 reports medians and observed min–max ranges across three replicates; sampled RSS is converted from MiB to GiB and disk sizes from bytes to decimal GB.
+The worked example is a fixed-assembly demonstration, not a benchmark of biological truth. OrthoDB membership is an independently curated computational reference, but this evaluation used a small deterministic subset and only a narrow comparison. The CDS comparison uses the same assembly releases used for reconstruction and measures internal consistency against the corresponding NCBI annotation. Neither procedure replaces an independent annotation set, experimental validation, or expert review.
 
-**Table 4.** Controlled REACTR workload execution and resource measurements (three replicates per workload).
+### Critical Parameters
 
-| Workload | Families | Query residues | Replicates | Wall time, min (median; min–max) | CPU time, h (median; min–max) | Sampled peak RSS, GiB (median; min–max) | Output directory, GB (median) | Snakemake steps |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Small | 1 | 417 | 3/3 | 79.0 (67.6–79.1) | 3.51 (2.86–3.62) | 7.66 (7.42–8.56) | 0.147 | 571/571 |
-| Medium | 5 | 1,486 | 3/3 | 112.7 (112.0–164.0) | 4.66 (4.65–6.42) | 8.33 (8.16–8.55) | 0.270 | 1,226/1,226 |
-| Large | 20 | 9,179 | 3/3 | 192.4 (163.6–211.3) | 7.95 (7.09–9.02) | 8.59 (8.42–8.60) | 0.519 | 2,454/2,454 |
+**Assembly selection.** Assembly accession is a major determinant of sequence and annotation identity. Record the accession and assembly name, not only species name or taxon ID. Use the same assembly release for all files in a comparison.
 
-The median whole-work-directory footprints were 7.560, 7.685, and 7.938 GB for small, medium, and large workloads, respectively. These totals include approximately 7.411 GB of staged reference data; the output-directory measurements in Table 4 exclude that staged-input footprint. Detailed replicate values, host/cache records, and checksums are in [`benchmark-summary.tsv`](../../study/results/benchmarks/run-51492873066/benchmark-summary.tsv), [`benchmark-raw.csv`](../../study/results/benchmarks/run-51492873066/benchmark-raw.csv), and the [durable benchmark release](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-benchmarks-51492873066-1).
+**Identifier and isoform policy.** Define how gene, transcript, and protein identifiers are related. REACTR preserves isoforms by default. Comparisons against databases that represent genes, transcripts, or orthogroups differently can change apparent family membership.
 
-**Figure 2.** Timed Snakemake wall time by workload; points show medians and whiskers show the observed replicate min–max range.
-![Figure 2. Benchmark wall time](../../study/results/benchmarks/run-51492873066/plots/wall_seconds.svg)
+**Search thresholds.** Report the exact BLASTP e-value, identity, coverage, and maximum-hit settings. Relaxed search settings can increase recall and additional matches; do not present hits outside an external reference group as biological false positives without a follow-up classification.
 
-**Figure 3.** Sampled process-tree CPU time.
-![Figure 3. Benchmark CPU time](../../study/results/benchmarks/run-51492873066/plots/cpu_hours_observed.svg)
+**External reference sampling.** Predefine an adequate, reproducible sampling design. The current 20-family OrthoDB pilot was selected lexicographically and is useful only as an exploratory pilot. A publication-grade assessment requires a stratified or seeded random sample across family-size strata and a baseline such as reciprocal-best-hit BLASTP or OrthoFinder.
 
-**Figure 4.** Sampled peak aggregate resident set size.
-![Figure 4. Sampled peak RSS](../../study/results/benchmarks/run-51492873066/plots/peak_aggregate_rss_mib_sampled.svg)
+**Genetic code and organellar models.** Nuclear and organellar transcripts should not be pooled blindly for translation QC. Record translation-table selection, RNA-editing annotations, trans-splicing exceptions, and contig accessions. A standard-code stop or translation mismatch is a review flag, not an automatic exclusion.
 
-**Figure 5.** Post-run workflow output-directory footprint.
-![Figure 5. Output footprint](../../study/results/benchmarks/run-51492873066/plots/output_bytes.svg)
+**Software provenance.** Preserve the controller environment and each rule-specific Conda environment. The full-study run used NCBI Datasets CLI 18.30.1; a separate later reference-package retrieval used 18.44.1. MEME Suite 5.5.9 was specified in the annotation environment, but the historical executable version was not recorded. The full study also predates the MCScanX bounds-safety patch used by the later benchmark. These stages must remain distinguishable.
 
-**Figure 6.** Post-run whole-work-directory footprint, including staged reference inputs.
-![Figure 6. Work-directory footprint](../../study/results/benchmarks/run-51492873066/plots/work_directory_bytes.svg)
+**Performance interpretation.** Benchmark results depend on CPU, memory, cache state, workload, and which preparation steps are inside the timer. Avoid using the present hosted-runner measurements as a normalized scaling estimate.
 
-**Figure 7.** Scheduled Snakemake steps in each completed replicate.
-![Figure 7. Snakemake steps](../../study/results/benchmarks/run-51492873066/plots/scheduled_steps.svg)
+### Troubleshooting
 
-The results show increasing observed time, workflow output size, and Snakemake step count across the nested workloads. They should not be interpreted as a portable scaling curve: host CPU models were heterogeneous, the medium and large replicate ranges were nontrivial, and asset-cache restore state differed between workload groups. All setup/cache restoration occurred before the timer, and the reported timings do not include NCBI retrieval or workflow installation.
+| Problem | Possible cause | Recommended action |
+| --- | --- | --- |
+| Configuration validation fails | Missing or ambiguous assembly accession, malformed query FASTA, or unsupported parameter combination | Recheck configuration against the schema and verify every FASTA identifier is unique. |
+| Dry run reports missing inputs | Incorrect relative path, incomplete download, or output/input path mismatch | Run from the repository root, inspect the configured file paths, and verify input checksums. |
+| A rule environment fails to solve | Channel conflict, platform-specific package availability, or changed package metadata | Preserve the solver output, check the environment YAML at the selected commit, and retry in a clean environment without modifying biological parameters. |
+| Workflow exits with a missing output | A prior rule failed, an optional executable/database is absent, or a downstream file contract is unmet | Inspect the first failed rule and its stderr log; do not treat the missing output as a no-hit result. |
+| Crosswalk is incomplete or ambiguous | Annotation versions, identifier versions, multi-parent features, or unresolved RNA/protein links | Keep an exception table and review source GFF3 relationships. Avoid gene-symbol or substring-based fuzzy matching. |
+| Internal stops or translation mismatches appear | Partial models, organellar genetic codes, RNA editing, trans-splicing, pseudogenes, or annotation conventions | Stratify by contig accession and annotation exceptions; inspect records individually before changing the model. |
+| Benchmark time is unusually high | Shared assembly preparation, database indexing, memory pressure, host variation, or cache miss | Record the runner and cache state; use per-rule timing and a fixed host before comparing workloads. |
 
-## Discussion
+### Time Considerations
 
-The full run demonstrates that the pinned REACTR workflow can execute the defined Arabidopsis-base / rice-target pilot on real, checksum-pinned inputs. The CDS evaluation shows high same-assembly sequence concordance for the reconstructed records: 90,835 of 90,836 unique prediction-to-reference mappings were exact, with all predicted records mapped and nine reference records left unmatched. This is evidence of reconstruction consistency for these two fixed assemblies, not an independent test of biological truth. The one same-length Arabidopsis mismatch and the separate frame, stop-codon, translation, and crosswalk flags prevent describing the comparison as universally exact. The OrthoDB evaluation is a distinct computational reference comparison: its modest precision, small lexically selected sample, incomplete candidate search, and retained reference mapping exceptions limit generalization. Neither analysis should be framed as an estimate of genome-wide biological accuracy.
+Installation time depends on whether Conda environments and large external assets are already available. Initial environment creation, Pfam download/indexing, and MCScanX compilation can be substantial and are not included in the controlled workflow benchmark. Analysis time depends on assembly size, enabled modules, query-family size, and resource allocation. The archived 1-, 5-, and 20-family benchmark medians are 79.0, 112.7, and 192.4 min, respectively, under the specific hosted-runner conditions described above. Users should conduct a pilot on their own infrastructure and record preparation, rule, and overall wall times separately.
 
-Several limitations constrain biological interpretation. OrthoDB membership is an independent computational reference, not experimental ground truth; the pilot is lexically selected and not representative by design. The gene-model QC counts are heuristic flags and exclusions, not a complete measure of annotation error; they do not adjudicate alternative starts, partial models, organellar codes, or all transcript-specific exceptions. Same-assembly NCBI CDS comparison checks consistency with the public annotation for the same assembly, not independent biological truth. Identifier crosswalk coverage and annotation structure affect the measurable subset. Translation checks use the standard genetic code unless exceptions are separately stratified. The offline validation profile does not exercise every external executable or production path. The completed benchmark provides empirical resource observations for the three predeclared workload sizes, but it does not establish hardware-controlled scaling: GitHub-hosted CPU models varied between replicates, and external-asset cache hits differed by workload (with all cache installation outside the timed interval). The small pilot family set is lexicographically selected, and sampled CPU/RSS plus post-run disk measurement have the limitations described above. Optional analyses depend on external tools and databases and may have separate licensing or provisioning requirements.
+## Data Availability
 
-No independent reviewer audit or third-party reproduction was performed; the maintainer elected to proceed without one. This limits the level of external scrutiny and should be considered when assessing the evidence. No wet-lab experiments are reported or implied. Predicted gene functions, homology assignments, synteny relationships, evolutionary estimates, and experimental-design candidates remain computational outputs requiring domain-specific interpretation and, where appropriate, independent experimental follow-up.
+REACTR source code, configuration, workflow definitions, and compact evidence files are available in the public repository: https://github.com/natlee-the-anteel/reactrv1.0. The full study archive is available at https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1. The OrthoDB raw-response archive is available at https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-v11-raw-51658154662-1. The OrthoDB evaluation archive is available at https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-evaluation-51241420309-1-51470064884. The CDS evaluation archive is available at https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590. The benchmark archive is available at https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-benchmarks-51492873066-1. SHA-256 values and the source-to-artifact mapping are documented in the repository's supplementary provenance files.
 
-## Conclusions
+The repository's CITATION.cff lists DOI 10.5281/zenodo.18306541. The DOI's current record metadata and its relationship to the exact source revision and GitHub evidence archives have not yet been verified; it is not presented here as the verified archive for these outputs.
 
-REACTR provides a configurable, provenance-aware workflow for comparative gene-family analysis. The frozen Arabidopsis–rice case study demonstrates execution on real versioned inputs and supplies separate evidence for CDS reconstruction consistency, OrthoDB pilot concordance, and descriptive resource use. These evidence types have different scopes: none establishes experimental validation or general biological accuracy. The reported measurements and exceptions are preserved in machine-readable form so that the analyses can be inspected and reproduced.
+## Generative AI Disclosure
 
-## Data and software availability
+OpenAI ChatGPT (GPT-6; OpenAI) was used during manuscript preparation to organize and edit prose, inspect repository files and archived study evidence, and assist with drafting methods and interpretation text. Its use informed the presentation of several evidence qualifications, including the separation of run-stage software versions, organellar QC categories, and benchmark limitations; it did not generate or alter the underlying sequence data or computational study outputs. The author remains responsible for the submitted content. All technical claims, calculations, references, and AI-assisted text must be reviewed, corrected where necessary, and verified by the author before submission; that final author verification is not represented as complete in this draft.
 
-The source repository is [natlee-the-anteel/reactrv1.0](https://github.com/natlee-the-anteel/reactrv1.0). Its `CITATION.cff` lists [Zenodo DOI 10.5281/zenodo.18306541](https://doi.org/10.5281/zenodo.18306541); the maintainer confirms that the DOI resolver works. The live Zenodo metadata, DOI type (concept or version), archived source revision, file inventory, checksums and license have not been inspected in this work, so the DOI is not used here as proof that the exact workflow/results archives described below are deposited there.
+## Literature Cited
 
-The full two-species workflow is preserved in [Actions run #51241420309](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51241420309) and the [durable study archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1). The frozen NCBI assembly metadata/checksum manifests and OrthoDB v11 pilot provenance/reference tables are committed in the repository. The corrected target-side gene-model QC summary and the full report/input hashes are linked from [PR #113](https://github.com/natlee-the-anteel/reactrv1.0/pull/113) and the OrthoDB evaluation archive.
+Bailey, T. L., Boden, M., Buske, F. A., Frith, M., Grant, C. E., Clementi, L., Ren, J., Li, W. W., & Noble, W. S. (2009). MEME SUITE: Tools for motif discovery and searching. *Nucleic Acids Research, 37*(Web Server issue), W202–W208. https://doi.org/10.1093/nar/gkp335
 
-The full CDS per-record reports, crosswalk exceptions, aggregate summary and checksums are in the [durable study-evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590). The OrthoDB pilot evaluation is preserved in the [durable evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-evaluation-51241420309-1-51470064884). The nine controlled benchmark records, logs, workload/configuration snapshots, environment exports, stage manifest, generated summary tables and SVG figures are preserved in the [durable benchmark release](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-benchmarks-51492873066-1); the compact summary, raw CSV, per-record/artifact checksum manifest and plots are committed under `study/results/benchmarks/run-51492873066/`. Compact assembly, CDS comparison, crosswalk-exception and OrthoDB per-group evidence tables plus the per-family F1 figure are committed under `study/results/publication_evidence/run20/`.
+Buchfink, B., Reuter, K., & Drost, H.-G. (2021). Sensitive protein alignments at tree-of-life scale using DIAMOND. *Nature Methods, 18*, 366–368. https://doi.org/10.1038/s41592-021-01101-x
 
-A source-linked evidence inventory is maintained in `docs/manuscript/generated/`. It maps each benchmark replicate to its original Actions artifact and checksums, records the exact quick-validation report provenance, and links the OrthoDB and CDS summary inputs to their committed source blobs. The inventory is an audit/navigation aid; it does not replace the raw archives or imply independent biological validation.
+Camacho, C., Coulouris, G., Avagyan, V., Ma, N., Papadopoulos, J., Bealer, K., & Madden, T. L. (2009). BLAST+: Architecture and applications. *BMC Bioinformatics, 10*, 421. https://doi.org/10.1186/1471-2105-10-421
 
-An immutable container digest for the final release commit and a complete third-party license/attribution audit remain outstanding. The maintainer has elected not to commission an independent audit; no independent audit or independent reproduction report exists. No wet-lab or experimental functional validation is claimed. The target journal has not been selected; this manuscript is a journal-neutral research-article draft.
+Cock, P. J. A., Antao, T., Chang, J. T., Chapman, B. A., Cox, C. J., Dalke, A., Friedberg, I., Hamelryck, T., Kauff, F., Wilczynski, B., & de Hoon, M. J. L. (2009). Biopython: Freely available Python tools for computational molecular biology and bioinformatics. *Bioinformatics, 25*(11), 1422–1423. https://doi.org/10.1093/bioinformatics/btp163
 
+Edgar, R. C. (2022). MUSCLE5: High-accuracy alignment ensembles enable unbiased assessments of sequence homology and phylogeny. *Nature Communications, 13*, 6968. https://doi.org/10.1038/s41467-022-34630-w
 
-## Author declarations
+Eddy, S. R. (2011). Accelerated profile HMM searches. *PLoS Computational Biology, 7*(10), e1002195. https://doi.org/10.1371/journal.pcbi.1002195
 
-### Author contributions
-[To be completed by the author(s).]
+Köster, J., & Rahmann, S. (2012). Snakemake—A scalable bioinformatics workflow engine. *Bioinformatics, 28*(19), 2520–2522. https://doi.org/10.1093/bioinformatics/bts480
 
-### Funding
-[State funding sources or declare that no specific funding was received.]
+Kuznetsov, D., Tegenfeldt, F., Manni, M., Seppey, M., Berkeley, M., Kriventseva, E. V., & Zdobnov, E. M. (2023). OrthoDB v11: Annotation of orthologs in the widest sampling of organismal diversity. *Nucleic Acids Research, 51*(D1), D445–D451. https://doi.org/10.1093/nar/gkac998
 
-### Competing interests
-[To be completed by the author(s).]
+Li, H., Handsaker, B., Wysoker, A., Fennell, T., Ruan, J., Homer, N., Marth, G., Abecasis, G., & Durbin, R. (2009). The Sequence Alignment/Map format and SAMtools. *Bioinformatics, 25*(16), 2078–2079. https://doi.org/10.1093/bioinformatics/btp352
 
-### Acknowledgements
-[To be completed by the author(s).]
+McKenna, A., & Shendure, J. (2018). FlashFry: A fast and flexible tool for large-scale CRISPR target design. *BMC Biology, 16*, 74. https://doi.org/10.1186/s12915-018-0545-0
 
-### Generative AI assistance
-This working draft was prepared with assistance from ChatGPT at the maintainer's request. The author(s) must review, revise, and take responsibility for the final manuscript, and disclose AI assistance according to the selected journal's current policy.
+Mistry, J., Chuguransky, S., Williams, L., Qureshi, M., Salazar, G. A., Sonnhammer, E. L. L., Tosatto, S. C. E., Paladin, L., Raj, S., Richardson, L. J., Finn, R. D., & Bateman, A. (2021). Pfam: The protein families database in 2021. *Nucleic Acids Research, 49*(D1), D412–D419. https://doi.org/10.1093/nar/gkaa913
 
-## References
+Mölder, F., Jablonski, K. P., Letcher, B., Hall, M. B., van Dyken, P. C., Tomkins-Tinch, C. H., Sochat, V., Forster, J., Vieira, F. G., Meesters, C., Lee, S., Twardziok, S. O., Kanitz, A., VanCampen, J., Malladi, V., Wilm, A., Holtgrewe, M., Rahmann, S., Nahnsen, S., & Köster, J. (2025). Sustainable data analysis with Snakemake. *F1000Research, 10*, 33. https://doi.org/10.12688/f1000research.29032.3
 
-1. Kuznetsov D, et al. OrthoDB v11: annotation of orthologs in the widest sampling of species. *Nucleic Acids Research*. 2023;51(D1):D445–D451. doi:10.1093/nar/gkac996.
-2. Köster J, Rahmann S. Snakemake—a scalable bioinformatics workflow engine. *Bioinformatics*. 2012;28(19):2520–2522. doi:10.1093/bioinformatics/bts480.
-3. Mölder F, Jablonski KP, Letcher B, et al. Sustainable data analysis with Snakemake [version 3; peer review: 2 approved]. *F1000Research*. 2025;10:33. doi:10.12688/f1000research.29032.3.
-4. O'Leary NA, Cox E, Holmes JB, et al. Exploring and retrieving sequence and metadata for species across the tree of life with NCBI Datasets. *Scientific Data*. 2024;11:732. doi:10.1038/s41597-024-03571-y.
-5. Camacho C, Coulouris G, Avagyan V, et al. BLAST+: architecture and applications. *BMC Bioinformatics*. 2009;10:421. doi:10.1186/1471-2105-10-421.
-6. Buchfink B, Reuter K, Drost HG. Sensitive protein alignments at tree-of-life scale using DIAMOND. *Nature Methods*. 2021;18:366–368. doi:10.1038/s41592-021-01101-x.
-7. Eddy SR. Accelerated Profile HMM Searches. *PLoS Computational Biology*. 2011;7(10):e1002195. doi:10.1371/journal.pcbi.1002195.
-8. Mistry J, Chuguransky S, Williams L, et al. Pfam: The protein families database in 2021. *Nucleic Acids Research*. 2021;49(D1):D412–D419. doi:10.1093/nar/gkaa913.
-9. Edgar RC. Muscle5: High-accuracy alignment ensembles enable unbiased assessments of sequence homology and phylogeny. *Nature Communications*. 2022;13:6968. doi:10.1038/s41467-022-34630-w.
-10. Wong TKF, Ly-Trong N, Ren H, et al. IQ-TREE 3: phylogenomic inference software using complex evolutionary models. *Molecular Biology and Evolution*. 2026;43(5):msag117. doi:10.1093/molbev/msag117.
-11. Wang Y, Tang H, DeBarry JD, et al. MCScanX: a toolkit for detection and evolutionary analysis of gene synteny and collinearity. *Nucleic Acids Research*. 2012;40(7):e49. doi:10.1093/nar/gkr1293.
-12. McKenna A, Shendure J. FlashFry: a fast and flexible tool for large-scale CRISPR target design. *BMC Biology*. 2018;16:74. doi:10.1186/s12915-018-0545-0.
-13. Bailey TL, Boden M, Buske FA, et al. MEME SUITE: tools for motif discovery and searching. *Nucleic Acids Research*. 2009;37(Web Server issue):W202–W208. doi:10.1093/nar/gkp335.
-14. Wang D, Zhang Y, Zhang Z, Zhu J, Yu J. KaKs_Calculator 2.0: a toolkit incorporating gamma-series methods and sliding window strategies. *Genomics, Proteomics & Bioinformatics*. 2010;8(1):77–80. doi:10.1016/S1672-0229(10)60008-3.
-15. Rice P, Longden I, Bleasby A. EMBOSS: the European Molecular Biology Open Software Suite. *Trends in Genetics*. 2000;16(6):276–277. doi:10.1016/S0168-9525(00)02024-2.
-16. Cock PJA, Antao T, Chang JT, et al. Biopython: freely available Python tools for computational molecular biology and bioinformatics. *Bioinformatics*. 2009;25(11):1422–1423. doi:10.1093/bioinformatics/btp163.
-17. Li H, Handsaker B, Wysoker A, et al. The Sequence Alignment/Map format and SAMtools. *Bioinformatics*. 2009;25(16):2078–2079. doi:10.1093/bioinformatics/btp352.
+O'Leary, N. A., Cox, E., Holmes, J. B., Anderson, W. R., Falk, R., Hem, V., Tsuchiya, M. T. N., Schuler, G. D., Zhang, X., Torcivia, J., Ketter, A., Breen, L., Cothran, J., Bajwa, H., Tinne, J., Meric, P. A., Hlavina, W., & Schneider, V. A. (2024). Exploring and retrieving sequence and metadata for species across the tree of life with NCBI Datasets. *Scientific Data, 11*, 732. https://doi.org/10.1038/s41597-024-03571-y
+
+Rice, P., Longden, I., & Bleasby, A. (2000). EMBOSS: The European Molecular Biology Open Software Suite. *Trends in Genetics, 16*(6), 276–277. https://doi.org/10.1016/S0168-9525(00)02024-2
+
+Wang, D., Zhang, Y., Zhang, Z., Zhu, J., & Yu, J. (2010). KaKs_Calculator 2.0: A toolkit incorporating gamma-series methods and sliding window strategies. *Genomics, Proteomics & Bioinformatics, 8*(1), 77–80. https://doi.org/10.1016/S1672-0229(10)60008-3
+
+Wang, Y., Tang, H., DeBarry, J. D., Tan, X., Li, J., Wang, X., Lee, T.-h., Jin, H., Marler, B., Guo, H., Kissinger, J. C., & Paterson, A. H. (2012). MCScanX: A toolkit for detection and evolutionary analysis of gene synteny and collinearity. *Nucleic Acids Research, 40*(7), e49. https://doi.org/10.1093/nar/gkr1293
+
+Wong, T. K. F., Ly-Trong, N., Ren, H., Demotte, P., Baños, H., Roger, A. J., Susko, E., Bielow, C., De Maio, N., Goldman, N., Hahn, M. W., Dos Reis, M., Vinh, L. S., Huttley, G., Lanfear, R., & Minh, B. Q. (2026). IQ-TREE 3: Phylogenomic inference software using complex evolutionary models. *Molecular Biology and Evolution, 43*(5), msag117. https://doi.org/10.1093/molbev/msag117

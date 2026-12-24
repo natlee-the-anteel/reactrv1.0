@@ -1,41 +1,53 @@
-# Software, database and version inventory
+# Software and environment inventory
 
-**Historical full-study run:** [workflow #51241420309](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51241420309), source commit `1e9e0d17b9a357dac9a4b14425139aa04ea67a1a`. The full-study archive contains a `run_manifest.json`, execution logs and the recorded run directory. It does **not** contain a complete Conda package export for every rule environment. This inventory therefore distinguishes versions observed in the run from dependency/external-asset pins; do not present all rows as runtime-observed.
+This inventory distinguishes versions observed in the historical study environment from versions declared in repository environment files and from assets built or downloaded by the installer. A declared pin is not evidence that an executable of that version ran in a historical workflow.
 
-| Component | Version / identifier | Evidence location | Evidence class | Citation / notes |
-| --- | --- | --- | --- | --- |
-| Python | 3.12.10 | `run_manifest.json` | Observed runtime | Controller Python version. |
-| Snakemake | 8.25.5 | `run_manifest.json` | Observed runtime | Köster & Rahmann (2012); Mölder et al. (2025). |
-| NCBI Datasets CLI | 18.30.1 | `run_manifest.json` environment | Observed runtime for original full-study run | Conflicts with the version in the dataset specification and later validation downloader; see discrepancy below. |
-| NCBI Datasets CLI | 18.44.1 | `study/manifests/datasets.yaml`; later archive-inspection `sequence/ncbi-reference-inputs/ncbi-reference-inputs.json` | Declared dataset-manifest version / observed later validation-download version | Do not attribute this version unambiguously to the original full-study run. O'Leary et al. (2024). |
-| HMMER | 3.4 | Full-study stdout executable banner | Observed executable banner | Eddy (2011). |
-| DIAMOND | 2.1.12.166 | Full-study stderr executable banner | Observed executable banner | Buchfink et al. (2021). |
-| Biopython | 1.85 | `workflow/envs/controller.yaml` | Dependency pin | Cock et al. (2009); package resolution was not captured in the run manifest. |
-| BLAST+ | 2.16.0 | `workflow/envs/controller.yaml` | Dependency pin | Camacho et al. (2009); do not infer an unlogged executable banner. |
-| MUSCLE | 5.3 | `workflow/envs/controller.yaml` | Dependency pin | Edgar (2022). |
-| IQ-TREE | 3.0.1 | `workflow/envs/controller.yaml` | Dependency pin | Wong et al. (2026). |
-| EMBOSS | 6.6.0 | `workflow/envs/controller.yaml` | Dependency pin | Rice et al. (2000). |
-| SAMtools | 1.22 | `workflow/envs/sequence.yaml` | Dependency pin | Li et al. (2009); confirm exact environment resolution before claiming runtime-observed. |
-| KaKs_Calculator | 2.0.1 | `workflow/envs/phylogeny.yaml` | Dependency pin | Wang et al. (2010); confirm exact environment resolution before claiming runtime-observed. |
-| Pfam | 39.0 | `scripts/setup.sh` pinned database release | Database release pin | Mistry et al. (2021); database release is distinct from HMMER. |
-| FlashFry | 1.15 | Immutable release URL in setup script | External-tool release pin | McKenna & Shendure (2018); verify exact license/redistribution terms. |
-| MCScanX | Upstream commit `80282092163088f1315e5bc9d45707771f30287d` | Setup script pin | Upstream source pin | Wang et al. (2012). The additional REACTR patch `dag-score-vector-bounds-v1` was added in PR #121 after full-study run #20; it applies to the later controlled benchmark run, not the historical run-20 execution. |
-| MEME Suite | 5.5.9 declared in `workflow/envs/annotation.yaml`; exact historical run executable not captured | Environment pin is present, but the archived full-study run manifest does not capture an executable banner or full resolved package export | Declared pin; not independently observed runtime | Bailey et al. (2009); retain 5.5.9 as a declaration only, not a verified historical executable version. |
+## Historical study run
 
-## NCBI Datasets CLI discrepancy
+| Component | Version / identifier | Evidence class | Interpretation |
+| --- | --- | --- | --- |
+| Python | 3.12.10 | Observed controller runtime | Recorded in the full-study run manifest and version output. |
+| Snakemake | 8.25.5 | Observed controller runtime | Recorded in the full-study run manifest and version output. |
+| NCBI Datasets CLI | 18.30.1 | Observed full-study controller runtime | The full-study manifest and installed package log identify this version. |
+| HMMER | 3.4 | Observed executable banner | Captured in full-study workflow output. |
+| DIAMOND | 2.1.12.166 | Observed executable banner | Captured in full-study workflow output. |
+| MEME Suite | 5.5.9 | Declared rule-environment pin only | Present in workflow/envs/annotation.yaml. The historical full-study archive does not record a runtime meme -version banner or a separate rule-environment lock proving the resolved executable. |
+| BLAST+ | 2.16.0 | Declared environment pin | Present in controller environment configuration; do not claim every BLAST executable's historical patch version without an observed version record. |
+| Biopython | 1.85 | Declared environment pin | Present in controller environment configuration. |
+| MUSCLE | 5.3 | Declared environment pin | Present in controller environment configuration. |
+| IQ-TREE | 3.0.1 | Declared environment pin | Present in controller environment configuration. |
+| EMBOSS | 6.6.0 | Declared environment pin | Present in annotation environment configuration. |
+| SAMtools | 1.22 | Declared environment pin | Present in sequence environment configuration. |
+| KaKs_Calculator | 2.0.1 | Declared environment pin | Present in phylogeny environment configuration. |
+| Pfam | 39.0 | Pinned database release | Installer retrieves Pfam 39.0 and validates the compressed archive using the release checksum manifest. |
+| FlashFry | 1.15 | Pinned external release | Installer uses the versioned release URL. |
+| MCScanX upstream | Commit 80282092163088f1315e5bc9d45707771f30287d | Pinned source revision | The original full study used the unpatched upstream build. |
+| REACTR MCScanX patch | dag-score-vector-bounds-v1 | Added after the full study | The later controlled benchmark used the pinned upstream source with this REACTR patch. |
 
-Three separate records must not be conflated:
+## NCBI Datasets CLI: distinguish execution stages
 
-1. The original full-study run manifest reports `datasets version: 18.30.1`.
-2. The checked-in `study/manifests/datasets.yaml` declares `datasets version: 18.44.1`.
-3. The later archive-inspection/reference-validation package manifest `sequence/ncbi-reference-inputs/ncbi-reference-inputs.json` records `datasets version: 18.44.1` for that separate validation download.
+The original full-study workflow used NCBI Datasets CLI 18.30.1. The checked-in dataset specification lists 18.44.1, and a later archive-inspection/reference-package retrieval also records 18.44.1. These records refer to different stages. Do not write that the original full-study workflow used 18.44.1; the run manifest and install log support 18.30.1 for that workflow. The later retrieval version should be retained as provenance for that separate operation.
 
-The archived full-run stdout also notes that 18.44.1 was available as a newer client, which is consistent with but does not override the 18.30.1 run-manifest observation. The assembly accessions and per-file checksums are versioned and were validated against the frozen manifest, but the CLI-version provenance for the original workflow run remains inconsistent. Resolve this discrepancy before claiming a single NCBI Datasets CLI version for the run.
+## What the historical environment archive contains
 
-## Benchmark-only MCScanX patch
+The full-study Actions workflow recorded:
 
-The controlled benchmark run #51492873066 uses the post-study repository commit that includes PR #121's MCScanX vector-bounds patch. The patch retains the pinned upstream commit and changes only a stale C++ vector bound; the original run #20 used the pre-patch software state. Keep these histories separate in the manuscript.
+- A controller Conda environment YAML export created with conda env export --name reactr --no-builds.
+- An explicit controller package list created with conda list --name reactr --explicit.
+- Python, Snakemake, and Datasets CLI version output files.
+- A Python pip-freeze output recorded by the study runner at execution start.
+- Run logs, runner information, work directory, input/output inventory, and checksums.
 
-## License and release checks
+The original workflow captured its controller Conda YAML and explicit package list before installing the pinned pytest and ruff validation packages. The execution runner separately recorded pip freeze after those dependencies were installed. The historical archive therefore contains the principal controller package inventory across two records, but not one final post-install Conda export. The controller records also do not lock the many separate Snakemake rule environments. The rule environments were created by Snakemake under its environment cache but were not individually exported in the historical archive. Software versions that are only pinned in workflow/envs/*.yaml must therefore remain classified as configured dependencies rather than observed runtime versions.
 
-This is a citation/version inventory, not a completed license audit. Verify redistribution and attribution obligations for each executable, database and external asset against exact license files and release contents. In particular, keep Pfam database terms distinct from HMMER software terms and review FlashFry, MCScanX, KaKs_Calculator, EMBOSS, NCBI Datasets and OrthoDB. Preserve the full license/NOTICE bundle in the immutable software release.
+## Prospective environment capture
+
+The full-study archival workflow is being updated to export the final controller environment after validation packages are installed, include both Conda and pip package inventories, export each resolved Snakemake rule environment in both readable and explicit package-list form, preserve its resolved package list, and capture the MEME executable version from the environment containing it. These are prospective safeguards. They do not reconstruct missing historical evidence for the already completed full-study run. For a new run, inspect the resulting per-rule environment directory inside the durable archive and confirm that all expected rule environments and executable-version records are present before claiming complete environment provenance.
+
+## Benchmark build distinction
+
+The controlled benchmark used repository commit c270ec0dc9923c104bb9ebb516c0866c1867ffc3. It includes the REACTR MCScanX bounds-safety patch dag-score-vector-bounds-v1 applied to upstream MCScanX commit 80282092163088f1315e5bc9d45707771f30287d. The full study was executed from the earlier source commit 1e9e0d17b9a357dac9a4b14425139aa04ea67a1a before this patch. Treat these as two related but distinct software states.
+
+## Release checks still required
+
+The inventory does not constitute a complete software bill of materials or a license audit. Before release, record the exact final OCI/Apptainer image digest(s), archive per-rule Conda lockfiles, verify the resolved MEME version, and review license and attribution terms for every enabled executable, database, and redistributed external asset. Also verify that the source revision and files associated with the Zenodo DOI match the intended release.

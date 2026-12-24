@@ -1,0 +1,45 @@
+# Author information and declarations to complete
+
+This file keeps author-supplied statements out of the scientific protocol until they are confirmed. Do not replace the prompts below with invented affiliations, funding statements, contribution roles, conflicts, or acknowledgements.
+
+## Title-page information
+
+- Full author name(s): Nathan Lee is listed in CITATION.cff; confirm the display name and whether additional authors meet the journal's authorship criteria.
+- Institutional affiliation(s) where the work was conducted: **author input required**.
+- Corresponding author: **author input required**.
+- Corresponding-author mailing address: **author input required**.
+- Telephone: **author input required**.
+- Email: **author input required**.
+- ORCID: optional but encouraged by the journal; **author input required if supplied**.
+
+## CRediT author contributions
+
+Current Protocols mandates CRediT contribution roles. Confirm which roles apply to each listed author in the submission system and provide an accurate contribution statement. Do not infer contributions solely from commit history or automated tool activity.
+
+Possible CRediT roles include Conceptualization, Data curation, Formal analysis, Funding acquisition, Investigation, Methodology, Project administration, Resources, Software, Supervision, Validation, Visualization, Writing – original draft, and Writing – review & editing.
+
+## Funding
+
+Confirm all sources of financial support and correct funder names. If there was no specific funding, the author must confirm that a no-funding statement is accurate.
+
+## Competing interests
+
+Disclose any financial or personal relationships that could reasonably be perceived to influence the work. If no competing interests exist, the author must confirm a no-conflict statement. State the role of any sponsor in protocol design and in data collection, analysis, or interpretation; state when a sponsor had no such role.
+
+## Acknowledgements
+
+Acknowledgements are optional. Add only confirmed non-author contributions and permissions. If there are no acknowledgements, omit the section rather than leave a placeholder.
+
+## Generative AI disclosure
+
+Wiley's current AI guidance asks authors to identify the tool and version, location and purpose of use, whether it affected key arguments or conclusions, and the human process used to review and verify the output. Authors remain responsible for accuracy and references; AI tools cannot be listed as authors.
+
+The current manuscript contains this draft statement:
+
+> OpenAI ChatGPT (GPT-6; OpenAI) was used during manuscript preparation to organize and edit prose, inspect repository files and archived study evidence, and assist with drafting methods and interpretation text. Its use informed the presentation of several evidence qualifications, including the separation of run-stage software versions, organellar QC categories, and benchmark limitations; it did not generate or alter the underlying sequence data or computational study outputs. The author remains responsible for the submitted content. All technical claims, calculations, references, and AI-assisted text must be reviewed, corrected where necessary, and verified by the author before submission; that final author verification is not represented as complete in this draft.
+
+The author must complete the human review described above before submission and update the statement if the actual use or validation process differs. Do not state that references, claims, or analyses have already been fully verified until the author has performed and documented that review. The journal's current submission instructions and Wiley's policy should be checked again at submission.
+
+## Author approval
+
+Before submission, each author must read and approve the final version and agree to be accountable for their contribution. The corresponding author must confirm that the manuscript is not under consideration elsewhere and that permissions for any third-party material have been obtained.

@@ -1,54 +1,60 @@
-# Evidence status and publication claims
+# Evidence status for the Current Protocols Basic Protocol draft
 
-**Snapshot:** This package is based on full-study run #51241420309 (source commit `1e9e0d17b9a357dac9a4b14425139aa04ea67a1a`), the frozen OrthoDB v11 pilot and evaluations, the two-species CDS/NCBI comparison, corrected target-side gene-model QC, and controlled benchmark run #51492873066. It is a journal-neutral research-article draft; no venue has been selected.
+**Snapshot:** Evidence reviewed against the repository state and archived study, evaluation, and benchmark artifacts available on 2026-12-24. The manuscript is a Basic Protocol draft, not a claim of submission readiness.
 
-## Evidence inventory
+## Evidence and permitted interpretation
 
-| Area | Verified state | Permitted interpretation |
+| Area | Verified evidence | Permitted interpretation and limitation |
 | --- | --- | --- |
-| Frozen study inputs | Arabidopsis base/reference GCF_000001735.4 and rice target GCF_001433935.1, with versioned package/checksum manifests. | Exact two-assembly case study; do not imply assembly-independent generality. |
-| Full workflow execution | Run #51241420309 completed 2,456/2,456 Snakemake steps from source commit `1e9e0d17b9a357dac9a4b14425139aa04ea67a1a`. | Successful execution on the pinned inputs, not biological correctness. |
-| OrthoDB v11 pilot | 20 qualifying groups from 26 examined candidates; six exclusions; 8,533 of 8,559 candidates unexamined; 69/69 unique rice-side predictions mapped; TP=37, FP=32, FN=4; micro P=0.536, R=0.902, F1=0.673; macro F1=0.698; nine reference mapping exceptions. The provenance manifest records 61 raw API response payloads with individual byte counts/SHA-256; source artifact #17481835466 is retained from original freeze run #50894982008 (outer ZIP SHA-256 `5304f0268392705907b76d55ac88ec448140934ce64ad2a1b5a7a62a24830400`). Permanent raw-response Release `reactr-orthodb-v11-raw-51658154662-1` is published; workflow #51658154662 verified 61/61 exact payload matches. The `.tar.zst` SHA-256 is `1cf7635a889aef11d6e890183a958921fbf7032267d6a8f1424082e78abc17cd`. | Concordance with a deterministic lexicographic pilot subset, not exhaustive/random orthology evidence or biological ground truth. |
-| CDS/NCBI consistency | 90,836/90,836 predictions mapped uniquely; 90,835/90,836 exact nucleotide matches (99.9989%); nine reference records unmatched; 275 crosswalk relationship exceptions. | Same-assembly reconstruction consistency, not independent experimental validation. Frame, internal-stop and translation flags are diagnostics and may overlap. |
-| Gene-model QC | 466,897 GFF3 features, four exon-geometry flags, 42,575 CDS records; heuristic CDS flags/exclusions preserved with input/report hashes. | QC indicators for review, not confirmed biological errors or general annotation accuracy. |
-| Controlled benchmark | Run #51492873066: 9/9 successful, three replicates each for 1/5/20 families, four cores, all scheduled steps complete. Median wall times 79.0/112.7/192.4 min; CPU 3.51/4.66/7.95 h; sampled peak RSS 7.66/8.33/8.59 GiB; output 0.147/0.270/0.519 GB. | Descriptive measurements on heterogeneous hosted runners. CPU models varied; external-assets cache missed for small jobs and hit for medium/large. No hardware-normalized or universal scaling claim. |
-| Container build | Fast validation, Linux/macOS install and container smoke tests passed on PR revisions. | No immutable image digest has been recorded for the final release commit. |
-| Software versions | Observed Python 3.12.10, Snakemake 8.25.5, HMMER 3.4 and DIAMOND 2.1.12.166. Original run manifest reports Datasets CLI 18.30.1; dataset specification and later reference downloader report 18.44.1. | Preserve the unresolved Datasets CLI provenance discrepancy; exact MEME Suite executable version was not captured. Do not infer unlogged versions from dependency pins. |
-| Citation archive | `CITATION.cff` lists DOI `10.5281/zenodo.18306541`; the maintainer confirms the DOI resolver works. | DOI resolution is confirmed by the maintainer. Live metadata/source-version/files/license correspondence has not been inspected in this work. |
-| Independent audit | No independent audit was performed or report produced. The maintainer has decided not to commission one. | This is a waived project gate, not a completed audit or independent verification. |
-| Journal formatting | The manuscript is a journal-neutral research-article draft; no target journal has been selected. | Venue-specific length, format, references, figures, supplementary-data and AI disclosure requirements remain to be checked after a venue is chosen. |
+| Frozen inputs | Arabidopsis base/reference GCF_000001735.4 and rice target GCF_001433935.1; package metadata and SHA-256 manifests retained. | Fixed two-assembly case study; not assembly-independent generality. |
+| Full workflow execution | The full pinned run completed 2,456/2,456 Snakemake steps from source commit 1e9e0d17b9a357dac9a4b14425139aa04ea67a1a. | Successful execution on the specified inputs, not biological validation. |
+| NCBI Datasets CLI | Full-study controller environment used version 18.30.1. A separate later reference-package retrieval used version 18.44.1; the dataset specification also declares 18.44.1. | The run-stage discrepancy is explained; do not conflate full study and later retrieval. |
+| Controller environment | The historical full-study archive contains conda env export and conda list --explicit outputs for the controller environment. | A complete controller environment export exists. The historical archive does not contain lockfiles for every separate Snakemake rule environment. |
+| MEME Suite | Annotation environment file pins 5.5.9; no historical meme -version output or complete rule-env lock was archived. | Declared version only. Historical executable version is not confirmed. Future workflow archive instrumentation captures it prospectively. |
+| MCScanX state | The full study used upstream MCScanX commit 80282092163088f1315e5bc9d45707771f30287d without the REACTR bounds patch. The later benchmark used the same upstream commit with dag-score-vector-bounds-v1. | The two evaluations did not use the exact same MCScanX build. A post-patch full-study rerun is needed to assert a shared software state. |
+| OrthoDB v11 pilot | 20 qualifying groups selected lexicographically after 26 of 8,559 candidates were checked; six exclusions and 8,533 unexamined candidates. All 69 rice predictions mapped uniquely; TP=37, FP=32, FN=4; micro P=0.536, R=0.902, F1=0.673; macro F1=0.698. | Deterministic pilot only; not random, stratified, representative, exhaustive, or biological ground truth. |
+| FP interpretation | The 32 additional hits are membership discordances against the selected OrthoDB group and occur in 15/20 groups. | Paralogs, alternative isoforms, search thresholds, and OrthoDB granularity have not been individually classified. |
+| Baseline comparison | No reciprocal-best-hit BLASTP or OrthoFinder baseline was included in the current archived evaluation. | Baseline comparison remains a pre-submission experiment. |
+| CDS comparison | 90,836/90,836 predictions mapped uniquely; 90,835/90,836 exact nucleotide matches (99.9989%); nine reference records unmatched; 275 crosswalk exceptions. | Same-assembly reconstruction consistency, not independent experimental validation. |
+| Arabidopsis mismatch | The sole mismatch is chloroplast rps12 (NP_051037.1; NC_000932.1), whose 372-nt reconstructed sequence is a circular rotation of the NCBI sequence and is annotated as trans-spliced. | A GFF3 joined-segment ordering/join-boundary exception, not a confirmed base substitution. |
+| Gene-model QC | 42 non-triplet lengths, 152 internal-stop flags, 348 translation mismatches. Accession-based split: 38 nuclear/4 organellar non-triplet; 147 nuclear/5 organellar internal stops; 285 nuclear/63 organellar translation mismatches. | Standard-code diagnostics; organellar translation tables, RNA editing and trans-splicing are not modelled. Flags are not confirmed errors and categories can overlap. |
+| Rice internal stops | Earlier archive-specific inspection records 110; later matching-assembly NCBI package re-evaluation used for Table 3 records 115. | Different input package/reprocessing path; main table uses 115 and states the distinction. |
+| Controlled benchmark | Nine successful four-core replicates across 1/5/20 families. Median times 79.0/112.7/192.4 min; median sampled RSS 7.66/8.33/8.59 GiB. | Descriptive only. CPU models varied; external-asset cache missed in all small jobs and hit in medium/large jobs. |
+| Small-workload timing | Timer includes complete downstream Snakemake execution after raw input staging, including downstream filtering/indexing/shared preparation. No complete per-rule timing table exists. | 79 min is not query-only compute. A pinned-host instrumented run is needed to separate common preparation from per-family compute. |
+| Container release | No immutable OCI/Apptainer image digest is recorded for the final release commit. | Image build, smoke test and digest capture remain release gates. |
+| Zenodo DOI | CITATION.cff lists 10.5281/zenodo.18306541; the DOI resolver is reported to resolve, but metadata, DOI type, file inventory, checksums, license and source revision were not independently inspected. | Do not claim this DOI identifies the exact source or evidence archives until the record is checked. |
+| Licensing | Third-party license and attribution review is incomplete for the exact enabled tools, databases and external assets. | Component-level license review remains a release gate. |
+| Independent review | No independent audit or independent reproduction report exists. | Do not imply third-party verification. |
+| Journal fit | Topic is relevant to comparative bioinformatics. Current Protocols emphasizes tested methods, reproducible steps for readers with limited computational experience, and the Bioinformatics protocol template. | Basic Protocol structure is appropriate in principle; an unsolicited proposal is subject to editorial vetting and the method must be sufficiently established. |
 
 ## Supported claims
 
-- REACTR is a modular Snakemake workflow for comparative gene-family analysis.
-- The exact Arabidopsis-base / rice-target pilot executed successfully on frozen NCBI assemblies (2,456/2,456 workflow steps).
-- The OrthoDB v11 pilot produced the reported rice-side TP/FP/FN and precision/recall/F1 values, with its 20/26 group-selection denominator, nine reference mapping exceptions and 8,533 unexamined candidates retained.
-- The two-species CDS reconstruction comparison achieved 90,835/90,836 exact nucleotide matches among uniquely mapped predictions; mismatch and crosswalk exceptions are preserved.
-- The corrected rice-side gene-model QC produced the documented heuristic flags and exclusions.
-- The controlled 1/5/20-family benchmark completed all nine four-core replicates; raw records and generated summaries/plots are archived.
+- REACTR is a modular, configurable Snakemake workflow for comparative gene-family exploration.
+- The fixed Arabidopsis-base/rice-target workflow completed on checksum-pinned assembly inputs.
+- The OrthoDB pilot produced the reported concordance values for the selected 20 groups, subject to its explicit selection and mapping limitations.
+- The CDS comparison measured high same-assembly sequence concordance and retained the trans-spliced rps12 exception and other crosswalk/QC flags.
+- The nine hosted-runner benchmark replicates completed and provide descriptive workload-specific resource observations.
 
-## Claims not supported
+## Claims not supported by the current evidence
 
-- Experimental or wet-lab validation, biological ground truth, or genome-wide annotation/orthology accuracy.
-- A hardware-normalized, linear, portable scaling law or general resource guarantee.
-- Independent review, audit, or external reproduction. None was performed; the maintainer elected to waive it.
-- An immutable container digest for the final release commit.
-- A fully reconciled NCBI Datasets CLI version for the original full-study run or an observed MEME Suite executable version.
-- A claim that the Zenodo DOI has been inspected and matched to the exact release commit, contents, checksums and license.
-- Compliance with a target journal's author instructions; no venue has been selected.
+- Genome-wide biological accuracy, experimentally confirmed orthology, or experimental functional validation.
+- An unbiased OrthoDB performance estimate or a representative family-sampling result.
+- Superiority to standard reciprocal-best-hit or OrthoFinder baselines.
+- A hardware-controlled, portable, or linear scaling claim.
+- A complete historical resolved lock for every rule environment or observed MEME executable version.
+- Exact MCScanX build equivalence between the full study and benchmark.
+- A validated breakdown of small-workload common-preparation time versus per-family compute.
+- DOI-to-release correspondence, an immutable final container digest, or completed component licensing audit.
+- Independent reproduction or third-party audit.
 
-## Generated evidence inventory
+## Required next evidence
 
-A reproducible evidence inventory is committed in [docs/manuscript/generated/](generated/README.md). The source manifest maps all nine benchmark replicates to the original Actions artifact ZIPs and embedded record checksums, and ties the validation/OrthoDB/CDS inputs to their exact source workflows and committed summary files. The current quick-validation record is run [#51663515460](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51663515460) on merge commit `2eb28a3cc677c24bbe53ba35a2345305b9a63737` (10 PASS, 0 FAIL/WARN/SKIP; source artifact and SHA-256 checks are recorded in the inventory). The inventory also records nine of nine benchmark replicate records as successful and the two comparative analyses as separately scoped PASS results. These status labels describe completion of the named procedures, not independent biological validation.
+1. Expand the OrthoDB sample using a predeclared stratified or seeded random design (at least 100–200 eligible groups) and add a same-sample reciprocal-best-hit BLASTP or OrthoFinder baseline.
+2. Rerun the full study with the benchmark's patched MCScanX build to reconcile the software state, or keep both as separate evaluations and do not claim equivalence.
+3. Rerun 1/5/20 workloads on a pinned machine with uniform cache state and per-rule timings; estimate the common preparation and query-family cost separately.
+4. Execute a new full study with the updated workflow and inspect its per-rule environment exports and MEME version output.
+5. Build and smoke-test the final OCI/Apptainer images; capture immutable digests.
+6. Inspect the live Zenodo record and exact deposited files/checksums, and finish component-level license/attribution review.
+7. Complete author declarations, author affiliation/contact, CRediT roles, reference verification, and editorial proposal/submission requirements.
 
-## Durable evidence
-
-- OrthoDB raw API archive: [Release `reactr-orthodb-v11-raw-51658154662-1`](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-v11-raw-51658154662-1); [verification workflow #51658154662](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51658154662), 61/61 payloads matched; archive SHA-256 `1cf7635a889aef11d6e890183a958921fbf7032267d6a8f1424082e78abc17cd`.
-
-- Full study: [run #51241420309](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51241420309) and [durable study archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1).
-- OrthoDB evaluation: [durable evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-evaluation-51241420309-1-51470064884), SHA-256 `61e13f8c61e0b183b29b451c80e872c68d3d2e7b479ff8271f485e8cd0292a6e`.
-- CDS/NCBI evaluation: [durable study-evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590).
-- Controlled benchmark: [run #51492873066](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066) and [durable benchmark release](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-benchmarks-51492873066-1), asset SHA-256 `fb7f46bbbe9fea9fa5b8f4868033f5341c7ba2abec7d1f3ce5e6278edf0d873d`.
-- Compact committed evidence: `study/results/publication_evidence/run20/` and `study/results/benchmarks/run-51492873066/`.
-
-No independent audit or independent recalculation report exists. The decision not to commission one must remain visible in the manuscript and release notes; do not imply that an external reviewer independently verified the study.
+See [study provenance and interpretation notes](provenance.md), [software inventory](software_inventory.md), and [release checklist](release_checklist.md) for detail.

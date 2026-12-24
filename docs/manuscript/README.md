@@ -1,45 +1,28 @@
-# REACTR research article and evidence package
+# REACTR Basic Protocol manuscript and evidence package
 
-This folder contains a journal-neutral research-article draft and the machine-readable evidence needed to inspect its claims. It is not a venue-formatted submission: the maintainer has not selected a journal, and the author must revise and approve the prose, declarations, figures and references before submission.
+This folder contains a Basic Protocol draft prepared for the Bioinformatics section of *Current Protocols*. The scientific topic is within the journal's comparative bioinformatics scope, and the manuscript now follows a protocol-centered structure: introduction, resources, numbered operational steps, expected results, commentary, critical parameters, troubleshooting, and time considerations.
 
-The case study uses frozen *Arabidopsis thaliana* base/reference assembly GCF_000001735.4 and *Oryza sativa* subsp. *japonica* target assembly GCF_001433935.1. The full workflow completed 2,456/2,456 Snakemake steps. The OrthoDB v11 pilot, same-assembly CDS comparison and nine-replicate performance matrix are reported with their denominators, exceptions, provenance and limitations. No wet-lab or experimental functional validation is claimed.
+The draft is **not yet ready for submission**. Current Protocols emphasizes methods that have already been used to generate research findings and requires enough detail for readers with limited computational experience to reproduce the workflow. Unsolicited proposals are subject to editorial vetting. The current OrthoDB evaluation is a small lexicographic pilot without a reciprocal-best-hit or OrthoFinder baseline; the benchmark used heterogeneous hosted runners; and several release, author-declaration, and reference checks remain outstanding. See the submission notes and checklist before contacting the journal.
 
-## Contents
+## Files
 
-- [Research article draft](manuscript.md) — title, abstract, methods, results, discussion, conclusions, data availability, author declarations and references.
-- [Evidence status](evidence_status.md) — current evidence, supported claims, limitations and release status.
-- [Claim/evidence matrix](claim_evidence_matrix.csv) — source artifact, verdict and wording guardrail for each quantitative or scientific claim.
-- [Software/version inventory](software_inventory.md) — distinguishes observed runtime versions from dependency pins and unresolved versions.
-- [Third-party notices](../../THIRD_PARTY_NOTICES.md) and [detailed license review](../optional_tools_and_licenses.md) — preliminary license terms and unresolved release-specific checks.
-- [Release checklist](release_checklist.md) — completed evidence and the remaining software/publication gates.
-- [Submission notes](submission_notes.md) — journal-neutral structure and the later venue-formatting process.
-- [Supplementary materials and data](supplementary_materials.md) — durable data archives, compact committed results, generated tables and figure sources.
+- [manuscript.md](manuscript.md) — Basic Protocol 1 and worked Arabidopsis–rice example.
+- [evidence_status.md](evidence_status.md) — verified evidence, permitted claims, unsupported claims, and required experiments.
+- [claim_evidence_matrix.csv](claim_evidence_matrix.csv) — claim-to-source index and wording constraints.
+- [software_inventory.md](software_inventory.md) — observed runtime versions, declared pins, historical environment-export scope, and future capture requirements.
+- [provenance.md](provenance.md) — run IDs, commit IDs, archive locations, benchmark caveats, and sequence/QC exception notes.
+- [supplementary_materials.md](supplementary_materials.md) — data/archive navigation and checksums.
+- [author_information_required.md](author_information_required.md) — affiliation/contact, CRediT roles, funding, conflict-of-interest, acknowledgements, and author-approval inputs.
+- [release_checklist.md](release_checklist.md) — scientific, software-release, author, and submission gates.
+- [submission_notes.md](submission_notes.md) — Current Protocols Bioinformatics protocol-format guidance and editorial-vetting considerations.
+- [generated/](generated/) — evidence inventory, normalized benchmark records, and source-manifest pointers.
 
-## Generated evidence inventory
+## Evidence scope
 
-The [generated inventory](generated/evidence_inventory.md) and [CSV](generated/evidence_inventory.csv) are based on the original source inputs collected under [generated/](generated/). The [source manifest](generated/source-manifest.json) maps each of the nine benchmark replicates to its original workflow artifact ID, ZIP checksum and embedded record checksum; it also identifies the exact validation report and committed OrthoDB/CDS summary files used. The inventory is deliberately claim-safe: software validation, benchmark completion, OrthoDB pilot concordance and same-assembly sequence consistency are reported as separate evidence types.
+The case study uses frozen *Arabidopsis thaliana* base/reference assembly GCF_000001735.4 and *Oryza sativa* subsp. *japonica* target assembly GCF_001433935.1. The full workflow completed 2,456/2,456 Snakemake steps. The OrthoDB v11 comparison is a 20-group deterministic pilot, not an unbiased accuracy assessment. The same-assembly CDS comparison measures reconstruction consistency, not independent biological truth. The nine-replicate benchmark reports descriptive performance on heterogeneous hosted runners.
 
-## Build the compact evidence inventory
+No wet-lab or experimental functional validation is claimed. There is no independent audit or third-party reproduction report. The Zenodo DOI, immutable final image digest, and full third-party license/attribution audit remain to be verified.
 
-The development helper can emit a claim-safe inventory from a validation report and/or raw benchmark JSONL:
+## References and author responsibility
 
-```bash
-python scripts/build_manuscript_evidence.py \\
-  --validation path/to/validation-summary.json \\
-  --benchmark-jsonl path/to/benchmark-raw.jsonl \\
-  --output-dir manuscript-evidence-build
-```
-
-Omit either input when it is not available; the builder records missing validation evidence as `NOT PROVIDED` rather than inventing a result. The committed benchmark tables/plots remain the authoritative archived run outputs.
-
-## Reproduce the reported evidence
-
-The case-study data are pinned by NCBI assembly accessions and checksums. The source workflow archive is [study run #51241420309](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51241420309), with its [durable run archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1). The OrthoDB evaluation, CDS evaluation and controlled benchmark have separate durable releases linked in [supplementary materials](supplementary_materials.md).
-
-The controlled benchmark is [workflow run #51492873066](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066). Its nine records all completed successfully; median wall times for the 1-, 5- and 20-family workloads were 79.0, 112.7 and 192.4 minutes. These values are descriptive observations on heterogeneous hosted runners, not a hardware-normalized scaling law.
-
-Use the [evidence status](evidence_status.md) and [claim/evidence matrix](claim_evidence_matrix.csv) before reusing any result. Do not treat automated tests as biological validation, same-assembly NCBI agreement as experimental truth, or OrthoDB concordance as a complete orthology benchmark.
-
-## Author revision required
-
-This text was drafted with ChatGPT assistance at the maintainer's request. The author(s) must revise the text in their own scholarly voice, verify all scientific interpretations and citations, complete the declarations, and follow the selected journal's current AI-use policy. No journal has been selected, and no journal-specific page, word, figure or formatting limit is implied here.
+The manuscript uses author–year citations and an alphabetized APA-style reference list. The author must verify all references against the original publications and confirm every number, interpretation, and protocol step before submission. ChatGPT assistance is disclosed in the manuscript; the author remains responsible for final verification and revision.

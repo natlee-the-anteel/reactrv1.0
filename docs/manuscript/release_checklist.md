@@ -1,44 +1,62 @@
-# Research article and software release checklist
+# Current Protocols Basic Protocol release and submission checklist
 
-A checked item indicates that evidence exists or a project decision has been recorded. It does not imply independent or biological validation.
+A checked item means that the named evidence or document exists. It does not imply independent or biological validation.
 
-## Completed study evidence
+## Existing study evidence
 
-- [x] Freeze and checksum the two NCBI assemblies (Arabidopsis base GCF_000001735.4; rice target GCF_001433935.1).
-- [x] Complete the pinned two-species study run (#51241420309; 2,456/2,456 Snakemake steps).
-- [x] Freeze the OrthoDB v11 pilot subset and preserve compact mapping/reference/query outputs, provenance and source hashes.
-- [x] Complete OrthoDB pilot concordance evaluation with denominators, exclusions and mapping exceptions.
-- [x] Complete CDS reconstruction, exact NCBI crosswalk and same-assembly comparison for both species; preserve mismatches and exceptions.
-- [x] Complete corrected target-side gene-model QC; describe flags as heuristic diagnostics only.
-- [x] Complete nine controlled 1/5/20-family benchmark replicates (three per workload; four cores); preserve raw records, logs, environment/cache metadata and generated summaries/plots in release `reactr-benchmarks-51492873066-1`.
-- [x] Add the journal-neutral research-article draft, evidence status, claim/evidence matrix, software inventory and supplementary-data map.
-- [x] Record the maintainer's decision not to commission an independent review. No independent audit/report exists; this is a limitation, not a completed review.
-- [x] Retain DOI `10.5281/zenodo.18306541` in `CITATION.cff`; the maintainer confirms the DOI resolver works.
+- [x] Freeze and checksum the Arabidopsis base/reference assembly GCF_000001735.4 and rice target assembly GCF_001433935.1.
+- [x] Complete the pinned two-species workflow (2,456/2,456 Snakemake steps).
+- [x] Preserve the OrthoDB v11 raw API responses and verify all 61 payloads against the recorded hashes.
+- [x] Complete the 20-group OrthoDB pilot evaluation with denominators, mapping exclusions, and per-group metrics.
+- [x] Complete same-assembly CDS comparison and retain unmatched records, mismatches, and crosswalk exceptions.
+- [x] Re-evaluate rice gene-model QC against the matching-assembly NCBI package and distinguish the earlier 110-record archive-specific result from the later 115-record Table 3 result.
+- [x] Stratify non-triplet, internal-stop, and translation-mismatch flags by nuclear versus organellar contig accession.
+- [x] Identify the single Arabidopsis mismatch as the trans-spliced chloroplast rps12 record and document its circular-rotation relationship to the NCBI reference.
+- [x] Complete nine 1/5/20-family benchmark replicates and preserve their logs, workload definitions, environment data, and summary outputs.
+- [x] Rewrite the article in a Current Protocols Bioinformatics Basic Protocol structure for author revision.
 
-## Remaining before public software release
+## Required scientific evidence before submission
 
-- [x] Verify all 61 frozen OrthoDB payloads against the provenance manifest and publish the permanent checksummed Release `reactr-orthodb-v11-raw-51658154662-1` (archive SHA-256 `1cf7635a889aef11d6e890183a958921fbf7032267d6a8f1424082e78abc17cd`).
-- [ ] Build and smoke-test OCI/Apptainer images for the exact release commit; record immutable image digest(s).
-- [ ] Inspect the live Zenodo record metadata and archive contents; identify whether the DOI is concept/version-specific and verify source revision, files, checksums and license before claiming it archives this exact release.
-- [x] Explicitly qualify the NCBI Datasets CLI provenance discrepancy: the original full-study run manifest reports 18.30.1; the dataset specification and later reference downloader report 18.44.1. The manuscript/software inventory preserve all three records and do not claim a single version for all stages.
-- [x] Explicitly qualify the MEME Suite version: 5.5.9 is declared in the annotation environment, but the historical full-study executable version was not captured; it is not presented as an observed runtime version.
-- [ ] Complete component-level license/attribution review for the exact enabled tools and datasets.
-- [x] Build the source-linked manuscript evidence inventory and reconcile manuscript claims/tables against committed OrthoDB, CDS and benchmark summaries. PR #127 re-hashed all nine original benchmark artifact ZIPs and embedded `benchmark-record.json` files (18/18 SHA-256 checks matched); the merged-commit quick-validation artifact was independently downloaded and checked (10/10 PASS, 0 FAIL/WARN/SKIP; artifact ZIP and embedded report hashes are recorded in `docs/manuscript/generated/`). The inventory preserves the separate source revision/artifact provenance for each evidence class rather than implying every analysis ran on the manuscript/release commit.
-- [ ] Tag and publish the semantic software release only after source revision, image digest, archive/DOI mapping, license notices and reproducibility instructions are reconciled.
+- [ ] Replace the 20-family lexicographic pilot with a predeclared stratified or seeded random sample of at least 100–200 eligible OrthoDB groups across family-size strata. Publish selection code, seed, exclusions, group list, and mapping attrition.
+- [ ] Add a same-sample baseline, such as raw reciprocal-best-hit BLASTP or OrthoFinder, using fixed assemblies and documented parameters.
+- [ ] Classify the 32 current pilot membership discordances in the expanded evaluation where possible. Do not retroactively label them as paralogs, isoforms, or threshold effects without record-level evidence.
+- [ ] Rerun the full study with the benchmark's patched MCScanX build if the intended manuscript is to describe the full study and benchmark as one common software state. Otherwise maintain separate source/build descriptions.
+- [ ] Rerun the 1/5/20 benchmark on a single pinned machine or runner image with uniform, documented warm-cache state.
+- [ ] Record per-rule elapsed times and resource use, and separate common preparation/indexing from family-specific analysis. Report replication and variability.
+- [ ] Reassess the benchmark after the software-state and sampling changes; do not claim the current small-run timing breakdown is complete.
 
-## Remaining before journal submission
+## Required provenance and software release checks
 
-- [ ] Author revision and approval of the draft, numerical claims, references, figures and tables.
-- [ ] Complete funding, author contributions, competing interests, acknowledgements and other journal-required declarations.
-- [ ] Select a target journal and verify its current scope, article type, length, formatting, figure, supplementary-data, reference and AI-disclosure requirements.
-- [ ] Reformat the journal-neutral draft and export figures to accepted submission formats.
-- [ ] Verify that manuscript, software citation, repository README, DOI metadata and release notes agree.
+- [x] Resolve the full-study NCBI Datasets CLI discrepancy by identifying 18.30.1 as the full-study controller version and 18.44.1 as the separate later retrieval version.
+- [x] Document the existence and scope of the historical full-study controller Conda export and explicit package list.
+- [ ] Execute a new full study with the updated archive step and confirm every resolved Snakemake rule environment has readable and explicit package exports.
+- [ ] Confirm the resolved MEME executable version from the new rule environment and archive its version output.
+- [ ] Verify all version declarations in the article against the final run's observed environment exports.
+- [ ] Build and smoke-test OCI and Apptainer images for the exact release commit; record immutable image digest(s).
+- [ ] Inspect the live Zenodo record: determine concept/version DOI type and verify metadata, source revision, archive inventory, checksums, and license.
+- [ ] Complete a component-level license/attribution audit for all enabled tools, databases, external assets, and redistributed files; include required notices.
+- [ ] Tag the semantic software release only after the source revision, image digests, archives, DOI mapping, license notices, and reproduction instructions agree.
 
-## Scientific wording guardrails
+## Required author and journal submission tasks
 
-- Software tests and successful workflow completion establish tested execution behavior, not biological correctness.
-- Same-assembly NCBI comparison establishes reconstruction consistency for the specified assemblies, not independent experimental validation.
-- OrthoDB results are concordance with a small lexicographic pilot subset, not biological ground truth.
-- Benchmark values are descriptive on heterogeneous GitHub-hosted runner hardware; they are not a hardware-controlled or universal scaling law.
-- The project proceeded without an independent audit by maintainer decision; do not imply independent review.
+- [ ] Obtain and include the full author name(s), affiliation(s) where the work was conducted, corresponding-author address, telephone, and email.
+- [ ] Complete CRediT contribution roles for each author in the submission system and manuscript as required.
+- [ ] Confirm funding sources or explicitly state that no specific funding was received.
+- [ ] Complete the competing-interest statement, including sponsor involvement or a no-conflict declaration.
+- [ ] Add acknowledgements only for contributors who are not authors and whose contribution should be acknowledged.
+- [ ] Author-review and approve every protocol step, parameter, scientific interpretation, result, and reference.
+- [ ] Verify every citation against the original article or official software/database record and check that in-text author-year citations match the alphabetized APA list.
+- [ ] Verify the current Bioinformatics Protocol Template and complete the journal's submission declarations and data-sharing requirements.
+- [ ] Contact the Current Protocols Bioinformatics Developmental Editor or submit a proposal for editorial vetting before treating the unsolicited manuscript as invited/eligible.
+- [ ] Revise the AI-assistance disclosure after author review and ensure it accurately describes the tool, purpose, effect on the manuscript, and human verification.
+
+## Interpretation guardrails
+
+- Successful Snakemake execution demonstrates completion of the configured workflow on the specified inputs; it does not establish biological correctness.
+- Same-assembly NCBI CDS agreement measures reconstruction consistency, not independent experimental validation.
+- OrthoDB v11 is a computational reference, not biological ground truth. The existing lexicographic subset is a pilot only.
+- Benchmark values are descriptive observations on heterogeneous hosted runners, not a hardware-controlled or universal scaling law.
+- The full study and controlled benchmark used different MCScanX build states.
+- The historical full-study export locks the controller environment, not every Snakemake rule environment.
+- The repository has no independent audit or third-party reproduction report; do not imply one exists.
 - No wet-lab or experimental functional validation is claimed.
