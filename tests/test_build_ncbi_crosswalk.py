@@ -130,11 +130,11 @@ def test_preserves_ncbi_trans_splicing_interval_as_explicit_exception(tmp_path):
     gff = inputs[4]
     original = gff.read_text(encoding="utf-8")
     normal = (
-        "chr1\\tNCBI\\tmRNA\\t1\\t9\\t.\\t+\\t.\\t"
+        "chr1\tNCBI\tmRNA\t1\t9\t.\t+\t.\t"
         "ID=rna-XM_0001.1;Parent=gene-LOC1;transcript_id=XM_0001.1"
     )
     trans_spliced = (
-        "chr1\\tNCBI\\tmRNA\\t9\\t1\\t.\\t?\\t.\\t"
+        "chr1\tNCBI\tmRNA\t9\t1\t.\t?\t.\t"
         "ID=rna-XM_0001.1;Parent=gene-LOC1;transcript_id=XM_0001.1;"
         "exception=RNA%20editing%2C%20trans-splicing"
     )
@@ -147,11 +147,11 @@ def test_preserves_ncbi_trans_splicing_interval_as_explicit_exception(tmp_path):
     assert summary["prediction_records_with_unique_cds_crosswalk"] == 1
     assert summary["noncanonical_gff3_trans_splicing_intervals"] == 1
     with (output / "arabidopsis_aliases.tsv").open(newline="") as handle:
-        aliases = list(csv.DictReader(handle, delimiter="\\t"))
+        aliases = list(csv.DictReader(handle, delimiter="\t"))
     assert aliases[0]["reference_cds_id"]
     assert aliases[0]["reference_gff_transcript_id"] == "rna-XM_0001.1"
     with (output / "arabidopsis_crosswalk_exceptions.tsv").open(newline="") as handle:
-        exceptions = list(csv.DictReader(handle, delimiter="\\t"))
+        exceptions = list(csv.DictReader(handle, delimiter="\t"))
     rows = [row for row in exceptions
             if row["category"] == "noncanonical_gff3_trans_splicing_interval"]
     assert len(rows) == 1
@@ -164,8 +164,8 @@ def test_rejects_descending_gff3_interval_without_trans_splicing_exception(tmp_p
 
     gff = write(
         tmp_path / "invalid.gff3",
-        "chr1\\tNCBI\\tmRNA\\t9\\t1\\t.\\t?\\t.\\t"
-        "ID=tx1;Parent=gene1;transcript_id=XM_1.1\\n",
+        "chr1\tNCBI\tmRNA\t9\t1\t.\t?\t.\t"
+        "ID=tx1;Parent=gene1;transcript_id=XM_1.1\n",
     )
     with pytest.raises(ValueError, match="invalid 1-based inclusive interval"):
         load_gff3(gff)
