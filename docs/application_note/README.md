@@ -1,6 +1,6 @@
 # REACTR application-note package
 
-This directory contains a journal-neutral application-note draft and an evidence audit. It is deliberately **not submission-ready**. The pinned two-species study has now completed on real Arabidopsis/rice inputs, and the OrthoDB v11 pilot concordance analysis is available. The corrected run-20 target-side gene-model QC diagnostics and checksummed summary are committed on `main` (PR #113 merged); the full per-record report is preserved in the durable OrthoDB evaluation archive. The two-species CDS/NCBI consistency comparison is complete and archived; the controlled 1/5/20-family benchmark matrix is complete (9/9 successful replicates) and archived; results are descriptive because hosted-runner CPU models varied and external-asset cache state differed. Independent audit, final container digest, DOI verification and venue selection are also outstanding.
+This directory contains a journal-neutral application-note draft and an evidence audit. It is deliberately **not submission-ready**. The pinned two-species study has now completed on real Arabidopsis/rice inputs, and the OrthoDB v11 pilot concordance analysis is available. The corrected run-20 target-side gene-model QC diagnostics and checksummed summary are committed on `main` (PR #113 merged); the full per-record report is preserved in the durable OrthoDB evaluation archive. The two-species CDS/NCBI consistency comparison is complete and archived; the controlled 1/5/20-family benchmark matrix is complete (9/9 successful replicates) and archived; results are descriptive because hosted-runner CPU models varied and external-asset cache state differed. The manuscript now has primary citations for the major recorded software/database components. Independent audit, final container digest, MEME executable-version recovery/qualification, per-tool license review, DOI verification and venue selection remain outstanding.
 
 ## Contents
 
@@ -37,3 +37,6 @@ See [evidence status](evidence_status.md) for the current evidence gates and [th
 
 
 The benchmark package includes the generated medians/ranges and SVG plots. These measurements do not remove the remaining independent-audit, container-digest, DOI-verification, and venue-selection gates.
+
+
+The software citations are version-conscious: the full-study run's archived NCBI Datasets manifest records CLI 18.44.1; the repository's current controller environment has since pinned 18.30.1 for later executions. The exact MEME Suite executable version was not retained in the archived full-study environment record and is not guessed in the manuscript.

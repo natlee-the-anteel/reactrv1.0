@@ -20,7 +20,9 @@ Use this checklist for the final submission/release candidate. A checked item in
 - [ ] Build and smoke-test OCI/Apptainer images on the final release commit and record immutable image digest(s). A passing PR container smoke test is not itself a recorded release digest.
 - [ ] Verify the live Zenodo concept/version records against the exact archived source; withhold unverified DOI claims and synchronize `CITATION.cff`, README and manuscript only after verification.
 - [ ] Select an application-note venue and verify its current scope, article type, author instructions, figure/table limits and reference style.
-- [ ] Complete primary software/database citations and license/attribution review for the exact enabled tools and data.
+- [x] Add primary citations for the major recorded software/database components to the manuscript.
+- [ ] Recover or explicitly qualify the exact MEME Suite executable version (invoked by motif rules but not captured in the archived run environment).
+- [ ] Complete license/attribution review for the exact enabled tools and data.
 - [ ] Rebuild the evidence inventory from the archived raw files and perform a final claim/table/figure traceability review at one immutable commit.
 - [ ] Tag and publish the semantic software release only after the audit and release gates are resolved.
 

@@ -28,9 +28,15 @@ The data-preparation stage retrieves configured genome, proteome, and annotation
 
 ### Fixed study design and full workflow execution
 
-The primary study design uses *A. thaliana* (NCBI taxonomy 3702; RefSeq assembly GCF_000001735.4, TAIR10.1) as the base/reference and *O. sativa* subsp. *japonica* (taxonomy 39947; assembly GCF_001433935.1, IRGSP-1.0) as the target. Taxon discovery is disabled and assembly accessions are explicit. The exact NCBI Datasets retrieval package, required CDS/protein/RNA/GFF3/genome file sizes and SHA-256 values, and a checksum list are committed in `study/manifests/datasets.yaml` and `study/manifests/checksums.sha256`. The study configuration pins OrthoDB v11.0, preserves isoforms, and uses 20 representative protein query families.
+The primary study design uses *A. thaliana* (NCBI taxonomy 3702; RefSeq assembly GCF_000001735.4, TAIR10.1) as the base/reference and *O. sativa* subsp. *japonica* (taxonomy 39947; assembly GCF_001433935.1, IRGSP-1.0) as the target. Taxon discovery is disabled and assembly accessions are explicit. The exact NCBI Datasets retrieval package, required CDS/protein/RNA/GFF3/genome file sizes and SHA-256 values, and a checksum list are committed in `study/manifests/datasets.yaml` and `study/manifests/checksums.sha256` (NCBI Datasets CLI 18.44.1). The study configuration pins OrthoDB v11.0 (1), preserves isoforms, and uses 20 representative protein query families. The Snakemake workflow engine is described in (2, 3).
 
 The full pinned workflow was executed on 2026-12-23 from source commit `1e9e0d17b9a357dac9a4b14425139aa04ea67a1a`, using four cores. The runner recorded a completed run manifest with the exact selectors, config/input checksums, software environment, commands and stage outcomes. The Snakemake log records 2,456/2,456 steps complete. The run and its environment, logs, file inventory and work directory are preserved in [GitHub Actions run #20](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51241420309) and the corresponding [durable study archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1). The offline quick-validation stage also passed; this profile is a software check and not a biological validation.
+
+### Recorded software and database versions
+
+The full-study run recorded Snakemake 8.25.5, Python 3.12.10, Biopython 1.85, BLAST+ 2.16.0, HMMER 3.4, MUSCLE 5.3, IQ-TREE 3.0.1, EMBOSS 6.6.0, SAMtools 1.22, DIAMOND 2.1.12.166, KaKs_Calculator 2.0.1, FlashFry 1.15, and MCScanX built from pinned commit `80282092163088f1315e5bc9d45707771f30287d` with the REACTR bounds-safety patch `dag-score-vector-bounds-v1`. The associated Pfam HMM database was release 39.0. The archived input manifest records NCBI Datasets CLI 18.44.1 for retrieval of the two exact assembly packages. These versions are run-specific evidence from the completed study and its archived environment/provenance records; they should not be inferred from later changes to the repository's current Conda environment files. The benchmark workflow's own runner environment is a separate environment and is not used as the version source for the full-study run.
+
+The motif-analysis rules also invoke MEME Suite, but the exact executable version was not captured in the full-study environment manifest reviewed for this draft. We cite the suite paper but do not assign an exact MEME version; that version remains a release-audit item. Container/image digests and software licenses are tracked separately and must be verified for the exact release candidate.
 
 ### OrthoDB v11.0 reference selection and evaluation
 
@@ -141,5 +147,18 @@ The source repository is https://github.com/natlee-the-anteel/reactrv1.0. The fu
 
 1. Kuznetsov D, et al. OrthoDB v11: annotation of orthologs in the widest sampling of species. *Nucleic Acids Research*. 2023;51(D1):D445–D451. doi:10.1093/nar/gkac996.
 2. Köster J, Rahmann S. Snakemake—a scalable bioinformatics workflow engine. *Bioinformatics*. 2012;28(19):2520–2522. doi:10.1093/bioinformatics/bts480.
-3. Mölder F, et al. Sustainable data analysis with Snakemake. *F1000Research*. 2021;10:33. doi:10.12688/f1000research.29032.2.
-4. Add primary citations for all software and databases actually used in the final evaluated workflow, including exact versions and licenses.
+3. Mölder F, Jablonski KP, Letcher B, et al. Sustainable data analysis with Snakemake [version 3; peer review: 2 approved]. *F1000Research*. 2025;10:33. doi:10.12688/f1000research.29032.3.
+4. O'Leary NA, Cox E, Holmes JB, et al. Exploring and retrieving sequence and metadata for species across the tree of life with NCBI Datasets. *Scientific Data*. 2024;11:732. doi:10.1038/s41597-024-03571-y.
+5. Camacho C, Coulouris G, Avagyan V, et al. BLAST+: architecture and applications. *BMC Bioinformatics*. 2009;10:421. doi:10.1186/1471-2105-10-421.
+6. Buchfink B, Reuter K, Drost HG. Sensitive protein alignments at tree-of-life scale using DIAMOND. *Nature Methods*. 2021;18:366–368. doi:10.1038/s41592-021-01101-x.
+7. Eddy SR. Accelerated Profile HMM Searches. *PLoS Computational Biology*. 2011;7(10):e1002195. doi:10.1371/journal.pcbi.1002195.
+8. Mistry J, Chuguransky S, Williams L, et al. Pfam: The protein families database in 2021. *Nucleic Acids Research*. 2021;49(D1):D412–D419. doi:10.1093/nar/gkaa913.
+9. Edgar RC. Muscle5: High-accuracy alignment ensembles enable unbiased assessments of sequence homology and phylogeny. *Nature Communications*. 2022;13:6968. doi:10.1038/s41467-022-34630-w.
+10. Wong TKF, Ly-Trong N, Ren H, et al. IQ-TREE 3: phylogenomic inference software using complex evolutionary models. *Molecular Biology and Evolution*. 2026;43(5):msag117. doi:10.1093/molbev/msag117.
+11. Wang Y, Tang H, DeBarry JD, et al. MCScanX: a toolkit for detection and evolutionary analysis of gene synteny and collinearity. *Nucleic Acids Research*. 2012;40(7):e49. doi:10.1093/nar/gkr1293.
+12. McKenna A, Shendure J. FlashFry: a fast and flexible tool for large-scale CRISPR target design. *BMC Biology*. 2018;16:74. doi:10.1186/s12915-018-0545-0.
+13. Bailey TL, Boden M, Buske FA, et al. MEME SUITE: tools for motif discovery and searching. *Nucleic Acids Research*. 2009;37(Web Server issue):W202–W208. doi:10.1093/nar/gkp335.
+14. Wang D, Zhang Y, Zhang Z, Zhu J, Yu J. KaKs_Calculator 2.0: a toolkit incorporating gamma-series methods and sliding window strategies. *Genomics, Proteomics & Bioinformatics*. 2010;8(1):77–80. doi:10.1016/S1672-0229(10)60008-3.
+15. Rice P, Longden I, Bleasby A. EMBOSS: the European Molecular Biology Open Software Suite. *Trends in Genetics*. 2000;16(6):276–277. doi:10.1016/S0168-9525(00)02024-2.
+16. Cock PJA, Antao T, Chang JT, et al. Biopython: freely available Python tools for computational molecular biology and bioinformatics. *Bioinformatics*. 2009;25(11):1422–1423. doi:10.1093/bioinformatics/btp163.
+17. Li H, Handsaker B, Wysoker A, et al. The Sequence Alignment/Map format and SAMtools. *Bioinformatics*. 2009;25(16):2078–2079. doi:10.1093/bioinformatics/btp352.
