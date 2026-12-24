@@ -8,6 +8,17 @@ on:
       - "study/scripts/archive_orthodb_raw.py"
       - ".github/workflows/archive-orthodb-v11-raw.yml"
   workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Original successful live OrthoDB freeze workflow run ID"
+        required: false
+        default: "50894982008"
+        type: string
+      source_artifact_name:
+        description: "Original raw API response artifact name"
+        required: false
+        default: "reactr-orthodb-v11-raw-50894982008"
+        type: string
 
 permissions:
   contents: write
@@ -29,11 +40,22 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes zstd
 
-      - name: Re-fetch and verify every frozen raw API response
+      - name: Download original live-freeze raw-response artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: ${{ inputs.source_artifact_name || 'reactr-orthodb-v11-raw-50894982008' }}
+          run-id: ${{ inputs.source_run_id || '50894982008' }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/orthodb-v11-original
+
+      - name: Verify frozen raw responses against original artifact
         run: |
           set -euo pipefail
+          SOURCE_ARCHIVE_TAR_GZ="$RUNNER_TEMP/orthodb-v11-original/_temp/orthodb-v11-raw.tar.gz"
+          test -s "$SOURCE_ARCHIVE_TAR_GZ"
           python study/scripts/archive_orthodb_raw.py \
             --repo-root . \
+            --source-archive-tar-gz "$SOURCE_ARCHIVE_TAR_GZ" \
             --output-dir "$RUNNER_TEMP/orthodb-v11-raw-bundle"
 
           REPORT_PATH="$RUNNER_TEMP/orthodb-v11-raw-bundle/ORTHODB-RAW-ARCHIVE-VERIFICATION.json" python - <<'PY'
@@ -65,7 +87,7 @@ jobs:
           API: https://data.orthodb.org/v11/ (version-pinned; not /current/)
           Reference: OrthoDB v11.0, Viridiplantae level 33090
           Study taxa: Arabidopsis thaliana (3702) and Oryza sativa subsp. japonica (39947)
-          The raw responses were re-fetched from the exact request URLs recorded in
+          The raw responses were verified against the retained original live-freeze artifact and reconciled to the exact request URLs recorded in
           study/data/processed/orthodb_provenance.json. Every response matched its
           original byte count and SHA-256. See ORTHODB-RAW-ARCHIVE-VERIFICATION.json.
           This bundle contains the raw nine-page /search result and the recorded
@@ -87,7 +109,7 @@ jobs:
             "$RUNNER_TEMP/orthodb-v11-raw.tar.zst" \
             "$RUNNER_TEMP/orthodb-v11-raw.tar.zst.sha256" \
             --title "REACTR OrthoDB v11 raw evidence ${GITHUB_RUN_ID}" \
-            --notes "Exact re-fetch of the 61 version-pinned OrthoDB v11 API responses recorded in study/data/processed/orthodb_provenance.json. Every response passed the original byte-count and SHA-256 check. Includes raw responses, compact outputs and an internal checksum inventory. The study subset is the first 20 qualifying groups selected lexicographically after 26/8,559 groups were checked; 8,533 candidates remain unexamined."
+            --notes "Exact byte-for-byte verification of the 61 version-pinned OrthoDB v11 API responses recorded in study/data/processed/orthodb_provenance.json, using the retained original live-freeze workflow artifact. Every response passed the original byte-count and SHA-256 check. Includes raw responses, compact outputs and an internal checksum inventory. The study subset is the first 20 qualifying groups selected lexicographically after 26/8,559 groups were checked; 8,533 candidates remain unexamined."
           echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Upload verification summary
