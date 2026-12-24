@@ -8,7 +8,7 @@ The repository's `CITATION.cff` powers GitHub's **Cite this repository** interfa
 
 The repository maintainer confirms that the DOI resolver works. This documentation therefore retains the DOI rather than removing it. A resolving DOI is not, by itself, proof that the live record identifies a particular source commit or contains every case-study result archive. Before describing it as the immutable archive of a specific release, check the live Zenodo record metadata, version/concept relationship, source revision, files, checksums and license. Do not guess whether the identifier is a concept DOI or version DOI without inspecting the record.
 
-The primary source repository is [natlee-the-anteel/reactrv1.0](https://github.com/natlee-the-anteel/reactrv1.0). Study, evaluation and benchmark outputs also have separate durable GitHub Releases; see [the supplementary materials map](manuscript/supplementary_materials.md).
+The primary source repository is [natlee-the-anteel/reactrv1.0](https://github.com/natlee-the-anteel/reactrv1.0). The OrthoDB raw API responses are now permanently archived in [Release `reactr-orthodb-v11-raw-51658154662-1`](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-v11-raw-51658154662-1); the archive workflow verified 61/61 exact payload matches. Its `.tar.zst` asset SHA-256 is `1cf7635a889aef11d6e890183a958921fbf7032267d6a8f1424082e78abc17cd`. Study, evaluation and benchmark outputs also have separate durable GitHub Releases; see [the supplementary materials map](manuscript/supplementary_materials.md).
 
 ## Versioned software releases
 
