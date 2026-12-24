@@ -7,7 +7,7 @@ authors:
     given-names: Nathan
 identifiers:
   - type: doi
-    value: 10.5281/zenodo.1830654
+    value: 10.5281/zenodo.18306541
 date-released: 2026-01-19
 references:
   # --- Sequence Alignment & Search (BLAST, DIAMOND, FASTA) ---
