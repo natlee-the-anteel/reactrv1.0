@@ -93,3 +93,22 @@ def test_refuses_download_provenance_with_mismatched_taxid(tmp_path):
     download.write_text(json.dumps(payload))
     with pytest.raises(ValueError, match="taxid"):
         stage(archive, tmp_path / "stage")
+
+
+def test_benchmark_staging_artifact_download_restores_benchmarks_prefix():
+    workflow_path = (
+        Path(__file__).resolve().parents[1]
+        / ".github"
+        / "workflows"
+        / "run-study-benchmarks.yml"
+    )
+    workflow = workflow_path.read_text(encoding="utf-8")
+    for step_name in (
+        "Download frozen stage and workload artifacts",
+        "Download frozen stage and generated configurations",
+    ):
+        marker = f"      - name: {step_name}"
+        start = workflow.index(marker)
+        next_step = workflow.find("\\n      - name:", start + len(marker))
+        block = workflow[start : next_step if next_step >= 0 else len(workflow)]
+        assert "          path: benchmarks" in block
