@@ -234,7 +234,7 @@ jobs:
         uses: actions/download-artifact@v7
         with:
           name: reactr-staged-inputs-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .
+          path: benchmarks
 
       - name: Record per-replicate environment and runner context
         env:
@@ -342,7 +342,7 @@ jobs:
         uses: actions/download-artifact@v7
         with:
           name: reactr-staged-inputs-${{ github.run_id }}-${{ github.run_attempt }}
-          path: .
+          path: benchmarks
 
       - name: Generate raw CSV/JSONL, medians and SVG figures
         id: summary
