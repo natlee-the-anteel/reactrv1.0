@@ -2,6 +2,8 @@ import csv
 import json
 from pathlib import Path
 
+import pytest
+
 from study.scripts.build_ncbi_crosswalk import build_crosswalk
 
 
@@ -122,3 +124,49 @@ def test_gff3_index_retains_only_gene_transcript_and_cds_rows(tmp_path):
     assert set(parents) == {"tx1"}
     assert set(cds) == {"NP_1.1"}
     assert transcripts == {"XM_1.1": ["tx1"]}
+
+def test_preserves_ncbi_trans_splicing_interval_as_explicit_exception(tmp_path):
+    inputs = list(reference_fixture(tmp_path))
+    gff = inputs[4]
+    original = gff.read_text(encoding="utf-8")
+    normal = (
+        "chr1\\tNCBI\\tmRNA\\t1\\t9\\t.\\t+\\t.\\t"
+        "ID=rna-XM_0001.1;Parent=gene-LOC1;transcript_id=XM_0001.1"
+    )
+    trans_spliced = (
+        "chr1\\tNCBI\\tmRNA\\t9\\t1\\t.\\t?\\t.\\t"
+        "ID=rna-XM_0001.1;Parent=gene-LOC1;transcript_id=XM_0001.1;"
+        "exception=RNA%20editing%2C%20trans-splicing"
+    )
+    assert normal in original
+    gff.write_text(original.replace(normal, trans_spliced), encoding="utf-8")
+
+    output = tmp_path / "out"
+    summary = build_crosswalk("arabidopsis", *inputs, output)
+
+    assert summary["prediction_records_with_unique_cds_crosswalk"] == 1
+    assert summary["noncanonical_gff3_trans_splicing_intervals"] == 1
+    with (output / "arabidopsis_aliases.tsv").open(newline="") as handle:
+        aliases = list(csv.DictReader(handle, delimiter="\\t"))
+    assert aliases[0]["reference_cds_id"]
+    assert aliases[0]["reference_gff_transcript_id"] == "rna-XM_0001.1"
+    with (output / "arabidopsis_crosswalk_exceptions.tsv").open(newline="") as handle:
+        exceptions = list(csv.DictReader(handle, delimiter="\\t"))
+    rows = [row for row in exceptions
+            if row["category"] == "noncanonical_gff3_trans_splicing_interval"]
+    assert len(rows) == 1
+    assert "450745" not in rows[0]["detail"]  # the fixture's own exact 9..1 interval is retained
+    assert "9..1" in rows[0]["detail"]
+    assert "RNA editing, trans-splicing" in rows[0]["detail"]
+
+
+def test_rejects_descending_gff3_interval_without_trans_splicing_exception(tmp_path):
+    from study.scripts.build_ncbi_crosswalk import load_gff3
+
+    gff = write(
+        tmp_path / "invalid.gff3",
+        "chr1\\tNCBI\\tmRNA\\t9\\t1\\t.\\t?\\t.\\t"
+        "ID=tx1;Parent=gene1;transcript_id=XM_1.1\\n",
+    )
+    with pytest.raises(ValueError, match="invalid 1-based inclusive interval"):
+        load_gff3(gff)
