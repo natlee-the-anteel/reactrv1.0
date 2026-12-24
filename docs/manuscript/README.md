@@ -10,6 +10,7 @@ The case study uses frozen *Arabidopsis thaliana* base/reference assembly GCF_00
 - [Evidence status](evidence_status.md) — current evidence, supported claims, limitations and release status.
 - [Claim/evidence matrix](claim_evidence_matrix.csv) — source artifact, verdict and wording guardrail for each quantitative or scientific claim.
 - [Software/version inventory](software_inventory.md) — distinguishes observed runtime versions from dependency pins and unresolved versions.
+- [Third-party notices](../../THIRD_PARTY_NOTICES.md) and [detailed license review](../optional_tools_and_licenses.md) — preliminary license terms and unresolved release-specific checks.
 - [Release checklist](release_checklist.md) — completed evidence and the remaining software/publication gates.
 - [Submission notes](submission_notes.md) — journal-neutral structure and the later venue-formatting process.
 - [Supplementary materials and data](supplementary_materials.md) — durable data archives, compact committed results, generated tables and figure sources.
