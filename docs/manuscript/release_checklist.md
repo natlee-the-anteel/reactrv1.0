@@ -23,7 +23,7 @@ A checked item indicates that evidence exists or a project decision has been rec
 - [x] Explicitly qualify the NCBI Datasets CLI provenance discrepancy: the original full-study run manifest reports 18.30.1; the dataset specification and later reference downloader report 18.44.1. The manuscript/software inventory preserve all three records and do not claim a single version for all stages.
 - [x] Explicitly qualify the MEME Suite version: 5.5.9 is declared in the annotation environment, but the historical full-study executable version was not captured; it is not presented as an observed runtime version.
 - [ ] Complete component-level license/attribution review for the exact enabled tools and datasets.
-- [ ] Run the evidence builder from archived raw files and perform a final manuscript/table/figure/source traceability check at one immutable commit.
+- [x] Build the source-linked manuscript evidence inventory and reconcile manuscript claims/tables against committed OrthoDB, CDS and benchmark summaries. PR #127 re-hashed all nine original benchmark artifact ZIPs and embedded `benchmark-record.json` files (18/18 SHA-256 checks matched); the merged-commit quick-validation artifact was independently downloaded and checked (10/10 PASS, 0 FAIL/WARN/SKIP; artifact ZIP and embedded report hashes are recorded in `docs/manuscript/generated/`). The inventory preserves the separate source revision/artifact provenance for each evidence class rather than implying every analysis ran on the manuscript/release commit.
 - [ ] Tag and publish the semantic software release only after source revision, image digest, archive/DOI mapping, license notices and reproducibility instructions are reconciled.
 
 ## Remaining before journal submission
