@@ -25,6 +25,7 @@ REACTR's own source code is distributed under the [MIT License](LICENSE). The fo
 - Review EMBOSS, GMAP, bedtools, SAMtools, gffutils, bcbio-gff, pandas, PyYAML, matplotlib, pygenomeviz, dna-features-viewer, Snakemake, mamba, and all transitive dependencies.
 - Confirm the exact MEME Suite terms for the package/release used and the intended use. A declared Conda pin is not proof of the exact version in the historical full-study environment.
 - Confirm the license/attribution files accompanying the exact OrthoDB and Pfam data archives and the frozen NCBI assembly packages.
-- Generate a version-specific SBOM (SPDX or CycloneDX), preserve source-image digest and build metadata, and package the resulting notice bundle in the semantic release.
+- [x] Generate SPDX and CycloneDX SBOMs from each published immutable OCI image digest; retain the workflow artifacts for 90 days.
+- [ ] Preserve the exact release-commit SBOM files, source-image digest and build metadata in the semantic release, and complete the separate optional-tool/database and transitive license review.
 
 The current [optional-tools/license review](docs/optional_tools_and_licenses.md) records the known restrictions and outstanding review work. Licensing is **not yet fully cleared** for a public release.
