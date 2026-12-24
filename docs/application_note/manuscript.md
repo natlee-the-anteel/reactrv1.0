@@ -58,23 +58,7 @@ The compact, checksummed result summary is committed on `main` at `study/results
 
 The repository provides a deterministic CDS reconstruction implementation, exact NCBI crosswalk builder, and comparator for nucleotide identity, CDS length/frame, translation, and transcript/gene relationships. PR #117 completed the analysis from the archived run #20 genomes and filtered GFF3 annotations, then retrieved the checksum-pinned NCBI CDS, protein, RNA, and GFF3 packages for both assemblies. The rice reconstruction was identical to the original archived workflow CDS FASTA across all 42,575 record identifiers and sequences. Crosswalks used exact versioned accessions and GFF3 Parent relationships; gene symbols, descriptions, substring matching, version stripping, fuzzy matching, and sequence similarity were not used to create aliases.
 
-All 48,261 Arabidopsis predictions and all 42,575 rice predictions received unique one-to-one NCBI CDS mappings (90,836/90,836; 100% prediction-side mapping coverage). Exact nucleotide matches were 48,260/48,261 for Arabidopsis (99.9979%) and 42,575/42,575 for rice (100%); aggregate exact matches were 90,835/90,836 (99.9989%). Nine NCBI reference CDS records did not map back to a prediction (four Arabidopsis and five rice), giving 90,836/90,845 (99.9901%) reference-side coverage. No prediction records were unmapped or ambiguously mapped, and no transcript-to-gene relationship mismatches or missing gene/RNA records were recorded by the comparator.
 
-Separate diagnostic flags included 42 CDS lengths not divisible by three (35 Arabidopsis, seven rice), 152 CDS records containing an internal stop codon (37 and 115), and 348 translated-prediction/reference-protein mismatches (70 and 278). These exception categories may overlap and are not additional nucleotide sequence mismatches. Standard-code translation does not adjudicate organellar genetic codes, RNA editing, trans-splicing, pseudogenes, partial models, or other exceptional annotations; the flags therefore identify records for review rather than proving biological error. Crosswalk exception tables preserved 275 additional identifier/annotation relationship issues: 272 unresolved RNA FASTA links (114 Arabidopsis and 158 rice), two rice transcript-to-gene Parent relationships without a unique gene parent, and one Arabidopsis explicitly annotated noncanonical trans-splicing interval (`rna-DA397_mgp34`, GFF3 line 708,794; descending `450745..234132`, strand `?`, annotated `RNA editing, trans-splicing`). That interval was retained without coordinate normalization and used only for exact ID/Parent relationships. These relationship exceptions did not reduce the CDS prediction-side one-to-one mapping coverage.
-
-
-
-**Table 1.** Same-assembly CDS reconstruction concordance with NCBI reference CDS records.
-
-| Species | Reconstructed CDS | NCBI reference CDS | Unique prediction mappings | Exact nucleotide matches | Exact-match rate | Unmatched reference CDS | Non-triplet lengths | Internal stops | Translation/protein mismatches | Crosswalk exceptions |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| *A. thaliana* | 48,261 | 48,265 | 48,261/48,261 | 48,260 | 99.9979% | 4 | 35 | 37 | 70 | 115 |
-| *O. sativa* subsp. *japonica* | 42,575 | 42,580 | 42,575/42,575 | 42,575 | 100% | 5 | 7 | 115 | 278 | 160 |
-| Aggregate | 90,836 | 90,845 | 90,836/90,836 | 90,835 | 99.9989% | 9 | 42 | 152 | 348 | 275 |
-
-All reconstructed predictions received unique one-to-one NCBI CDS mappings. The unmatched reference records are reference-side omissions, not unmapped predictions. Crosswalk exception totals comprise 272 unresolved RNA FASTA relationships, two rice gene-parent relationships without a unique parent, and one explicitly annotated Arabidopsis noncanonical RNA-editing/trans-splicing interval. The one nucleotide mismatch, frame-length flags, internal-stop flags and translation/protein mismatches can overlap and are not mutually exclusive failure categories. The detailed summaries and crosswalk exception composition are retained in [`cds_comparison_summary.tsv`](../../study/results/publication_evidence/run20/sequence/cds_comparison_summary.tsv) and [`crosswalk_exception_summary.tsv`](../../study/results/publication_evidence/run20/sequence/crosswalk_exception_summary.tsv); full per-record outputs remain in the [durable study-evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590).
-
-The per-record comparison results, crosswalk exception tables, summaries, source-run manifest, and internal checksums are preserved in the [durable study-evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590); the completed [archive-inspection workflow](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51473356590) records the checksum verification, comparisons, and publication. Same-assembly NCBI comparison is a reconstruction/annotation consistency check, not independent experimental validation or proof of biological correctness.
 
 ### Performance measurement
 
@@ -88,7 +72,7 @@ All jobs used the `ubuntu-24.04` runner label, exposed four logical CPUs and app
 
 ### Frozen study inputs
 
-**Table 2.** Frozen NCBI reference assemblies used in the run-20 case study.
+**Table 1.** Frozen NCBI reference assemblies used in the run-20 case study.
 
 | Role | Species | Taxonomy ID | Assembly | Genome FASTA, bytes | Genome FASTA SHA-256 |
 | --- | --- | ---: | --- | ---: | --- |
@@ -111,7 +95,7 @@ Across the 20 selected groups, the extracted rice-side predictions produced 37 t
 
 The macro-averaged precision, recall, and F1 across groups were 0.600, 0.925, and 0.698, respectively.
 
-**Table 3.** Aggregate agreement between REACTR rice-side predictions and frozen OrthoDB v11 rice-side membership.
+**Table 2.** Aggregate agreement between REACTR rice-side predictions and frozen OrthoDB v11 rice-side membership.
 
 | Measure | Value |
 | --- | ---: |
@@ -137,10 +121,23 @@ The 20 per-family TP/FP/FN, precision, recall and F1 values are retained in [`pe
 The corrected target-side QC analysis reported four exon/intron-consistency flags among 466,897 GFF3 features. All four were exon-feature relationships whose features for one parent span contigs or strands; the checker was restricted to exon-vs-exon geometry within a shared explicit Parent. The archived target CDS FASTA contained 42,575 records. Heuristic sequence checks recorded seven frame-length failures, 110 internal-stop records, 112 records without an ATG start, and 49 without a terminal stop. CDS reconstruction retained four ambiguous-strand and one out-of-bounds exclusions. These counts describe specific QC observations and exclusions; they do not establish general annotation accuracy, and the individual sequence flags may overlap. Alternative starts, partial/pseudogene models, organellar translation codes, and other biological exceptions require separate consideration. The summary and input/report checksums are preserved in [PR #113](https://github.com/natlee-the-anteel/reactrv1.0/pull/113) and the linked archive-inspection evidence.
 
 ### Sequence and annotation checks
+All 48,261 Arabidopsis predictions and all 42,575 rice predictions received unique one-to-one NCBI CDS mappings (90,836/90,836; 100% prediction-side mapping coverage). Exact nucleotide matches were 48,260/48,261 for Arabidopsis (99.9979%) and 42,575/42,575 for rice (100%); aggregate exact matches were 90,835/90,836 (99.9989%). Nine NCBI reference CDS records did not map back to a prediction (four Arabidopsis and five rice), giving 90,836/90,845 (99.9901%) reference-side coverage. No prediction records were unmapped or ambiguously mapped, and no transcript-to-gene relationship mismatches or missing gene/RNA records were recorded by the comparator.
 
-Both species completed reconstruction, exact crosswalk construction, and same-assembly NCBI comparison using the frozen reference packages. The rice reconstruction passed its record-for-record identity check against the original run-20 CDS FASTA. All predicted CDS records mapped uniquely to NCBI CDS records; exact nucleotide matches were 48,260/48,261 for Arabidopsis, 42,575/42,575 for rice, and 90,835/90,836 in aggregate. The nine reference CDS records without a corresponding prediction mapping are reported separately from prediction-side coverage. The single Arabidopsis mismatch, all frame/internal-stop/translation flags, and all crosswalk exceptions remain in the machine-readable outputs rather than being silently excluded.
+Separate diagnostic flags included 42 CDS lengths not divisible by three (35 Arabidopsis, seven rice), 152 CDS records containing an internal stop codon (37 and 115), and 348 translated-prediction/reference-protein mismatches (70 and 278). These exception categories may overlap and are not additional nucleotide sequence mismatches. Standard-code translation does not adjudicate organellar genetic codes, RNA editing, trans-splicing, pseudogenes, partial models, or other exceptional annotations; the flags therefore identify records for review rather than proving biological error. Crosswalk exception tables preserved 275 additional identifier/annotation relationship issues: 272 unresolved RNA FASTA links (114 Arabidopsis and 158 rice), two rice transcript-to-gene Parent relationships without a unique gene parent, and one Arabidopsis explicitly annotated noncanonical trans-splicing interval (`rna-DA397_mgp34`, GFF3 line 708,794; descending `450745..234132`, strand `?`, annotated `RNA editing, trans-splicing`). That interval was retained without coordinate normalization and used only for exact ID/Parent relationships. These relationship exceptions did not reduce the CDS prediction-side one-to-one mapping coverage.
 
-The comparison is limited to the two specified assemblies and the exact versioned identifiers/crosswalk rules. The 275 crosswalk relationship exceptions comprise unresolved RNA FASTA links, two unresolved rice gene-parent relationships, and one explicitly annotated Arabidopsis RNA-editing/trans-splicing interval. The 552 per-record comparison exception rows comprise the one nucleotide mismatch, nine unmapped reference CDS records, 42 non-triplet CDS lengths, 152 internal-stop records, and 348 translation/protein mismatches; individual records can appear in more than one category. These flags are not equivalent to an experimentally observed biological error.
+
+
+**Table 3.** Same-assembly CDS reconstruction concordance with NCBI reference CDS records.
+
+| Species | Reconstructed CDS | NCBI reference CDS | Unique prediction mappings | Exact nucleotide matches | Exact-match rate | Unmatched reference CDS | Non-triplet lengths | Internal stops | Translation/protein mismatches | Crosswalk exceptions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| *A. thaliana* | 48,261 | 48,265 | 48,261/48,261 | 48,260 | 99.9979% | 4 | 35 | 37 | 70 | 115 |
+| *O. sativa* subsp. *japonica* | 42,575 | 42,580 | 42,575/42,575 | 42,575 | 100% | 5 | 7 | 115 | 278 | 160 |
+| Aggregate | 90,836 | 90,845 | 90,836/90,836 | 90,835 | 99.9989% | 9 | 42 | 152 | 348 | 275 |
+
+All reconstructed predictions received unique one-to-one NCBI CDS mappings. The unmatched reference records are reference-side omissions, not unmapped predictions. Crosswalk exception totals comprise 272 unresolved RNA FASTA relationships, two rice gene-parent relationships without a unique parent, and one explicitly annotated Arabidopsis noncanonical RNA-editing/trans-splicing interval. The one nucleotide mismatch, frame-length flags, internal-stop flags and translation/protein mismatches can overlap and are not mutually exclusive failure categories. The detailed summaries and crosswalk exception composition are retained in [`cds_comparison_summary.tsv`](../../study/results/publication_evidence/run20/sequence/cds_comparison_summary.tsv) and [`crosswalk_exception_summary.tsv`](../../study/results/publication_evidence/run20/sequence/crosswalk_exception_summary.tsv); full per-record outputs remain in the [durable study-evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590).
+
+The per-record comparison results, crosswalk exception tables, summaries, source-run manifest, and internal checksums are preserved in the [durable study-evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590); the completed [archive-inspection workflow](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51473356590) records the checksum verification, comparisons, and publication. Same-assembly NCBI comparison is a reconstruction/annotation consistency check, not independent experimental validation or proof of biological correctness.
 
 ### Runtime and resource use
 All nine predeclared benchmark replicates succeeded (three per workload), and every replicate completed every scheduled Snakemake step. The workload sets contained 1, 5, and 20 families (417, 1,486, and 9,179 query residues). Table 4 reports medians and observed min–max ranges across three replicates; sampled RSS is converted from MiB to GiB and disk sizes from bytes to decimal GB.
