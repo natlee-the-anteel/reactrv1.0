@@ -24,7 +24,7 @@ Confirm all sources of financial support and correct funder names. If there was 
 
 ## Competing interests
 
-Disclose any financial or personal relationships that could reasonably be perceived to influence the work. If no competing interests exist, the author must confirm a no-conflict statement. State the role of any sponsor in protocol design and in data collection, analysis, or interpretation; state when a sponsor had no such role.
+Current Protocols requires a Conflict of Interest Statement in the manuscript, even when the statement is that no conflict exists. Disclose any financial or personal relationships that could reasonably be perceived to influence the work. If no competing interests exist, the author must confirm a no-conflict statement. State the role of any sponsor in protocol design and in data collection, analysis, or interpretation; state when a sponsor had no such role. Do not insert a no-conflict declaration until it is confirmed.
 
 ## Acknowledgements
 

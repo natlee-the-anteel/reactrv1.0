@@ -4,39 +4,55 @@
 
 REACTR is a modular comparative-genomics workflow, and the Bioinformatics section is a plausible subject-area fit. The strongest framing is a **Protocol Article / Basic Protocol** teaching a reader how to install, configure, run, and audit a real comparative gene-family analysis—not a general software research article or a claim of biological accuracy.
 
-Current Protocols describes Protocol Articles as its most common article type and expects methods to be established and used previously to generate research findings. Its audience includes molecular biologists who may have limited computational experience, so a command list alone is insufficient: the manuscript needs explicit resources, carefully annotated steps, expected outputs, critical parameters, troubleshooting, and timing.
+Current Protocols says it does not publish novel primary research or unproven methods; it seeks detailed protocols that are known to work and have previously been used to generate research findings. The full REACTR workflow has been executed on the specified real Arabidopsis–rice inputs, with separate sequence, family-concordance, and performance evidence. That supports a protocol proposal in principle, but the small OrthoDB pilot, missing baseline, heterogeneous benchmark, and outstanding release checks weaken any claim about accuracy or performance. The protocol should focus on how to reproduce the workflow and interpret its limits.
 
-Contributions are generally invited, but unsolicited manuscript proposals are also subject to editorial vetting. Before investing in the final submission package, send a concise proposal and the current draft to the Current Protocols Bioinformatics Developmental Editor and ask whether this computational workflow is appropriate for a Basic Protocol. An editorial response is not guaranteed by the subject-area fit.
+Contributions are generally invited, but unsolicited manuscripts or proposals are also subject to editorial vetting. Before final submission, send a concise proposal and the current draft to the Current Protocols Bioinformatics Developmental Editor, Christopher Arnette (carnette@wiley.com), and ask whether this computational workflow is appropriate for a Basic Protocol. An editorial response is not guaranteed by the subject-area fit.
 
-## Format used in the current draft
+## Format used in the current Markdown draft
 
 The draft has been organized around the Bioinformatics protocol style:
 
 1. Informative title and author line.
-2. Abstract followed by the title of each Basic Protocol; the abstract has been kept below 250 words to satisfy the stricter guidance in the Bioinformatics contributor style guide.
+2. Abstract followed by the title of each Basic Protocol.
 3. Three to five keywords.
 4. Introduction, ending with the protocol(s) presented.
 5. Strategic Planning.
 6. Basic Protocol 1, with an introduction, Necessary Resources, and sequential active-voice steps organized under subheadings.
 7. Guidelines for Understanding Results.
 8. Commentary: Background Information, Critical Parameters, Troubleshooting, and Time Considerations.
-9. Data Availability and alphabetized APA-style Literature Cited.
+9. Data Availability Statement, Generative AI Disclosure, and alphabetized APA-style Literature Cited.
+10. Numbered, titled troubleshooting table after the references.
 
-The current online general author guidelines specify an abstract maximum of 300 words; the specific Bioinformatics style guide has historically used a 250-word limit. The draft follows the stricter 250-word target. Confirm the current Bioinformatics Protocol Template and live contributor style guide with the editor before submission.
+The abstract currently contains 215 words, including the Basic Protocol title line. Current Protocols' general author guidelines set a 300-word abstract maximum and require protocol titles below the abstract; the current draft is below that limit. The Bioinformatics-specific contributor style guide has also used a 250-word target, which the draft meets.
 
-## Required format and submission items
+The protocol section has 12 active-voice numbered steps, Necessary Resources are grouped as Hardware, Software, and Files, and the troubleshooting table is positioned after the references with a title and note. The article is still a **Markdown source draft**, not the final journal submission file.
 
-- Prepare the final file using the current **Bioinformatics Protocol Template** linked from the journal's author resources.
-- Keep command blocks and code in a monospace font in the final Word document; preserve line lengths and step numbering.
-- Use 3–5 keywords consistently in the manuscript and submission form.
-- Use APA references in alphabetical order and verify every citation against the primary publication or official software/database reference.
-- Include a data availability statement with persistent, verified links to the source and supplementary archives.
-- Complete CRediT author contribution roles. Current Protocols mandates the CRediT taxonomy.
-- Include a conflict-of-interest statement, even if the confirmed statement is that no conflict exists.
-- Include acknowledgements only if there are non-author contributions to acknowledge; funding sources belong in the Acknowledgements section when applicable.
-- Provide the title-page affiliation and corresponding-author contact information.
-- Confirm any third-party copyright or permissions for figures and other material.
-- Revise the AI-assistance disclosure to reflect the actual tool use, its purpose and effect, and the author's final review.
+## Required conversion to the journal submission file
+
+Before submission, create the main text file in Word using the current **CP_Bioinformatics Protocol Template** linked from the journal's author resources. The Markdown structure is a working source; it does not replace the Word template or title page.
+
+The current guidelines specify:
+
+- A title page with the full names of authors, institutional affiliations where the work was conducted, and the corresponding author's mailing address, telephone number, and email.
+- A main text file in Word using the Bioinformatics Protocol Template.
+- The abstract (maximum 300 words in the current general guidelines), followed by each Basic Protocol title, then 3–5 keywords.
+- A Conflict of Interest Statement in the manuscript, even when the statement is that no conflict exists.
+- An Acknowledgements section (optional), including funding information where applicable.
+- A Data Availability Statement and Literature Cited.
+- Complete tables with titles and footnotes, placed at the end of the main text file.
+- Figure legends beneath individual images during upload and as a complete list in the manuscript text; figures and supporting information are supplied as separate files.
+- Code blocks in Courier New, typically 9 point, with file paths also in Courier New. In the final Word document, confirm that long code lines do not wrap in a way that changes commands.
+- CRediT contribution roles selected for each author in the submission system.
+
+The main Markdown file does not yet include an author-confirmed Conflict of Interest statement, affiliation/contact details, funding statement, CRediT roles, or acknowledgements. These are intentionally tracked in [author_information_required.md](author_information_required.md), rather than filled with unsupported declarations. They remain mandatory or author-specific submission tasks. Do not submit the current Markdown file as the final main document.
+
+The current manuscript includes one complete titled troubleshooting table and no separate figures. If workflow diagrams or result figures are added, export them as separate files, add their legends beneath each image and in a complete legends list in the main text, and check permissions for any third-party material.
+
+## Citation and data availability
+
+- The article uses author–year citations and an alphabetized APA-style reference list. All 16 listed references are cited in the current text. The author must still verify every reference against the primary publication or official software/database record and approve all scientific interpretations.
+- Include permanent data/software links in the Data Availability Statement. The GitHub evidence releases are linked in the draft. The DOI in CITATION.cff (10.5281/zenodo.18306541) has not been validated against its live Zenodo metadata, version/concept relationship, deposited files, checksums, and license; do not describe it as a verified archive until that review is complete.
+- The author must confirm that the shared release files and links will remain public and that the exact source revision used for the protocol can be retrieved.
 
 ## Scientific evidence gates that affect suitability
 
@@ -46,7 +62,8 @@ The present pilot and benchmark are transparent, but they are not yet strong eno
 2. Rerun the full study with the patched MCScanX build used by the benchmark, or retain the two source/build states as separate evaluations and avoid claiming a single software state.
 3. Rerun the 1/5/20 benchmark on a pinned host with a uniform cache policy and per-rule elapsed time to separate common preparation from per-family compute.
 4. Execute the new environment-capture workflow and inspect all per-rule Conda exports and the MEME version output.
-5. Complete the image digest, Zenodo-record inspection, and component-level license/attribution audit.
+5. Inspect the full-run NCBI download-provenance records and reconcile all remaining input hashes with the separate freeze manifest (three primary FASTA assets already match).
+6. Complete the immutable image digest, Zenodo-record inspection, and component-level license/attribution audit.
 
 If these experiments cannot be completed before initial contact, present the current limitations explicitly and ask the editor whether the documented pilot is appropriate for a proposed protocol. Do not describe the current evidence as a representative or baseline-validated performance evaluation.
 

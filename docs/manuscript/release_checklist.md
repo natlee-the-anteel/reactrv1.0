@@ -48,7 +48,10 @@ A checked item means that the named evidence or document exists. It does not imp
 - [ ] Add acknowledgements only for contributors who are not authors and whose contribution should be acknowledged.
 - [ ] Author-review and approve every protocol step, parameter, scientific interpretation, result, and reference.
 - [ ] Verify every citation against the original article or official software/database record and check that in-text author-year citations match the alphabetized APA list.
-- [ ] Verify the current Bioinformatics Protocol Template and complete the journal's submission declarations and data-sharing requirements.
+- [ ] Convert the Markdown source into the current CP_Bioinformatics Protocol Word template and verify the title page, code font (Courier New, typically 9 pt), table/figure placement, and legends.
+- [ ] Add an author-confirmed Conflict of Interest Statement to the Word manuscript; current journal guidance requires one even when there is no conflict.
+- [ ] Complete the Word title page with full author names, work affiliations, and corresponding-author contact details.
+- [ ] Complete the journal's data-sharing, acknowledgements/funding, and CRediT submission declarations.
 - [ ] Contact the Current Protocols Bioinformatics Developmental Editor or submit a proposal for editorial vetting before treating the unsolicited manuscript as invited/eligible.
 - [ ] Revise the AI-assistance disclosure after author review and ensure it accurately describes the tool, purpose, effect on the manuscript, and human verification.
 
