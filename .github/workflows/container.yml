@@ -36,6 +36,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and publish immutable commit image
+        id: build
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -60,14 +61,65 @@ jobs:
             ghcr.io/${{ github.repository }}:sha-${{ github.sha }} \
             python bin/validate_reactr.py --profile quick --output-dir /validation-results
 
-      - name: Smoke-test published image
+      - name: Record published OCI image digest
         if: github.event_name != 'pull_request'
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
+          set -euo pipefail
+          test -n "$DIGEST"
+          mkdir -p "$RUNNER_TEMP/reactr-image-metadata"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          image = os.environ["IMAGE"]
+          digest = os.environ["DIGEST"]
+          manifest = {
+              "schema_version": "1.0.0",
+              "source_commit": os.environ["SOURCE_COMMIT"],
+              "workflow_run_url": os.environ["RUN_URL"],
+              "image": image,
+              "digest": digest,
+              "immutable_reference": f"{image}@{digest}",
+              "platforms": ["linux/amd64"],
+          }
+          Path(os.environ["RUNNER_TEMP"], "reactr-image-metadata", "image-digest.json").write_text(
+              json.dumps(manifest, indent=2, sort_keys=True) + "\\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(manifest, indent=2))
+          PY
+          echo "## Immutable OCI image" >> "$GITHUB_STEP_SUMMARY"
+          echo 'Source commit: `$SOURCE_COMMIT`' >> "$GITHUB_STEP_SUMMARY"
+          echo "Image: `$IMAGE@$DIGEST`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Workflow: $RUN_URL" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke-test published image by digest
+        if: github.event_name != 'pull_request'
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
           mkdir -p "$RUNNER_TEMP/reactr-validation"
-          docker pull ghcr.io/${{ github.repository }}:sha-${{ github.sha }}
+          docker pull "$IMAGE@$DIGEST"
           docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
             -v "$PWD:/workspace" \
             -v "$RUNNER_TEMP/reactr-validation:/validation-results" \
             -w /workspace \
-            ghcr.io/${{ github.repository }}:sha-${{ github.sha }} \
+            "$IMAGE@$DIGEST" \
             python bin/validate_reactr.py --profile quick --output-dir /validation-results
+
+      - name: Upload immutable image digest manifest
+        if: always() && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: reactr-container-digest-${{ github.sha }}
+          path: ${{ runner.temp }}/reactr-image-metadata/image-digest.json
+          if-no-files-found: warn
+          retention-days: 90
