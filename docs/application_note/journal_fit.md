@@ -22,11 +22,13 @@ However, submission readiness is not established. Remaining conditions include:
 - A selected corresponding-author contact and author-approved title.
 - Completed independent audit (#92), tool/database attribution and license checks, and final reproducibility review.
 
-### Important OUP/ISCB AI-use policy
+### Important OUP/ISCB AI-use policy (checked 2026-12-24)
 
-The current Bioinformatics author guidelines state that LLMs may assist with acceptable tasks such as proofreading, translation, coding and documentation, but that it is not acceptable to use an LLM to draft a paper from a prompt. Any acceptable use that helped produce paper text, figures or other content must be explicitly declared and documented; AI use must also be disclosed in the cover letter and in Methods or Acknowledgements.
+The journal's [Bioinformatics author guidelines](https://academic.oup.com/bioinformatics/pages/author-guidelines) include an ISCB-specific LLM policy. They list proofreading/grammar correction, translation, algorithmic use in research, evaluation for inconsistencies, coding, and code documentation among common acceptable uses. They explicitly state that it is **not acceptable to use LLMs to draft papers from a prompt**. Any acceptable LLM use that produces or helps produce text, figures, or other paper content must be explicitly declared and documented with sufficient details in supplementary materials.
 
-Accordingly, **the current assistant-edited manuscript text is a working scaffold, not submission-ready author prose**. The human authors must rewrite and verify the manuscript in their own scholarly voice, check every reference and scientific statement against primary evidence, and follow the journal's current AI-use disclosure requirements. Do not submit the current assistant-generated prose as if it were written independently by the authors.
+The [central OUP AI-use policy](https://academic.oup.com/pages/for-authors/journals/preparing-and-submitting-your-manuscript/ai-principles-for-oxford-journals/policy-on-ai-use-and-disclosure-for-oxford-journals-authors) separately requires disclosure in both the cover letter and manuscript Acknowledgements; Methods disclosure may also be required when AI was integral to the research methodology. Disclosures should identify the tool and version, describe how it was used, and state the author's role in directing and reviewing the output; dates and affected sections are strongly recommended. The central policy permits some substantial editing/rewriting with disclosure, but the journal-specific restrictions govern where policies differ.
+
+Accordingly, **the current assistant-generated manuscript is an evidence-organized working scaffold, not submission-ready author prose**. The authors must develop the submitted paper in their own scholarly authorship, verify every reference and scientific statement against primary evidence, and disclose any permitted AI use as required by both policies. Do not submit the current generated text as if it were independently drafted by the authors.
 
 ### Alternative: Bioinformatics Advances
 
