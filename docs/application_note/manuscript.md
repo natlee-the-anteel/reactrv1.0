@@ -64,7 +64,7 @@ Separate diagnostic flags included 42 CDS lengths not divisible by three (35 Ara
 
 
 
-**Table 3.** Same-assembly CDS reconstruction concordance with NCBI reference CDS records.
+**Table 1.** Same-assembly CDS reconstruction concordance with NCBI reference CDS records.
 
 | Species | Reconstructed CDS | NCBI reference CDS | Unique prediction mappings | Exact nucleotide matches | Exact-match rate | Unmatched reference CDS | Non-triplet lengths | Internal stops | Translation/protein mismatches | Crosswalk exceptions |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -88,7 +88,7 @@ All jobs used the `ubuntu-24.04` runner label, exposed four logical CPUs and app
 
 ### Frozen study inputs
 
-**Table 1.** Frozen NCBI reference assemblies used in the run-20 case study.
+**Table 2.** Frozen NCBI reference assemblies used in the run-20 case study.
 
 | Role | Species | Taxonomy ID | Assembly | Genome FASTA, bytes | Genome FASTA SHA-256 |
 | --- | --- | ---: | --- | ---: | --- |
@@ -111,7 +111,7 @@ Across the 20 selected groups, the extracted rice-side predictions produced 37 t
 
 The macro-averaged precision, recall, and F1 across groups were 0.600, 0.925, and 0.698, respectively.
 
-**Table 2.** Aggregate agreement between REACTR rice-side predictions and frozen OrthoDB v11 rice-side membership.
+**Table 3.** Aggregate agreement between REACTR rice-side predictions and frozen OrthoDB v11 rice-side membership.
 
 | Measure | Value |
 | --- | ---: |
