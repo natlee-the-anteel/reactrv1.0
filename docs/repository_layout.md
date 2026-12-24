@@ -22,6 +22,7 @@ implementation scripts live in their owning directories.
 ├── dev/
 │   └── requirements-dev.txt  # pinned Python test/development dependencies
 ├── docs/                     # user, developer, methods, operations and manuscript guides
+│   └── manuscript/           # journal-neutral article, evidence matrix, inventory and supplements
 ├── modules/                  # main analysis rules
 ├── LoadDatasets_modules/     # dataset acquisition and preparation rules
 ├── profiles/                 # local and Slurm profile templates
