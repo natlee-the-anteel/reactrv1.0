@@ -117,10 +117,24 @@ def load_gff3(path: Path) -> tuple[dict[str, dict[str, Any]], dict[str, list[str
                 start_i, end_i = int(start), int(end)
             except ValueError as exc:
                 raise ValueError(f"{path}:{line_number}: invalid feature coordinates") from exc
-            if start_i < 1 or end_i < start_i:
-                raise ValueError(f"{path}:{line_number}: invalid 1-based inclusive interval")
 
             attrs = parse_gff_attributes(raw_attrs)
+            if start_i < 1 or end_i < 1:
+                raise ValueError(f"{path}:{line_number}: invalid 1-based inclusive interval")
+            noncanonical_trans_splicing = end_i < start_i
+            if noncanonical_trans_splicing:
+                # NCBI represents some RNA-edited/trans-spliced organellar
+                # transcripts with a descending interval and unknown strand.
+                # Their exact ID/Parent graph is still useful for crosswalks,
+                # but the interval must be retained as an explicit exception
+                # rather than normalized or used as an ordinary genomic span.
+                exception_text = " ".join(attrs.get("exception", [])).lower()
+                if (
+                    kind_lower not in GFF_TRANSCRIPT_TYPES
+                    or "trans-splicing" not in exception_text
+                ):
+                    raise ValueError(f"{path}:{line_number}: invalid 1-based inclusive interval")
+
             identifiers = attrs.get("ID", [])
             feature = {
                 "type": kind,
@@ -132,6 +146,8 @@ def load_gff3(path: Path) -> tuple[dict[str, dict[str, Any]], dict[str, list[str
                 "attributes": attrs,
                 "line_number": line_number,
             }
+            if noncanonical_trans_splicing:
+                feature["coordinate_status"] = "noncanonical_trans_splicing_interval"
 
             if kind_lower in GFF_GENE_TYPES or kind_lower in GFF_TRANSCRIPT_TYPES:
                 for identifier in identifiers:
@@ -325,6 +341,24 @@ def build_crosswalk(
             index[key] = list(dict.fromkeys(values))
 
     exceptions: list[dict[str, Any]] = []
+    noncanonical_gff_features = [
+        (feature_id, feature)
+        for feature_id, feature in features.items()
+        if feature.get("coordinate_status") == "noncanonical_trans_splicing_interval"
+    ]
+    for feature_id, feature in noncanonical_gff_features:
+        exception_values = feature["attributes"].get("exception", [])
+        exceptions.append({
+            "category": "noncanonical_gff3_trans_splicing_interval",
+            "prediction_id": "",
+            "detail": (
+                f"Retained exact GFF3 transcript {feature_id!r} from line "
+                f"{feature['line_number']} with descending interval "
+                f"{feature['start']}..{feature['end']}, strand {feature['strand']!r}, "
+                f"and NCBI exception {exception_values!r}. Coordinates were not "
+                "normalized; this feature was used only for exact ID/Parent relationships."
+            ),
+        })
     for record_id in sorted(prediction_duplicates):
         exceptions.append({
             "category": "duplicate_prediction_fasta_id",
@@ -511,6 +545,7 @@ def build_crosswalk(
         "reference_protein_records": protein_total,
         "reference_rna_records": rna_total,
         "reference_gff3_feature_ids": len(features),
+        "noncanonical_gff3_trans_splicing_intervals": len(noncanonical_gff_features),
         "prediction_records_with_unique_cds_crosswalk": resolved,
         "prediction_records_without_unique_cds_crosswalk": prediction_total - resolved,
         "crosswalk_coverage_of_predictions": resolved / prediction_total if prediction_total else None,
