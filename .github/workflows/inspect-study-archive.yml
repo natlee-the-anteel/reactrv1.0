@@ -412,6 +412,7 @@ jobs:
           PY
 
       - name: Publish durable compact OrthoDB evaluation archive
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -428,7 +429,7 @@ jobs:
           cat > "$BUNDLE_ROOT/README.md" <<EOF
           # REACTR OrthoDB v11 pilot evaluation evidence
 
-          Source study archive: `reactr-study-run-${STUDY_RUN_ID}-${RUN_ATTEMPT}`.
+          Source study archive: reactr-study-run-${STUDY_RUN_ID}-${RUN_ATTEMPT}.
           GitHub Actions workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}.
           Analysis source commit: ${GITHUB_SHA}.
           Reference: OrthoDB v11.0, Viridiplantae level (taxid 33090).
@@ -437,7 +438,7 @@ jobs:
           This bundle preserves the extracted family-scoped rice predictions, exact accession mappings,
           BLAST HSP detail, per-group and aggregate metrics, excluded groups, and prediction/reference
           exceptions. Input checksums and detailed provenance are recorded in the accompanying JSON/TSV
-          files and in `inspection-report.json`.
+          files and in inspection-report.json.
 
           Selection scope: 20 qualifying groups were selected lexicographically after checking 26 of
           8,559 candidates; 8,533 candidates were not examined. This is a deterministic pilot subset,
@@ -469,7 +470,7 @@ jobs:
           tar -czf "$ARCHIVE" -C "$RUNNER_TEMP" reactr-orthodb-v11-evaluation
           sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
           TAG="reactr-orthodb-evaluation-${STUDY_RUN_ID}-${RUN_ATTEMPT}-${GITHUB_RUN_ID}"
-          gh release create "$TAG" "$ARCHIVE" "$ARCHIVE.sha256" \
+          gh release create "$TAG" "$ARCHIVE" "$ARCHIVE.sha256" --prerelease \
             --title "REACTR OrthoDB v11 evaluation ${STUDY_RUN_ID} (${GITHUB_RUN_ID})" \
             --notes "Durable compact results from the checksum-verified archived study run. Includes prediction extraction, per-group/aggregate metrics, HSP details, exclusions, exceptions, source checksums and archive provenance. The 20-group selection is a deterministic pilot subset (26 of 8,559 candidates inspected; 8,533 unexamined), not an exhaustive or random sample. OrthoDB concordance is not biological ground truth."
           echo "Published durable OrthoDB evaluation archive: $TAG"
@@ -480,7 +481,6 @@ jobs:
         with:
           name: reactr-study-archive-inspection-${{ env.STUDY_RUN_ID }}-${{ env.RUN_ATTEMPT }}
           path: archive-inspection/**
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 90
           compression-level: 6
-          if-no-files-found: ignore
