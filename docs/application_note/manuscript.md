@@ -125,12 +125,12 @@ The macro-averaged precision, recall, and F1 across groups were 0.600, 0.925, an
 | Macro precision / recall / F1 | 0.600 / 0.925 / 0.698 |
 | Reference-member mapping exceptions | 9 |
 
-The 20 per-family TP/FP/FN, precision, recall and F1 values are retained in [`per_group_metrics.tsv`](../../study/results/publication_evidence/run20/orthology/per_group_metrics.tsv); the six excluded groups and nine unresolved reference-member mappings are separately listed in [`excluded_groups.tsv`](../../study/results/publication_evidence/run20/orthology/excluded_groups.tsv) and [`reference_exceptions.tsv`](../../study/results/publication_evidence/run20/orthology/reference_exceptions.tsv). Figure 7 shows the per-family F1 distribution. The aggregate metrics and source-input checksums are in [`comparison_summary.json`](../../study/results/publication_evidence/run20/orthology/comparison_summary.json). The compact package records the source archive artifact ID and ZIP digest in [`evidence_manifest.json`](../../study/results/publication_evidence/run20/evidence_manifest.json).
+The 20 per-family TP/FP/FN, precision, recall and F1 values are retained in [`per_group_metrics.tsv`](../../study/results/publication_evidence/run20/orthology/per_group_metrics.tsv); the six excluded groups and nine unresolved reference-member mappings are separately listed in [`excluded_groups.tsv`](../../study/results/publication_evidence/run20/orthology/excluded_groups.tsv) and [`reference_exceptions.tsv`](../../study/results/publication_evidence/run20/orthology/reference_exceptions.tsv). Nine rice-side OrthoDB reference-member mapping exceptions (eight ambiguous exact-sequence matches and one incomplete sequence) were preserved and excluded from unique reference mapping. Only 26 of 8,559 candidate groups were checked in detail; the 20 selected groups were the lexicographically earliest qualifying groups, so the selection is neither random nor exhaustive. Figure 1 shows the per-family F1 distribution. The aggregate metrics and source-input checksums are in [`comparison_summary.json`](../../study/results/publication_evidence/run20/orthology/comparison_summary.json). The compact package records the source archive artifact ID and ZIP digest in [`evidence_manifest.json`](../../study/results/publication_evidence/run20/evidence_manifest.json). These results quantify agreement with the selected OrthoDB v11 computational reference subset; they are not biological ground truth, experimental function, or proof of orthology.
 
-**Figure 7.** Rice-side F1 concordance for each of the 20 lexicographically selected OrthoDB v11 qualifying groups. Group-level scores are descriptive and are not independent biological validation.
+**Figure 2.** Rice-side F1 concordance for each of the 20 lexicographically selected OrthoDB v11 qualifying groups. Group-level scores are descriptive and are not independent biological validation.
 
-![Figure 7. OrthoDB per-family F1](../../study/results/publication_evidence/run20/plots/orthodb_per_group_f1.svg)
- Nine rice-side OrthoDB reference-member mapping exceptions (eight ambiguous exact-sequence matches and one incomplete sequence) were preserved and excluded from unique reference mapping. The group selection and mapping rules constrain interpretation: only 26 of 8,559 candidate groups were checked in detail, the 20 selected groups were the lexicographically earliest qualifying groups, and the selection is neither random nor exhaustive. These results quantify agreement with the selected OrthoDB v11 computational reference subset; they are not biological ground truth, experimental function, or proof of orthology.
+![Figure 2. OrthoDB per-family F1](../../study/results/publication_evidence/run20/plots/orthodb_per_group_f1.svg)
+
 
 ### Gene-model QC diagnostics
 
@@ -153,25 +153,25 @@ All nine predeclared benchmark replicates succeeded (three per workload), and ev
 | Medium | 5 | 1,486 | 3/3 | 112.7 (112.0–164.0) | 4.66 (4.65–6.42) | 8.33 (8.16–8.55) | 0.270 | 1,226/1,226 |
 | Large | 20 | 9,179 | 3/3 | 192.4 (163.6–211.3) | 7.95 (7.09–9.02) | 8.59 (8.42–8.60) | 0.519 | 2,454/2,454 |
 
-The median whole-work-directory footprints were 7.560, 7.685, and 7.938 GB for small, medium, and large workloads, respectively. These totals include approximately 7.411 GB of staged reference data; the output-directory measurements in Table 1 exclude that staged-input footprint. Detailed replicate values, host/cache records, and checksums are in [`benchmark-summary.tsv`](../../study/results/benchmarks/run-51492873066/benchmark-summary.tsv), [`benchmark-raw.csv`](../../study/results/benchmarks/run-51492873066/benchmark-raw.csv), and the [durable benchmark release](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-benchmarks-51492873066-1).
+The median whole-work-directory footprints were 7.560, 7.685, and 7.938 GB for small, medium, and large workloads, respectively. These totals include approximately 7.411 GB of staged reference data; the output-directory measurements in Table 4 exclude that staged-input footprint. Detailed replicate values, host/cache records, and checksums are in [`benchmark-summary.tsv`](../../study/results/benchmarks/run-51492873066/benchmark-summary.tsv), [`benchmark-raw.csv`](../../study/results/benchmarks/run-51492873066/benchmark-raw.csv), and the [durable benchmark release](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-benchmarks-51492873066-1).
 
-**Figure 1.** Timed Snakemake wall time by workload; points show medians and whiskers show the observed replicate min–max range.
-![Figure 1. Benchmark wall time](../../study/results/benchmarks/run-51492873066/plots/wall_seconds.svg)
+**Figure 2.** Timed Snakemake wall time by workload; points show medians and whiskers show the observed replicate min–max range.
+![Figure 2. Benchmark wall time](../../study/results/benchmarks/run-51492873066/plots/wall_seconds.svg)
 
-**Figure 2.** Sampled process-tree CPU time.
-![Figure 2. Benchmark CPU time](../../study/results/benchmarks/run-51492873066/plots/cpu_hours_observed.svg)
+**Figure 3.** Sampled process-tree CPU time.
+![Figure 3. Benchmark CPU time](../../study/results/benchmarks/run-51492873066/plots/cpu_hours_observed.svg)
 
-**Figure 3.** Sampled peak aggregate resident set size.
-![Figure 3. Sampled peak RSS](../../study/results/benchmarks/run-51492873066/plots/peak_aggregate_rss_mib_sampled.svg)
+**Figure 4.** Sampled peak aggregate resident set size.
+![Figure 4. Sampled peak RSS](../../study/results/benchmarks/run-51492873066/plots/peak_aggregate_rss_mib_sampled.svg)
 
-**Figure 4.** Post-run workflow output-directory footprint.
-![Figure 4. Output footprint](../../study/results/benchmarks/run-51492873066/plots/output_bytes.svg)
+**Figure 5.** Post-run workflow output-directory footprint.
+![Figure 5. Output footprint](../../study/results/benchmarks/run-51492873066/plots/output_bytes.svg)
 
-**Figure 5.** Post-run whole-work-directory footprint, including staged reference inputs.
-![Figure 5. Work-directory footprint](../../study/results/benchmarks/run-51492873066/plots/work_directory_bytes.svg)
+**Figure 6.** Post-run whole-work-directory footprint, including staged reference inputs.
+![Figure 6. Work-directory footprint](../../study/results/benchmarks/run-51492873066/plots/work_directory_bytes.svg)
 
-**Figure 6.** Scheduled Snakemake steps in each completed replicate.
-![Figure 6. Snakemake steps](../../study/results/benchmarks/run-51492873066/plots/scheduled_steps.svg)
+**Figure 7.** Scheduled Snakemake steps in each completed replicate.
+![Figure 7. Snakemake steps](../../study/results/benchmarks/run-51492873066/plots/scheduled_steps.svg)
 
 The results show increasing observed time, workflow output size, and Snakemake step count across the nested workloads. They should not be interpreted as a portable scaling curve: host CPU models were heterogeneous, the medium and large replicate ranges were nontrivial, and asset-cache restore state differed between workload groups. All setup/cache restoration occurred before the timer, and the reported timings do not include NCBI retrieval or workflow installation.
 
