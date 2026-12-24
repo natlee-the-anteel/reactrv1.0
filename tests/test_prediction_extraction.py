@@ -19,23 +19,28 @@ def _write_tsv(path: Path, header, rows):
         writer.writerows(rows)
 
 
+def _write_blast(path: Path, rows):
+    """Write headerless BLAST outfmt-6 rows, matching production output."""
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle, delimiter="\t", lineterminator="\n")
+        writer.writerows(rows)
+
+
 def _build_fixture(tmp_path, *, checksum_matches=True):
     work = tmp_path / "work"
     output = work / "output"
     for family in ("g1", "g2"):
         (output / f"family_{family}" / "blast").mkdir(parents=True)
-    _write_tsv(
+    _write_blast(
         output / "family_g1" / "blast" / "target_blastp.tsv",
-        [f"col{i}" for i in range(12)],
         [
             ["ArabA|g1", "RiceP1.1", "55.0", "80", "20", "1", "1", "80", "1", "80", "1e-30", "90.0"],
             ["ArabA|g1", "RiceP1.1", "40.0", "30", "18", "0", "10", "39", "10", "39", "1e-10", "40.0"],
             ["ArabA|g1", "RiceP2.1", "22.0", "60", "30", "2", "1", "60", "1", "60", "1e-12", "32.0"],
         ],
     )
-    _write_tsv(
+    _write_blast(
         output / "family_g2" / "blast" / "target_blastp.tsv",
-        [f"col{i}" for i in range(12)],
         [
             ["ArabB|g2", "RiceP1.1", "60.0", "80", "10", "0", "1", "80", "1", "80", "1e-35", "99.0"],
         ],
