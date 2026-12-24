@@ -14,7 +14,6 @@ A checked item indicates that evidence exists or a project decision has been rec
 - [x] Add the journal-neutral research-article draft, evidence status, claim/evidence matrix, software inventory and supplementary-data map.
 - [x] Record the maintainer's decision not to commission an independent review. No independent audit/report exists; this is a limitation, not a completed review.
 - [x] Retain DOI `10.5281/zenodo.18306541` in `CITATION.cff`; the maintainer confirms the DOI resolver works.
-- [x] Keep scientific boundaries explicit: no wet-lab validation or biological-ground-truth claim; benchmark is descriptive only.
 
 ## Remaining before public software release
 
