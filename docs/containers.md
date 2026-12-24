@@ -61,6 +61,8 @@ smoke-tests the image by digest, and uploads `image-digest.json` as a
 image reference and source commit into the durable release package. PR builds
 only build/load and smoke-test an image; they do not publish a final digest.
 
+For each pushed image, the workflow also scans that exact digest with Syft through the official Anchore SBOM Action and uploads SPDX JSON and CycloneDX JSON artifacts named `reactr-sbom-spdx-<commit>` and `reactr-sbom-cyclonedx-<commit>`, each retained for 90 days. These inventories cover packages detected in the OCI image (the controller environment and validation dependencies); they do not inventory optional tools and external databases downloaded separately by setup.sh. Preserve both SBOM files alongside the semantic release and complete the separate license/attribution review before describing redistribution as cleared.
+
 The base image is pinned by OCI manifest digest in both recipes. Direct
 runtime dependencies are exact-version pins in `workflow/envs/controller.yaml`, and
 development/validation dependencies are pinned in `dev/requirements-dev.txt`.
