@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Frozen inputs | Arabidopsis base/reference GCF_000001735.4 and rice target GCF_001433935.1; package metadata and SHA-256 manifests retained. | Fixed two-assembly case study; not assembly-independent generality. |
 | Full workflow execution | The full pinned run completed 2,456/2,456 Snakemake steps from source commit 1e9e0d17b9a357dac9a4b14425139aa04ea67a1a. | Successful execution on the specified inputs, not biological validation. |
-| NCBI Datasets CLI | Full-study controller environment used version 18.30.1. A separate later reference-package retrieval used version 18.44.1; the dataset specification also declares 18.44.1. | The run-stage discrepancy is explained; do not conflate full study and later retrieval. |
+| NCBI Datasets CLI | Full-study workflow downloaded inputs using controller CLI 18.30.1. The separate 2026-12-21 freeze-package acquisition and later reference-package retrieval used 18.44.1. | The full-study binary is identified. Byte-level equality between its per-run download hashes and the separate 18.44.1 freeze-manifest hashes remains unverified. |
 | Controller environment | The historical full-study archive contains conda env export and conda list --explicit outputs for the controller environment. | A complete controller environment export exists. The historical archive does not contain lockfiles for every separate Snakemake rule environment. |
 | MEME Suite | Annotation environment file pins 5.5.9; no historical meme -version output or complete rule-env lock was archived. | Declared version only. Historical executable version is not confirmed. Future workflow archive instrumentation captures it prospectively. |
 | MCScanX state | The full study used upstream MCScanX commit 80282092163088f1315e5bc9d45707771f30287d without the REACTR bounds patch. The later benchmark used the same upstream commit with dag-score-vector-bounds-v1. | The two evaluations did not use the exact same MCScanX build. A post-patch full-study rerun is needed to assert a shared software state. |
@@ -52,7 +52,7 @@
 1. Expand the OrthoDB sample using a predeclared stratified or seeded random design (at least 100–200 eligible groups) and add a same-sample reciprocal-best-hit BLASTP or OrthoFinder baseline.
 2. Rerun the full study with the benchmark's patched MCScanX build to reconcile the software state, or keep both as separate evaluations and do not claim equivalence.
 3. Rerun 1/5/20 workloads on a pinned machine with uniform cache state and per-rule timings; estimate the common preparation and query-family cost separately.
-4. Execute a new full study with the updated workflow and inspect its per-rule environment exports and MEME version output.
+4. Compare the 18.30.1 full-run per-species download hashes with the separate 18.44.1 freeze-manifest hashes, or rerun the full study with one pinned CLI and checksum-enforced inputs. Execute the updated workflow and inspect its per-rule environment exports and MEME version output.
 5. Build and smoke-test the final OCI/Apptainer images; capture immutable digests.
 6. Inspect the live Zenodo record and exact deposited files/checksums, and finish component-level license/attribution review.
 7. Complete author declarations, author affiliation/contact, CRediT roles, reference verification, and editorial proposal/submission requirements.

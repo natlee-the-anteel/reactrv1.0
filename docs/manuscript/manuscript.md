@@ -105,7 +105,7 @@ Use a clean output directory for each independent analysis. Record the start and
 python study/scripts/execute_full_study.py --cores 4
 ~~~
 
-This runner validates the frozen study configuration and input checksums, records software and execution provenance, and runs the pinned two-species workflow. The example uses *A. thaliana* GCF_000001735.4 as base/reference and *O. sativa* subsp. *japonica* GCF_001433935.1 as target. Do not edit the study manifests or replace the frozen inputs when reproducing the published example; create a new manifest and analysis record for a different assembly or query set.
+This runner validates the study configuration and its committed manifest checksums, then creates a fresh work directory in which the Snakemake download rule retrieves the two assemblies using the controller's NCBI Datasets CLI. The archived run manifest records CLI 18.30.1, and each species' `download_provenance.json` records the actual downloaded bundle and extracted-file hashes. The separate freeze manifest under `study/manifests/` was generated earlier using CLI 18.44.1; its archive hashes must not be assumed to describe the fresh 18.30.1 workflow downloads until they are compared. The example uses *A. thaliana* GCF_000001735.4 as base/reference and *O. sativa* subsp. *japonica* GCF_001433935.1 as target. Do not edit the study manifests or replace the frozen inputs when reproducing the published example; create a new manifest and analysis record for a different assembly or query set.
 
 **11. Archive the complete run record.** Preserve the run manifest, full logs, input and output checksums, configuration, software environment exports, host information, and workflow outputs. The controller Conda environment should be exported in both readable and explicit package-list forms. Each Snakemake rule environment should also be captured separately; the historical full-study archive contains a controller export but not a complete set of rule-environment lockfiles. The updated workflow archive step records per-rule environments and MEME version information for future runs. Retain the original archive unchanged after publication.
 
@@ -148,7 +148,7 @@ The worked example is a fixed-assembly demonstration, not a benchmark of biologi
 
 **Genetic code and organellar models.** Nuclear and organellar transcripts should not be pooled blindly for translation QC. Record translation-table selection, RNA-editing annotations, trans-splicing exceptions, and contig accessions. A standard-code stop or translation mismatch is a review flag, not an automatic exclusion.
 
-**Software provenance.** Preserve the controller environment and each rule-specific Conda environment. The full-study run used NCBI Datasets CLI 18.30.1; a separate later reference-package retrieval used 18.44.1. MEME Suite 5.5.9 was specified in the annotation environment, but the historical executable version was not recorded. The full study also predates the MCScanX bounds-safety patch used by the later benchmark. These stages must remain distinguishable.
+**Software provenance.** Preserve the controller environment and each rule-specific Conda environment. The full-study workflow downloaded its assemblies with the controller-installed NCBI Datasets CLI 18.30.1. The separately generated 2026-12-21 freeze-package manifest and later archive-inspection reference retrieval used CLI 18.44.1. The two acquisitions are distinct; the full-run download hashes have not yet been compared with the freeze-manifest hashes. MEME Suite 5.5.9 was specified in the annotation environment, but the historical executable version was not recorded. The full study also predates the MCScanX bounds-safety patch used by the later benchmark. These stages must remain distinguishable.
 
 **Performance interpretation.** Benchmark results depend on CPU, memory, cache state, workload, and which preparation steps are inside the timer. Avoid using the present hosted-runner measurements as a normalized scaling estimate.
 
@@ -168,7 +168,7 @@ The worked example is a fixed-assembly demonstration, not a benchmark of biologi
 
 Installation time depends on whether Conda environments and large external assets are already available. Initial environment creation, Pfam download/indexing, and MCScanX compilation can be substantial and are not included in the controlled workflow benchmark. Analysis time depends on assembly size, enabled modules, query-family size, and resource allocation. The archived 1-, 5-, and 20-family benchmark medians are 79.0, 112.7, and 192.4 min, respectively, under the specific hosted-runner conditions described above. Users should conduct a pilot on their own infrastructure and record preparation, rule, and overall wall times separately.
 
-## Data Availability
+## Data Availability Statement
 
 REACTR source code, configuration, workflow definitions, and compact evidence files are available in the public repository: https://github.com/natlee-the-anteel/reactrv1.0. The full study archive is available at https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1. The OrthoDB raw-response archive is available at https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-v11-raw-51658154662-1. The OrthoDB evaluation archive is available at https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-evaluation-51241420309-1-51470064884. The CDS evaluation archive is available at https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590. The benchmark archive is available at https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-benchmarks-51492873066-1. SHA-256 values and the source-to-artifact mapping are documented in the repository's supplementary provenance files.
 
@@ -195,8 +195,6 @@ Eddy, S. R. (2011). Accelerated profile HMM searches. *PLoS Computational Biolog
 Köster, J., & Rahmann, S. (2012). Snakemake—A scalable bioinformatics workflow engine. *Bioinformatics, 28*(19), 2520–2522. https://doi.org/10.1093/bioinformatics/bts480
 
 Kuznetsov, D., Tegenfeldt, F., Manni, M., Seppey, M., Berkeley, M., Kriventseva, E. V., & Zdobnov, E. M. (2023). OrthoDB v11: Annotation of orthologs in the widest sampling of organismal diversity. *Nucleic Acids Research, 51*(D1), D445–D451. https://doi.org/10.1093/nar/gkac998
-
-Li, H., Handsaker, B., Wysoker, A., Fennell, T., Ruan, J., Homer, N., Marth, G., Abecasis, G., & Durbin, R. (2009). The Sequence Alignment/Map format and SAMtools. *Bioinformatics, 25*(16), 2078–2079. https://doi.org/10.1093/bioinformatics/btp352
 
 McKenna, A., & Shendure, J. (2018). FlashFry: A fast and flexible tool for large-scale CRISPR target design. *BMC Biology, 16*, 74. https://doi.org/10.1186/s12915-018-0545-0
 

@@ -4,6 +4,8 @@ This file identifies the permanent, versioned evidence archives associated with 
 
 ## Full workflow and frozen study inputs
 
+The frozen dataset manifest and checksums describe a separate acquisition recorded on 2026-12-21 with NCBI Datasets CLI 18.44.1. The full study, executed on 2026-12-23 in a fresh work directory, downloaded its inputs with controller CLI 18.30.1 and wrote per-species download provenance. The two acquisitions must not be treated as byte-identical until their per-file hashes are compared; see provenance.md.
+
 - Full two-species workflow source commit: 1e9e0d17b9a357dac9a4b14425139aa04ea67a1a.
 - Durable full-study archive: [reactr-study-run-51241420309-1](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1).
 - Frozen selectors: Arabidopsis base/reference GCF_000001735.4; rice target GCF_001433935.1.

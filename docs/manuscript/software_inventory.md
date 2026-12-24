@@ -8,7 +8,7 @@ This inventory distinguishes versions observed in the historical study environme
 | --- | --- | --- | --- |
 | Python | 3.12.10 | Observed controller runtime | Recorded in the full-study run manifest and version output. |
 | Snakemake | 8.25.5 | Observed controller runtime | Recorded in the full-study run manifest and version output. |
-| NCBI Datasets CLI | 18.30.1 | Observed full-study controller runtime | The full-study manifest and installed package log identify this version. |
+| NCBI Datasets CLI | 18.30.1 | Observed full-study workflow runtime and download executable | The full-study run manifest records this controller version; the download rule invokes this executable in the fresh work directory. |
 | HMMER | 3.4 | Observed executable banner | Captured in full-study workflow output. |
 | DIAMOND | 2.1.12.166 | Observed executable banner | Captured in full-study workflow output. |
 | MEME Suite | 5.5.9 | Declared rule-environment pin only | Present in workflow/envs/annotation.yaml. The historical full-study archive does not record a runtime meme -version banner or a separate rule-environment lock proving the resolved executable. |
@@ -26,7 +26,7 @@ This inventory distinguishes versions observed in the historical study environme
 
 ## NCBI Datasets CLI: distinguish execution stages
 
-The original full-study workflow used NCBI Datasets CLI 18.30.1. The checked-in dataset specification lists 18.44.1, and a later archive-inspection/reference-package retrieval also records 18.44.1. These records refer to different stages. Do not write that the original full-study workflow used 18.44.1; the run manifest and install log support 18.30.1 for that workflow. The later retrieval version should be retained as provenance for that separate operation.
+The 2026-12-21 frozen dataset-package acquisition used a standalone Datasets CLI 18.44.1 executable and produced the checked-in archive/extracted-file checksums. The 2026-12-23 full-study workflow ran in a fresh work directory using the controller-installed CLI 18.30.1; the run manifest records 18.30.1. The later archive-inspection reference retrieval again used 18.44.1 and verified extracted reference files against the freeze manifest. The full-study run's per-species download records contain its own hashes, but those hashes have not yet been compared with the separate 18.44.1 freeze-package hashes. This is a remaining package-equivalence check; do not conflate the two acquisitions.
 
 ## What the historical environment archive contains
 

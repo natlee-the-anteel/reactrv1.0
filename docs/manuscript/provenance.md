@@ -11,16 +11,15 @@ The full Arabidopsis–rice workflow was executed on 2026-12-23 from source comm
 
 The full archive and its work directory are preserved in the [study-run release](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1). The run generated a controller Conda export (conda env export --name reactr --no-builds) and an explicit controller package list (conda list --name reactr --explicit), as well as recorded Python, Snakemake, and NCBI Datasets CLI version outputs. These exports are available inside the archived run artifact.
 
-### NCBI Datasets CLI discrepancy resolved by run-stage distinction
+### NCBI Datasets CLI: separate freeze, full-study, and reference-retrieval operations
 
-The records refer to different execution stages and must not be collapsed into one version:
+The records refer to three distinct operations:
 
-1. The original full-study run manifest and environment log identify NCBI Datasets CLI **18.30.1** as the binary in the study controller environment.
-2. The checked-in dataset specification declares **18.44.1**.
-3. The later archive-inspection/reference-package download records **18.44.1** for that separate retrieval and validation operation.
+1. **Frozen package acquisition, 2026-12-21:** `study/manifests/datasets.yaml` records `datasets version: 18.44.1`, the standalone executable path under the runner's temporary directory, the two assembly package archives, and SHA-256 values for the archives and extracted assets. The corresponding checksum file was committed with these records.
+2. **Full study workflow, 2026-12-23:** the controller Conda environment pins NCBI Datasets CLI **18.30.1**, and the run manifest records `datasets version: 18.30.1`. The runner creates a fresh, isolated work directory; the `download_and_extract_data` rule calls `datasets download` from that controller environment. Thus, 18.30.1 is the CLI used for the full-study downloads. Each species' `download_provenance.json` records its actual bundle SHA-256 and extracted-file byte counts and SHA-256 values.
+3. **Archive-inspection reference retrieval:** the later reference-package workflow used CLI **18.44.1** and verified the extracted reference files against the 2026-12-21 freeze-manifest hashes.
 
-Thus, the full-study workflow used 18.30.1; the later reference-package retrieval used 18.44.1. The later version does not retroactively describe the original workflow run. The frozen assembly selectors and payload checksums remain the basis for identifying the actual sequence inputs. The dataset manifest should retain its own provenance field and explicitly identify the stage to which its CLI version applies.
-
+The full-study download binary is therefore identified as 18.30.1; 18.44.1 belongs to the separate freeze and later reference-retrieval operations. These are not one shared download event. The per-species hashes from the 18.30.1 full-study run have not been compared byte-for-byte with the 18.44.1 freeze-manifest archive hashes in this review. The manuscript must not imply that the separate acquisitions are identical. Before final publication, compare the full-run `download_provenance.json` records with the frozen manifest, or rerun the full study using one pinned CLI with checksum-enforced inputs.
 ### Controller export versus rule-specific environments
 
 The full-study archive contains a resolved controller Conda YAML export and explicit package list, captured before the pinned pytest/ruff validation dependencies were installed. The study runner separately records a Python pip-freeze output after those packages are installed. The historical archive therefore preserves the controller package inventory across two records but does not contain a single post-install controller Conda export. Snakemake also creates isolated environments for shell-only rules under its rule-environment cache. The historical archive does not contain a separate explicit package lock for every resolved rule environment. Consequently, versions listed only in workflow environment YAML files remain declared pins, not independently observed historical executable versions.

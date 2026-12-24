@@ -4,7 +4,7 @@ REACTR's own source code is distributed under the [MIT License](LICENSE). The fo
 
 | Component | Version used or declared | Upstream terms / notice | Source |
 | --- | --- | --- | --- |
-| NCBI Datasets CLI | 18.30.1 observed/declared in controller; 18.44.1 declared in study dataset manifest/later validation download | U.S. Government Work / public domain software notice; cite NCBI. | [NCBI Datasets LICENSE.md](https://github.com/ncbi/datasets/blob/master/LICENSE.md) |
+| NCBI Datasets CLI | 18.30.1 used by the full-study workflow; 18.44.1 used for the separate 2026-12-21 freeze-package acquisition and later reference retrieval | U.S. Government Work / public domain software notice; cite NCBI. | [NCBI Datasets LICENSE.md](https://github.com/ncbi/datasets/blob/master/LICENSE.md) |
 | HMMER | 3.4 observed | BSD 3-Clause; Easel and bundled components carry separate notices. | [HMMER LICENSE](https://github.com/EddyRivasLab/hmmer/blob/master/LICENSE) |
 | MCScanX | Pinned upstream commit 80282092163088f1315e5bc9d45707771f30287d; patched for benchmark run | BSD 2-Clause. Retain upstream notice; document REACTR patch. | [MCScanX LICENSE](https://github.com/wyp1125/MCScanX/blob/master/LICENSE) |
 | FlashFry | 1.15 setup pin | GPL-3.0-or-later; source/distribution obligations apply if the JAR is redistributed. | [FlashFry license.txt](https://github.com/mckennalab/FlashFry/blob/main/license.txt) |

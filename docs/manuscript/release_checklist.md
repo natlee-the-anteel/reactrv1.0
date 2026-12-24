@@ -27,7 +27,8 @@ A checked item means that the named evidence or document exists. It does not imp
 
 ## Required provenance and software release checks
 
-- [x] Resolve the full-study NCBI Datasets CLI discrepancy by identifying 18.30.1 as the full-study controller version and 18.44.1 as the separate later retrieval version.
+- [x] Identify NCBI Datasets CLI 18.30.1 as the full-study workflow download executable; distinguish it from the 18.44.1 freeze-package acquisition (2026-12-21) and later reference retrieval.
+- [ ] Compare full-study per-species `download_provenance.json` bundle/asset hashes against the 18.44.1 freeze-manifest hashes, or rerun the full study using one pinned CLI and checksum-enforced inputs.
 - [x] Document the existence and scope of the historical full-study controller Conda export and explicit package list.
 - [ ] Execute a new full study with the updated archive step and confirm every resolved Snakemake rule environment has readable and explicit package exports.
 - [ ] Confirm the resolved MEME executable version from the new rule environment and archive its version output.
