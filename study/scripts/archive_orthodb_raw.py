@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Re-fetch the exact OrthoDB v11 API requests and verify their frozen SHA-256s.
+"""Verify the frozen OrthoDB v11 raw responses and create a portable archive.
 
 The provenance file stores all nine paginated /search responses plus the exact
-/orthologs and /fasta requests for each inspected group. This utility replays
-those URLs without changing parameters, refuses response drift, and creates a
-portable directory containing raw responses, compact outputs, and checksums.
+/orthologs and /fasta requests for each inspected group. Responses may be
+recovered from the retained original freeze artifact (offline) or re-fetched
+from the version-pinned API. Both paths require exact byte-count and SHA-256
+matches against the original manifest.
 """
 from __future__ import annotations
 
@@ -146,7 +147,7 @@ def read_cached_raw_responses(tar_gz_path: Path, records: list[dict[str, Any]]) 
             payloads[repository_path] = handle.read()
     return payloads
 
-def replay(repo_root: Path, output_dir: Path, sleep_fn=time.sleep, source_archive_tar_gz: Path | None = None) -> dict[str, Any]:
+def replay(repo_root: Path, output_dir: Path, sleep_fn=time.sleep, source_archive_tar_gz: Path | None = None, source_workflow_run_id: int | None = None, source_artifact_id: int | None = None, source_artifact_name: str | None = None) -> dict[str, Any]:
     repo_root = repo_root.resolve()
     output_dir = output_dir.resolve()
     provenance_path = repo_root / "study/data/processed/orthodb_provenance.json"
@@ -227,6 +228,17 @@ def replay(repo_root: Path, output_dir: Path, sleep_fn=time.sleep, source_archiv
             "sha256": sha256_file(destination),
         })
 
+    original_archive = None
+    if source_archive_tar_gz is not None:
+        original_archive = {
+            "file_name": source_archive_tar_gz.name,
+            "bytes": source_archive_tar_gz.stat().st_size,
+            "sha256": sha256_file(source_archive_tar_gz),
+            "workflow_run_id": source_workflow_run_id,
+            "artifact_id": source_artifact_id,
+            "artifact_name": source_artifact_name,
+        }
+
     summary = {
         "schema_version": "1.0.0",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -236,18 +248,21 @@ def replay(repo_root: Path, output_dir: Path, sleep_fn=time.sleep, source_archiv
         "source_provenance_path": str(provenance_path.relative_to(repo_root)),
         "source_provenance_sha256": sha256_bytes(provenance_bytes),
         "verification_source": (
-            f"original raw-freeze archive: {source_archive_tar_gz.name}"
+            f"original raw-freeze artifact: {source_archive_tar_gz.name}"
             if source_archive_tar_gz is not None else "live version-pinned OrthoDB v11 API"
         ),
+        "original_raw_freeze_artifact": original_archive,
         "raw_request_count": len(verified),
         "raw_bytes_total": sum(row["bytes"] for row in verified),
         "raw_files": verified,
         "compact_frozen_files": copied_compact,
         "selection": provenance["selection"],
         "interpretation": (
-            "Every re-fetched response exactly matched the bytes and SHA-256 recorded "
-            "when the OrthoDB v11 pilot was originally frozen. This release preserves "
-            "the raw API evidence for the selected pilot; it is not an exhaustive "
+            "Every response in this verification bundle exactly matched the byte count "
+            "and SHA-256 recorded when the OrthoDB v11 pilot was originally frozen. "
+            "When the offline path is used, the original retained workflow artifact is "
+            "the transport source; individual payload hashes still trace to the freeze manifest. "
+            "This release preserves raw API evidence for the selected pilot; it is not an exhaustive "
             "download of all orthologous groups."
         ),
     }
@@ -270,8 +285,18 @@ def main() -> int:
         "--source-archive-tar-gz", type=Path,
         help="Verify against the original raw-freeze tar.gz instead of re-fetching the live API.",
     )
+    parser.add_argument("--source-workflow-run-id", type=int)
+    parser.add_argument("--source-artifact-id", type=int)
+    parser.add_argument("--source-artifact-name")
     args = parser.parse_args()
-    replay(args.repo_root, args.output_dir, source_archive_tar_gz=args.source_archive_tar_gz)
+    replay(
+        args.repo_root,
+        args.output_dir,
+        source_archive_tar_gz=args.source_archive_tar_gz,
+        source_workflow_run_id=args.source_workflow_run_id,
+        source_artifact_id=args.source_artifact_id,
+        source_artifact_name=args.source_artifact_name,
+    )
     return 0
 
 
