@@ -1,0 +1,26 @@
+{
+  "duplicate_or_ambiguous_alias_rows": 0,
+  "exact_match_rate_among_mapped": 0.9999889911488837,
+  "exact_sequence_matches": 90835,
+  "exception_count": 552,
+  "frame_failures_among_mapped": 42,
+  "gene_missing_from_gff3": 0,
+  "internal_stop_records_among_mapped": 152,
+  "interpretation": "Aggregate of species-specific same-assembly reconstruction/consistency checks; not independent experimental validation.",
+  "mapping_coverage_of_predictions": 1.0,
+  "mapping_coverage_of_reference_cds": 0.9999009301557598,
+  "prediction_records": 90836,
+  "prediction_records_unmapped": 0,
+  "reference_cds_records": 90845,
+  "reference_cds_records_unmapped": 9,
+  "rna_missing": 0,
+  "schema_version": "1.0.0",
+  "sequence_mismatches": 1,
+  "species_included": [
+    "arabidopsis",
+    "rice"
+  ],
+  "transcript_gene_relationship_mismatches": 0,
+  "translation_protein_mismatches": 348,
+  "unique_one_to_one_mappings": 90836
+}

@@ -1,0 +1,205 @@
+{
+  "schema_version": "1.0.0",
+  "benchmark_run_id": 51492873066,
+  "benchmark_run_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066",
+  "benchmark_release_tag": "reactr-benchmarks-51492873066-1",
+  "benchmark_release_url": "https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-benchmarks-51492873066-1",
+  "benchmark_release_asset": "reactr-benchmarks-51492873066.part-aa",
+  "repository_commit": "c270ec0dc9923c104bb9ebb516c0866c1867ffc3",
+  "source_study_run_id": 51241420309,
+  "source_study_commit": "1e9e0d17b9a357dac9a4b14425139aa04ea67a1a",
+  "base": {
+    "species": "Arabidopsis thaliana",
+    "assembly_accession": "GCF_000001735.4",
+    "taxid": 3702,
+    "genome_fasta_bytes": 121164952
+  },
+  "target": {
+    "species": "Oryza sativa subsp. japonica",
+    "assembly_accession": "GCF_001433935.1",
+    "taxid": 39947,
+    "genome_fasta_bytes": 379109349
+  },
+  "execution": {
+    "runner_label": "ubuntu-24.04",
+    "cores": 4,
+    "replicates_per_workload": 3,
+    "timed_interval": "Full Snakemake execution only; archive retrieval, staging, Conda/external-asset setup, config generation and dry-run are excluded.",
+    "snakemake_version": "8.25.5",
+    "blastp_version": "2.16.0+",
+    "process_sampling_interval_ms": 200,
+    "stage_manifest_sha256": "6f5759db11a9dea9714a2f8e119fd3798a2dd799be5c92ddcec2149e1c2dc088"
+  },
+  "workloads": [
+    {
+      "workload_id": "small",
+      "requested_query_families": 1,
+      "actual_query_families": 1,
+      "query_residues": 417,
+      "family_ids": [
+        "100096at33090"
+      ],
+      "config_sha256": "b3b8fbc900fc244c5c6fed36fcf1fd7fab42d727239c00f82fed2d8fb9091666",
+      "query_fasta_sha256": "86957eb897550dab96c49afdc5600bef362d1f9c48f3d603760cb2986b0aaff2",
+      "successful_replicates": 3,
+      "completed_snake_steps": 571,
+      "external_assets_cache_hits": 0,
+      "conda_cache_hits": 3
+    },
+    {
+      "workload_id": "medium",
+      "requested_query_families": 5,
+      "actual_query_families": 5,
+      "query_residues": 1486,
+      "family_ids": [
+        "100096at33090",
+        "100197at33090",
+        "100206at33090",
+        "100327at33090",
+        "100343at33090"
+      ],
+      "config_sha256": "4ead81733382267720080eaf371b08c88a658be65194a5ee49d2c36543f2ecac",
+      "query_fasta_sha256": "4fb92d7fa153228a250b87ba7572d2b02be6b1819723e64e86d68a4ac3f31d52",
+      "successful_replicates": 3,
+      "completed_snake_steps": 1226,
+      "external_assets_cache_hits": 3,
+      "conda_cache_hits": 3
+    },
+    {
+      "workload_id": "large",
+      "requested_query_families": 20,
+      "actual_query_families": 20,
+      "query_residues": 9179,
+      "family_ids": [
+        "100096at33090",
+        "100197at33090",
+        "100206at33090",
+        "100327at33090",
+        "100343at33090",
+        "100359at33090",
+        "100426at33090",
+        "100466at33090",
+        "10050at33090",
+        "100595at33090",
+        "100614at33090",
+        "100665at33090",
+        "100797at33090",
+        "100838at33090",
+        "100at33090",
+        "10104at33090",
+        "101288at33090",
+        "1012at33090",
+        "10135at33090",
+        "101379at33090"
+      ],
+      "config_sha256": "a4559e3737508d743164737e664b233628b438b75671a277e19b56b74f28014a",
+      "query_fasta_sha256": "b0dfa068a2cb12df61ae55046c2765d54ffd6c09c312d42a1a6f1c7fb71628aa",
+      "successful_replicates": 3,
+      "completed_snake_steps": 2454,
+      "external_assets_cache_hits": 3,
+      "conda_cache_hits": 3
+    }
+  ],
+  "cache_and_runner_variability": {
+    "conda_cache": "hit for all nine replicates",
+    "external_assets_cache": "miss for all three small replicates; hit for all three medium and all three large replicates",
+    "cache_note": "Small matrix jobs started concurrently, all logged Cache not found for the pinned external-assets key, and at least one save attempt logged a reservation race. The installer populated the required pinned assets before each timed Snakemake execution. Setup and cache restoration are excluded from the timed interval; the recorded cache-state difference is retained.",
+    "host_hardware": "All jobs used ubuntu-24.04, exposed four logical CPUs and approximately 16 GiB RAM, but CPU models varied across the nine jobs: AMD EPYC 7763, AMD EPYC 9V74, AMD EPYC 9V45, Intel Xeon 6975P-C, and Intel Xeon Platinum 8573C."
+  },
+  "replicate_artifacts": [
+    {
+      "workload_id": "small",
+      "replicate": 1,
+      "artifact_name": "reactr-benchmark-small-1",
+      "artifact_id": 17735022815,
+      "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17735022815",
+      "artifact_zip_sha256": "348eea98c9bd1d677d858cc8bd3847fc0c03b97cebf50086f8c324808912021e",
+      "benchmark_record_path": "small/replicate-1/benchmark-record.json",
+      "benchmark_record_sha256": "572db027ace281689d2ebb761c67bbc3741e7d56893dad6cc30f13d35f6b7176"
+    },
+    {
+      "workload_id": "small",
+      "replicate": 2,
+      "artifact_name": "reactr-benchmark-small-2",
+      "artifact_id": 17734629025,
+      "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17734629025",
+      "artifact_zip_sha256": "a7fbda9bcd5f9d5f71ef80ce7c98ea049c35b1d335b7be031e2508cdbd47179d",
+      "benchmark_record_path": "small/replicate-2/benchmark-record.json",
+      "benchmark_record_sha256": "a4137e185988ec9ae80960ffa457b0493a515111348c2956a659f97a7138ac09"
+    },
+    {
+      "workload_id": "small",
+      "replicate": 3,
+      "artifact_name": "reactr-benchmark-small-3",
+      "artifact_id": 17734808198,
+      "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17734808198",
+      "artifact_zip_sha256": "cba9d84b3b2c1464c762a429fe4db7177b161318367c768575aea57e730c7fcc",
+      "benchmark_record_path": "small/replicate-3/benchmark-record.json",
+      "benchmark_record_sha256": "cf7303fd2b203c62b11fe7e3a0a63f33966b233cb82f7df1bb8ca398fcb2e955"
+    },
+    {
+      "workload_id": "medium",
+      "replicate": 1,
+      "artifact_name": "reactr-benchmark-medium-1",
+      "artifact_id": 17741878096,
+      "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17741878096",
+      "artifact_zip_sha256": "138aa4a34c0266814cfc8bc41305d9842419b46726ed8dad246ffb4772e4ca0c",
+      "benchmark_record_path": "medium/replicate-1/benchmark-record.json",
+      "benchmark_record_sha256": "d2d3d1cbea6a9bc1d8f17fbb77272b9c59d88fa86e6d73ff7752103991f16066"
+    },
+    {
+      "workload_id": "medium",
+      "replicate": 2,
+      "artifact_name": "reactr-benchmark-medium-2",
+      "artifact_id": 17745162478,
+      "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17745162478",
+      "artifact_zip_sha256": "50ff87e423c3489d17a248109323a2991ac2413cfc56f88373488ba5d75c02af",
+      "benchmark_record_path": "medium/replicate-2/benchmark-record.json",
+      "benchmark_record_sha256": "2e98a59155439eeec4bc2f48c3c228a6dfa83c9baccdf706a990c7094efc1e8e"
+    },
+    {
+      "workload_id": "medium",
+      "replicate": 3,
+      "artifact_name": "reactr-benchmark-medium-3",
+      "artifact_id": 17742895883,
+      "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17742895883",
+      "artifact_zip_sha256": "160b69ba1b289568ac563a5ac0b23cbb6ff99abfe38099901475f69154ce208c",
+      "benchmark_record_path": "medium/replicate-3/benchmark-record.json",
+      "benchmark_record_sha256": "b4e9f139ff144925522f5706493b39aba9a757dd053b4ae752f05a2662495894"
+    },
+    {
+      "workload_id": "large",
+      "replicate": 1,
+      "artifact_name": "reactr-benchmark-large-1",
+      "artifact_id": 17755233431,
+      "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17755233431",
+      "artifact_zip_sha256": "cd2202a3a369ea0fadf0aee61ab922c925f1b7f6993d61b809d39da66d7bfbf7",
+      "benchmark_record_path": "large/replicate-1/benchmark-record.json",
+      "benchmark_record_sha256": "9ff5831444c9766327426a971b54a6b855871870a5a29be46294e2d7c3672460"
+    },
+    {
+      "workload_id": "large",
+      "replicate": 2,
+      "artifact_name": "reactr-benchmark-large-2",
+      "artifact_id": 17754003929,
+      "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17754003929",
+      "artifact_zip_sha256": "aa5ad8cd08ffa2b39fcebb259d7b87987e618e41f428f7390183b67fecb1912f",
+      "benchmark_record_path": "large/replicate-2/benchmark-record.json",
+      "benchmark_record_sha256": "961ac5c15fc8f39893903e9f264b91725f669e440ac3ae089620531d66cb5fd0"
+    },
+    {
+      "workload_id": "large",
+      "replicate": 3,
+      "artifact_name": "reactr-benchmark-large-3",
+      "artifact_id": 17756633455,
+      "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17756633455",
+      "artifact_zip_sha256": "fb7f46bbbe9fea9fa5b8f4868033f5341c7ba2abec7d1f3ce5e6278edf0d873d",
+      "benchmark_record_path": "large/replicate-3/benchmark-record.json",
+      "benchmark_record_sha256": "428bb546c4b24f18faac05ae36fcc89770b1ac941e52361dc9eb994f067c9f45"
+    }
+  ],
+  "summary_status": "complete",
+  "records_received": 9,
+  "successful_records": 9,
+  "failed_or_incomplete_records": 0
+}

@@ -1,0 +1,234 @@
+{
+  "schema_version": "1.0.0",
+  "status": "complete",
+  "expected_workloads": [
+    "small",
+    "medium",
+    "large"
+  ],
+  "expected_replicates_per_workload": 3,
+  "records_received": 9,
+  "successful_records": 9,
+  "failed_or_incomplete_records": 0,
+  "interpretation": "Summaries are generated exclusively from recorded replicate JSON. A workload median is reported only when all three predeclared replicates completed successfully and contain that metric. Failed, missing, and incomplete replicates remain visible in raw records.",
+  "limitations": [
+    "Peak aggregate RSS and process-tree CPU are sampled every 200 ms; shorter-lived processes may be missed.",
+    "Disk footprint is measured recursively after the run and is not a continuous peak-disk measurement.",
+    "Replicates use staged frozen run inputs and prebuilt Conda environments; staging/setup/dry-run are outside the timed interval.",
+    "External bioinformatics asset cache state differed: all small replicates recorded an external-assets cache miss (the parallel jobs raced to populate the cache), while all medium and large replicates recorded a cache hit. Asset installation/setup was outside the timed interval.",
+    "All jobs used the ubuntu-24.04 runner label and four logical CPUs with approximately 16 GiB RAM, but underlying CPU models varied between replicates; these are descriptive measurements, not a hardware-controlled scaling experiment.",
+    "The OrthoDB families are a deterministic lexicographic pilot subset, not a random or exhaustive sample."
+  ],
+  "workloads": [
+    {
+      "workload_id": "small",
+      "requested_query_families": 1,
+      "actual_query_families": 1,
+      "expected_replicates": 3,
+      "records_received": 3,
+      "successful_replicates": 3,
+      "failed_or_incomplete_replicates": 0,
+      "missing_replicate_numbers": [],
+      "replicate_statuses": {
+        "1": {
+          "status": "completed",
+          "exit_status": 0
+        },
+        "2": {
+          "status": "completed",
+          "exit_status": 0
+        },
+        "3": {
+          "status": "completed",
+          "exit_status": 0
+        }
+      },
+      "all_three_replicates_successful": true,
+      "metrics": {
+        "wall_seconds": {
+          "median": 4740.073085709,
+          "minimum": 4054.213006722,
+          "maximum": 4748.209991819,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        },
+        "cpu_hours_observed": {
+          "median": 3.506125,
+          "minimum": 2.8571583333333335,
+          "maximum": 3.6155305555555555,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        },
+        "peak_aggregate_rss_mib_sampled": {
+          "median": 7841.80078125,
+          "minimum": 7602.76953125,
+          "maximum": 8760.3359375,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        },
+        "output_bytes": {
+          "median": 147096254,
+          "minimum": 147026032,
+          "maximum": 147109460,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        },
+        "work_directory_bytes": {
+          "median": 7560126042,
+          "minimum": 7560055993,
+          "maximum": 7560139241,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        },
+        "scheduled_steps": {
+          "median": 571,
+          "minimum": 571,
+          "maximum": 571,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        }
+      },
+      "measurement_status": "complete"
+    },
+    {
+      "workload_id": "medium",
+      "requested_query_families": 5,
+      "actual_query_families": 5,
+      "expected_replicates": 3,
+      "records_received": 3,
+      "successful_replicates": 3,
+      "failed_or_incomplete_replicates": 0,
+      "missing_replicate_numbers": [],
+      "replicate_statuses": {
+        "1": {
+          "status": "completed",
+          "exit_status": 0
+        },
+        "2": {
+          "status": "completed",
+          "exit_status": 0
+        },
+        "3": {
+          "status": "completed",
+          "exit_status": 0
+        }
+      },
+      "all_three_replicates_successful": true,
+      "metrics": {
+        "wall_seconds": {
+          "median": 6764.465490018,
+          "minimum": 6718.848854806,
+          "maximum": 9838.199979962,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        },
+        "cpu_hours_observed": {
+          "median": 4.65625,
+          "minimum": 4.649141666666667,
+          "maximum": 6.422402777777778,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        },
+        "peak_aggregate_rss_mib_sampled": {
+          "median": 8528.83203125,
+          "minimum": 8356.96875,
+          "maximum": 8758.98046875,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        },
+        "output_bytes": {
+          "median": 269766474,
+          "minimum": 269686954,
+          "maximum": 269792449,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        },
+        "work_directory_bytes": {
+          "median": 7684926017,
+          "minimum": 7684845936,
+          "maximum": 7684951709,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        },
+        "scheduled_steps": {
+          "median": 1226,
+          "minimum": 1226,
+          "maximum": 1226,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        }
+      },
+      "measurement_status": "complete"
+    },
+    {
+      "workload_id": "large",
+      "requested_query_families": 20,
+      "actual_query_families": 20,
+      "expected_replicates": 3,
+      "records_received": 3,
+      "successful_replicates": 3,
+      "failed_or_incomplete_replicates": 0,
+      "missing_replicate_numbers": [],
+      "replicate_statuses": {
+        "1": {
+          "status": "completed",
+          "exit_status": 0
+        },
+        "2": {
+          "status": "completed",
+          "exit_status": 0
+        },
+        "3": {
+          "status": "completed",
+          "exit_status": 0
+        }
+      },
+      "all_three_replicates_successful": true,
+      "metrics": {
+        "wall_seconds": {
+          "median": 11542.347489537,
+          "minimum": 9816.069230892,
+          "maximum": 12678.799436596,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        },
+        "cpu_hours_observed": {
+          "median": 7.947008333333333,
+          "minimum": 7.091875,
+          "maximum": 9.023766666666667,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        },
+        "peak_aggregate_rss_mib_sampled": {
+          "median": 8799.58984375,
+          "minimum": 8624.46484375,
+          "maximum": 8809.41015625,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        },
+        "output_bytes": {
+          "median": 519004261,
+          "minimum": 518955195,
+          "maximum": 519075370,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        },
+        "work_directory_bytes": {
+          "median": 7937956479,
+          "minimum": 7937907826,
+          "maximum": 7938027960,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        },
+        "scheduled_steps": {
+          "median": 2454,
+          "minimum": 2454,
+          "maximum": 2454,
+          "replicates_with_metric": 3,
+          "median_requires_all_three_successful_replicates": true
+        }
+      },
+      "measurement_status": "complete"
+    }
+  ]
+}

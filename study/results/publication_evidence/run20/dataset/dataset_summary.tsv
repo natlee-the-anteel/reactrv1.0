@@ -1,0 +1,3 @@
+role	species	taxid	assembly	genome_fasta_bytes	genome_fasta_sha256
+base/reference	Arabidopsis thaliana	3702	GCF_000001735.4	121164952	de99316d1d5597e9a5d40d943ff919c17d59b77116354a5d388b183b6f21075f
+target	Oryza sativa subsp. japonica	39947	GCF_001433935.1	379109349	9410fd4f65d64314cc3e48fc8620172ad0713eaef9f5cdf9dcf92929407d23ff

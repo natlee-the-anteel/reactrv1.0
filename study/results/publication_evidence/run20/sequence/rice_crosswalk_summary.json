@@ -1,0 +1,56 @@
+{
+  "ambiguous_reference_cds_ids": 0,
+  "created_at_utc": "2026-12-24T00:45:29.652481+00:00",
+  "crosswalk_coverage_of_predictions": 1.0,
+  "duplicate_prediction_identifiers": 0,
+  "exception_count": 160,
+  "exception_counts": {
+    "reference_gene_parent_unresolved": 2,
+    "reference_rna_fasta_unresolved": 158
+  },
+  "inputs": {
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/ncbi-reference-inputs/rice/cds_from_genomic.fna": {
+      "bytes": 74112063,
+      "sha256": "aff740b5d19ebdc9f577b1fd13686db3ec77894cd0223e80af626bde4c5c4be1"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/ncbi-reference-inputs/rice/genomic.gff": {
+      "bytes": 182970436,
+      "sha256": "4551adf1f7dd1879aa9a71deea71eb50be4d755060bf5c9dd1da2797effb7ce0"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/ncbi-reference-inputs/rice/protein.faa": {
+      "bytes": 24104897,
+      "sha256": "e6e5453327c7c3307da70be62451cf09fe23822ded5405e1291e8329fb1af630"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/ncbi-reference-inputs/rice/rna.fna": {
+      "bytes": 125506895,
+      "sha256": "31a013f672a9e52658e3315ad7a4d0e545d29c997661312bca258585c3c36de2"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/rice_reconstructed_cds.fasta": {
+      "bytes": 63048457,
+      "sha256": "ddb175450aa3c6fb736e1f417d4c932083299ff6fc5ee719abfe05dcdeabbb43"
+    }
+  },
+  "interpretation": "Crosswalks use exact versioned identifiers and GFF3 Parent relationships only. No gene-symbol, description, substring, version-stripping, or fuzzy sequence matching. Missing and ambiguous relationships remain as exceptions.",
+  "noncanonical_gff3_trans_splicing_intervals": 0,
+  "outputs": {
+    "rice_aliases.tsv": {
+      "bytes": 5149331,
+      "sha256": "6e6903be8db764adef1d1b57b865380e6016546dceb88660996dbe97af9abec4"
+    },
+    "rice_crosswalk_exceptions.tsv": {
+      "bytes": 18280,
+      "sha256": "9209f41bd4fa3c00728a7d3647573026c945ea38e63ba257caf4321c058e594d"
+    }
+  },
+  "prediction_records": 42575,
+  "prediction_records_with_unique_cds_crosswalk": 42575,
+  "prediction_records_without_unique_cds_crosswalk": 0,
+  "prediction_unique_identifiers": 42575,
+  "reference_cds_records": 42580,
+  "reference_cds_records_with_protein_id": 42580,
+  "reference_gff3_feature_ids": 88792,
+  "reference_protein_records": 42580,
+  "reference_rna_records": 53404,
+  "schema_version": "1.0.0",
+  "species": "rice"
+}

@@ -1,0 +1,10 @@
+{
+  "evaluated_groups": 20,
+  "group_f1_min": 0.25,
+  "group_f1_median": 0.7083333333333333,
+  "group_f1_max": 1,
+  "macro_precision": 0.6,
+  "macro_recall": 0.925,
+  "macro_f1": 0.6977777777777778,
+  "per_group_metrics_sha256": "c0de4f53077763b34ed1f5eab64f287d5a7f4101a76f52c6c9a04b455970a6e1"
+}

@@ -1,0 +1,63 @@
+{
+  "ambiguous_mapping_ids": 0,
+  "created_at_utc": "2026-12-23T23:43:06.953987+00:00",
+  "distinct_prediction_ids": 69,
+  "excluded_group_ids": [
+    "0at33090",
+    "100017at33090",
+    "100042at33090",
+    "10017at33090",
+    "100925at33090",
+    "101136at33090"
+  ],
+  "groups_evaluated": 20,
+  "groups_excluded": 6,
+  "groups_in_frozen_manifest": 26,
+  "input_checksums": {
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/orthology-prediction-extraction/actual_reactr_predictions.tsv": {
+      "bytes": 26618,
+      "sha256": "e154bd561f00b1910c713831e2e2f8dfa239fc1f1d929cbbc6c23f324fcfe9d8"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/orthology-prediction-extraction/prediction_ncbi_mapping.tsv": {
+      "bytes": 11829,
+      "sha256": "8acdfb71a4280017d007e787c09b5ceadd4f94234725ad9a3a55d955318e2360"
+    },
+    "study/data/processed/orthodb_gene_map.tsv": {
+      "bytes": 43211,
+      "sha256": "bf6eb43964d2ff563e1de409e5949c9ab947f71eeddc1dd9701afec79d725051"
+    },
+    "study/data/processed/orthodb_groups.tsv": {
+      "bytes": 1727,
+      "sha256": "d3a3d2365ab24e13f1000f13e7e63215956c9c73d4c326a2213746db739dbb67"
+    },
+    "study/data/processed/orthodb_reference.tsv": {
+      "bytes": 542,
+      "sha256": "86e11c65fb4fd172c18a3bcce6d2549fd7c3a4ad3a12e7b11ca39132e260aebe"
+    }
+  },
+  "interpretation": "Concordance with frozen OrthoDB v11 rice-side group membership; not biological ground truth.",
+  "macro": {
+    "f1": 0.6977777777777778,
+    "precision": 0.6,
+    "recall": 0.925,
+    "zero_division": 0
+  },
+  "micro": {
+    "f1": 0.6727272727272728,
+    "fn": 4,
+    "fp": 32,
+    "precision": 0.5362318840579711,
+    "recall": 0.9024390243902439,
+    "tp": 37
+  },
+  "minimum_group_target_met": true,
+  "prediction_mapping_coverage": 1.0,
+  "prediction_rows": 69,
+  "reference_mapping_exceptions": 9,
+  "schema_version": "1.0.0",
+  "target_group_count": 20,
+  "target_minimum_groups": 10,
+  "uniquely_mapped_prediction_ids": 69,
+  "unmatched_or_ambiguous_prediction_rows": 0,
+  "unmatched_prediction_families": []
+}

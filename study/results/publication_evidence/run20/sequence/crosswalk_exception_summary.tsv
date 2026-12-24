@@ -1,0 +1,4 @@
+species	prediction_records	reference_cds_records	unique_prediction_crosswalks	crosswalk_exceptions	rna_fasta_unresolved	gene_parent_unresolved	noncanonical_trans_splicing_intervals
+arabidopsis	48261	48265	48261	115	114	0	1
+rice	42575	42580	42575	160	158	2	0
+aggregate	90836	90845	90836	275	272	2	1

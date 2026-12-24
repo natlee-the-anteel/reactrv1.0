@@ -1,0 +1,2 @@
+evaluated_groups	group_f1_min	group_f1_median	group_f1_max	macro_precision	macro_recall	macro_f1
+20	0.25	0.7083333333333333	1.0	0.6	0.925	0.6977777777777778
