@@ -1,5 +1,5 @@
 evidence_type,source,status,commit,details
-"software_validation","docs/manuscript/generated/validation-summary.json","PASS","6089edabb4f1b03517dfdabeebc39dea93f63098","{""pass"":10,""fail"":0,""warn"":0,""skip"":0}"
+"software_validation","docs/manuscript/generated/validation-summary.json","PASS","2eb28a3cc677c24bbe53ba35a2345305b9a63737","{""pass"":10,""fail"":0,""warn"":0,""skip"":0}"
 "performance","docs/manuscript/generated/benchmark-records.normalized.jsonl:1","PASS","c270ec0dc9923c104bb9ebb516c0866c1867ffc3","{""workload"":""small"",""replicate"":1,""wall_seconds"":4740.073085709,""cpu_hours"":3.506125,""peak_rss_mib"":8760.3359375,""disk_bytes"":7560139241,""job_count"":571,""exit_status"":0}"
 "performance","docs/manuscript/generated/benchmark-records.normalized.jsonl:2","PASS","c270ec0dc9923c104bb9ebb516c0866c1867ffc3","{""workload"":""small"",""replicate"":2,""wall_seconds"":4054.2130067220005,""cpu_hours"":2.8571583333333335,""peak_rss_mib"":7602.76953125,""disk_bytes"":7560126042,""job_count"":571,""exit_status"":0}"
 "performance","docs/manuscript/generated/benchmark-records.normalized.jsonl:3","PASS","c270ec0dc9923c104bb9ebb516c0866c1867ffc3","{""workload"":""small"",""replicate"":3,""wall_seconds"":4748.209991819,""cpu_hours"":3.6155305555555555,""peak_rss_mib"":7841.80078125,""disk_bytes"":7560055993,""job_count"":571,""exit_status"":0}"
