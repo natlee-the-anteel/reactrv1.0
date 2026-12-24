@@ -2,7 +2,7 @@
 
 **Run basis:** full-study workflow run [#51241420309](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51241420309), source commit `1e9e0d17b9a357dac9a4b14425139aa04ea67a1a`. This inventory separates versions recorded for that completed run from pins in the repository's current environment files. Do not use benchmark-runner versions as substitutes for full-study versions.
 
-| Component | Run-recorded version | Evidence location | Citation | Audit note |
+| Component | Recorded or pinned version | Evidence location | Citation | Audit note |
 | --- | --- | --- | --- | --- |
 | Snakemake | 8.25.5 | archived controller environment | Köster & Rahmann (2012); Mölder et al. (2025) | workflow engine |
 | Python | 3.12.10 | archived controller environment | — | runtime |
@@ -14,9 +14,9 @@
 | MUSCLE | 5.3 | archived controller environment | Edgar (2022) | multiple sequence alignment |
 | IQ-TREE | 3.0.1 | archived controller environment | Wong et al. (2026) | phylogenetic inference |
 | MCScanX | commit `80282092163088f1315e5bc9d45707771f30287d`; REACTR patch `dag-score-vector-bounds-v1` | build marker and run log | Wang et al. (2012) | patched build of pinned upstream source; cite the local patch in methods |
-| KaKs_Calculator | 2.0.1 | phylogeny environment pin | Wang et al. (2010) | software package |
+| KaKs_Calculator | 2.0.1 | `workflow/envs/phylogeny.yaml` package pin | Wang et al. (2010) | workflow dependency version; confirm archived environment export before describing as executable-observed |
 | EMBOSS | 6.6.0 | controller environment pin | Rice et al. (2000) | utility suite |
-| SAMtools | 1.22 | sequence environment pin | Li et al. (2009) | exact build/use details remain in run environment/logs |
+| SAMtools | 1.22 | `workflow/envs/sequence.yaml` package pin | Li et al. (2009) | workflow dependency version; confirm archived environment export before describing as executable-observed |
 | FlashFry | 1.15 | immutable release URL in setup script | McKenna & Shendure (2018) | CRISPR target design component |
 | NCBI Datasets CLI | 18.44.1 | `study/manifests/datasets.yaml` recorded version | O'Leary et al. (2024) | use this historical run version, not current controller pin 18.30.1 |
 | MEME Suite | exact executable version not recorded | motif rules invoke MEME; version absent from captured full-study env manifest | Bailey et al. (2009) | do not report an exact version until recovered |

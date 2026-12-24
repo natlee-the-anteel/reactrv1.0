@@ -7,6 +7,7 @@ This directory contains a journal-neutral application-note draft and an evidence
 - [Manuscript draft](manuscript.md) — methods and results supported by run #20, OrthoDB v11 pilot, CDS/NCBI consistency analysis and target-side heuristic gene-model QC; performance evidence is now included with explicit runner/cache comparability limits.
 - [Evidence status](evidence_status.md) — what can and cannot be claimed from verified outputs.
 - [Claim/evidence matrix](claim_evidence_matrix.csv) — traceability requirements for every publication-facing claim.
+- [Software/version inventory](software_inventory.md) — run-specific version evidence, primary citations, and remaining MEME/license checks.
 
 ## Build an evidence snapshot
 
