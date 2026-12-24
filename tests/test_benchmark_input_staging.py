@@ -4,14 +4,7 @@ from pathlib import Path
 
 import pytest
 
-# The staged-input implementation is introduced by PR #116. Keep the regression
-# tests present, but skip collection until that dependency is merged to main.
-_staging = pytest.importorskip(
-    "benchmarks.stage_benchmark_inputs",
-    reason="staged-input implementation is provided by PR #116",
-)
-SELECTORS = _staging.SELECTORS
-stage = _staging.stage
+from benchmarks.stage_benchmark_inputs import SELECTORS, stage
 
 
 def _build_archive(tmp_path):
