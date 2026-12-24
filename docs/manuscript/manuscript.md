@@ -72,11 +72,34 @@ If Conda is installed elsewhere, source that installation's shell hook. Confirm 
 
 #### Configure inputs and verify the workflow
 
-**4. Set the base and target assemblies.** Edit config/config.yaml and set the base and target taxon identifiers and explicit NCBI assembly accessions. Confirm that the accessions correspond to the intended species, assembly name, and release. Disable taxon-based discovery for a fixed-assembly analysis. Preserve the configuration file with the run.
+**4. Set the base and target assemblies.** Open `config/config.yaml` in a text editor. Set the `taxon_ids` and `assembly_accessions` entries for both organisms; the assembly accessions take precedence. For the worked Arabidopsis–rice example, the relevant entries are:
 
-**5. Add query-family sequences.** Provide protein FASTA records under the query configuration. Use a unique, stable identifier for each record and avoid reusing one identifier for multiple isoforms. Keep a separate query-reference table that records source accessions and family membership. If the number of sequences is large, prepare a FASTA file and a corresponding configuration that follows the repository's user-configuration guide.
+~~~yaml
+taxon_ids:
+  target: 39947
+  base: 3702
+assembly_accessions:
+  target: GCF_001433935.1
+  base: GCF_000001735.4
+allow_taxon_discovery: false
+~~~
 
-**6. Review analysis parameters and optional modules.** Inspect the configured BLASTP thresholds, isoform policy, database releases, resource allocation, and optional analyses. Record any parameter that differs from the repository defaults. Treat gene-family assignment as a computational hypothesis: sequence-similarity hits and synteny support interpretation but do not establish orthology or biological function by themselves.
+Confirm that each accession matches the intended species, assembly name, and release on the NCBI Assembly page. Keep `allow_taxon_discovery: false` for a fixed-assembly analysis. Preserve the complete configuration file with the run; do not replace the other required sections of the repository's example configuration.
+
+**5. Add query-family sequences.** Under the `queries` key in `config/config.yaml`, add one named multi-line FASTA entry for each query family. A schematic entry is shown below; replace the example header and placeholder sequence with complete protein records before validation.
+
+~~~yaml
+queries:
+  MY_FAMILY:
+    >protein_accession_1 description
+    FULL_AMINO_ACID_SEQUENCE_FOR_RECORD_1
+    >protein_accession_2 description
+    FULL_AMINO_ACID_SEQUENCE_FOR_RECORD_2
+~~~
+
+The query name may contain letters, numbers, periods, underscores, and hyphens. Each FASTA record must have a unique header and a complete amino-acid sequence. Keep a separate query-reference table that maps each sequence to its source gene, transcript, protein accession, and family membership. Preserve isoforms only when that is the intended analysis; the default `isoform_policy: preserve` retains all available isoforms.
+
+**6. Review analysis parameters and optional modules.** Check the `mcscanx`, `thresholds`, `isoform_policy`, `database_versions`, and `resources` sections. In the repository's example configuration, the default BLASTP target search uses an E-value threshold of `1.0e-10`, a minimum identity of `15.0%`, and at most five retained hits per query; the base search uses E-value `1.0e-5`. HMMER sequence and domain E-value thresholds are `10.0`. MCScanX defaults are `s=5`, `g=-1`, `m=25`, and `e=1.0e-5`. These are software defaults, not universal biological thresholds. Change them only with a documented rationale and preserve the exact configuration. Enable optional modules only when their external tools, databases, and license requirements are satisfied. Treat gene-family assignment as a computational hypothesis: sequence-similarity hits and synteny support interpretation but do not establish orthology or biological function by themselves.
 
 **7. Validate the configuration and inspect a dry run.** Run the configuration validator and ask Snakemake to construct the workflow without executing it.
 
@@ -97,7 +120,7 @@ snakemake -s workflow/Snakefile --use-conda --conda-frontend mamba --cores 4
 
 Use a clean output directory for each independent analysis. Record the start and end times, host, cores, source commit, configuration checksum, and any external database versions. Do not change assembly selectors or biological parameters during a run without creating a new, separately documented analysis.
 
-**9. Inspect the principal outputs and exceptions.** Review data preparation, protein search, domain, alignment, phylogeny, annotation, and synteny outputs for the modules enabled in the configuration. Examine logs and status outputs for failed, skipped, and no-hit states; these are not interchangeable. Confirm that predicted gene and transcript identifiers map to the intended source records. Retain ambiguous or missing crosswalks as exceptions rather than resolving them through fuzzy identifier matching.
+**9. Inspect the principal outputs and exceptions.** From the repository root, inspect the `data/genome/{base,target}/` and `data/proteome/{base,target}/` directories for the downloaded assemblies, annotations, proteins, and provenance records. Query-specific results are written under `output/{query}/`; run summaries and provenance records are written under `reports/` when report generation is enabled. Review the output status files and rule logs for failed, skipped, and no-hit states; these are not interchangeable. Confirm that predicted gene and transcript identifiers map to the intended source records. Retain ambiguous or missing crosswalks as exceptions rather than resolving them through fuzzy identifier matching. A workflow step completing successfully means that the configured computation completed, not that every query returned a biological hit.
 
 **10. Reproduce the archived Arabidopsis–rice case study (optional worked example).** To run the fixed study configuration rather than the general root configuration, activate the same REACTR environment and invoke the study runner from the repository root.
 
@@ -154,15 +177,7 @@ The worked example is a fixed-assembly demonstration, not a benchmark of biologi
 
 ### Troubleshooting
 
-| Problem | Possible cause | Recommended action |
-| --- | --- | --- |
-| Configuration validation fails | Missing or ambiguous assembly accession, malformed query FASTA, or unsupported parameter combination | Recheck configuration against the schema and verify every FASTA identifier is unique. |
-| Dry run reports missing inputs | Incorrect relative path, incomplete download, or output/input path mismatch | Run from the repository root, inspect the configured file paths, and verify input checksums. |
-| A rule environment fails to solve | Channel conflict, platform-specific package availability, or changed package metadata | Preserve the solver output, check the environment YAML at the selected commit, and retry in a clean environment without modifying biological parameters. |
-| Workflow exits with a missing output | A prior rule failed, an optional executable/database is absent, or a downstream file contract is unmet | Inspect the first failed rule and its stderr log; do not treat the missing output as a no-hit result. |
-| Crosswalk is incomplete or ambiguous | Annotation versions, identifier versions, multi-parent features, or unresolved RNA/protein links | Keep an exception table and review source GFF3 relationships. Avoid gene-symbol or substring-based fuzzy matching. |
-| Internal stops or translation mismatches appear | Partial models, organellar genetic codes, RNA editing, trans-splicing, pseudogenes, or annotation conventions | Stratify by contig accession and annotation exceptions; inspect records individually before changing the model. |
-| Benchmark time is unusually high | Shared assembly preparation, database indexing, memory pressure, host variation, or cache miss | Record the runner and cache state; use per-rule timing and a fixed host before comparing workloads. |
+Use Table 1 to diagnose common installation, configuration, and interpretation problems. Inspect the earliest failed rule in the Snakemake log; downstream missing files are often consequences of that first failure. Do not interpret a failed or skipped rule as a biological no-hit result.
 
 ### Time Considerations
 
@@ -211,3 +226,17 @@ Wang, D., Zhang, Y., Zhang, Z., Zhu, J., & Yu, J. (2010). KaKs_Calculator 2.0: A
 Wang, Y., Tang, H., DeBarry, J. D., Tan, X., Li, J., Wang, X., Lee, T.-h., Jin, H., Marler, B., Guo, H., Kissinger, J. C., & Paterson, A. H. (2012). MCScanX: A toolkit for detection and evolutionary analysis of gene synteny and collinearity. *Nucleic Acids Research, 40*(7), e49. https://doi.org/10.1093/nar/gkr1293
 
 Wong, T. K. F., Ly-Trong, N., Ren, H., Demotte, P., Baños, H., Roger, A. J., Susko, E., Bielow, C., De Maio, N., Goldman, N., Hahn, M. W., Dos Reis, M., Vinh, L. S., Huttley, G., Lanfear, R., & Minh, B. Q. (2026). IQ-TREE 3: Phylogenomic inference software using complex evolutionary models. *Molecular Biology and Evolution, 43*(5), msag117. https://doi.org/10.1093/molbev/msag117
+
+## Table 1. Troubleshooting common REACTR workflow problems
+
+| Problem | Possible cause | Recommended action |
+| --- | --- | --- |
+| Configuration validation fails | Missing or ambiguous assembly accession, malformed query FASTA, or unsupported parameter combination | Recheck configuration against the schema and verify every FASTA identifier is unique. |
+| Dry run reports missing inputs | Incorrect relative path, incomplete download, or output/input path mismatch | Run from the repository root, inspect the configured file paths, and verify input checksums. |
+| A rule environment fails to solve | Channel conflict, platform-specific package availability, or changed package metadata | Preserve the solver output, check the environment YAML at the selected commit, and retry in a clean environment without modifying biological parameters. |
+| Workflow exits with a missing output | A prior rule failed, an optional executable/database is absent, or a downstream file contract is unmet | Inspect the first failed rule and its stderr log; do not treat the missing output as a no-hit result. |
+| Crosswalk is incomplete or ambiguous | Annotation versions, identifier versions, multi-parent features, or unresolved RNA/protein links | Keep an exception table and review source GFF3 relationships. Avoid gene-symbol or substring-based fuzzy matching. |
+| Internal stops or translation mismatches appear | Partial models, organellar genetic codes, RNA editing, trans-splicing, pseudogenes, or annotation conventions | Stratify by contig accession and annotation exceptions; inspect records individually before changing the model. |
+| Benchmark time is unusually high | Shared assembly preparation, database indexing, memory pressure, host variation, or cache miss | Record the runner and cache state; use per-rule timing and a fixed host before comparing workloads. |
+
+*Note.* QC flags, failed workflow rules, and no-hit results represent different states. Review the relevant provenance and log records before interpreting an empty output.
