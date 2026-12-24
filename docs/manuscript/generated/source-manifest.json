@@ -5,7 +5,7 @@
     "path": "scripts/build_manuscript_evidence.py",
     "git_blob_sha": "30681aebae1baa32eae36d5e258e9ecfcf70465d"
   },
-  "inventory_source_commit": "6089edabb4f1b03517dfdabeebc39dea93f63098",
+  "inventory_source_commit": "2eb28a3cc677c24bbe53ba35a2345305b9a63737",
   "benchmark": {
     "workflow_run_id": 51492873066,
     "workflow_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066",
@@ -126,13 +126,14 @@
     ]
   },
   "validation": {
-    "workflow_run_id": 51658609594,
-    "workflow_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51658609594",
-    "artifact_id": 17796758425,
-    "artifact_name": "reactr-validation-51658609594-1",
-    "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51658609594/artifacts/17796758425",
-    "artifact_zip_sha256": "0bdfff8435f9ae219f3742ba0616ecc10dc500c06cb3089cf0c6d5c0f32416ba",
-    "report_sha256": "f334d96033cb655a014ab78c3bebd187ea66b01004ef074fd71467894a701aff",
+    "workflow_run_id": 51663515460,
+    "workflow_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51663515460",
+    "source_commit": "2eb28a3cc677c24bbe53ba35a2345305b9a63737",
+    "artifact_id": 17799078668,
+    "artifact_name": "reactr-validation-51663515460-1",
+    "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51663515460/artifacts/17799078668",
+    "artifact_zip_sha256": "0d9295c9c464167727547c58677cb66cf9191b179443ce220dcd4a9a109973b9",
+    "report_sha256": "574099145a11c25f729b8b8dc483da08bfe9a6bc6c43b51195b66d6a0ac1fce5",
     "result": {
       "overall_status": "PASS",
       "pass": 10,

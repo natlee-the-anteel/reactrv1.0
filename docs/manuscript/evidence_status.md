@@ -39,7 +39,7 @@
 
 ## Generated evidence inventory
 
-A reproducible evidence inventory is committed in [docs/manuscript/generated/](generated/README.md). The source manifest maps all nine benchmark replicates to the original Actions artifact ZIPs and embedded record checksums, and ties the validation/OrthoDB/CDS inputs to their exact source workflows and committed summary files. The inventory records 10/10 quick-validation checks as PASS, nine of nine benchmark replicate records as successful, and the two comparative analyses as separately scoped PASS results. These status labels describe completion of the named procedures, not independent biological validation.
+A reproducible evidence inventory is committed in [docs/manuscript/generated/](generated/README.md). The source manifest maps all nine benchmark replicates to the original Actions artifact ZIPs and embedded record checksums, and ties the validation/OrthoDB/CDS inputs to their exact source workflows and committed summary files. The current quick-validation record is run [#51663515460](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51663515460) on merge commit `2eb28a3cc677c24bbe53ba35a2345305b9a63737` (10 PASS, 0 FAIL/WARN/SKIP; source artifact and SHA-256 checks are recorded in the inventory). The inventory also records nine of nine benchmark replicate records as successful and the two comparative analyses as separately scoped PASS results. These status labels describe completion of the named procedures, not independent biological validation.
 
 ## Durable evidence
 
