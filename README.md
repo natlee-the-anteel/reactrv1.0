@@ -249,7 +249,7 @@ Start with the [documentation index](docs/README.md) and [repository layout guid
 
 GitHub's **Cite this repository** interface reads the repository's `CITATION.cff`. Please cite REACTR and the underlying tools/databases used in an analysis. The citation metadata lists [Zenodo DOI 10.5281/zenodo.18306541](https://doi.org/10.5281/zenodo.18306541); the maintainer confirms that the DOI resolver works. See [release and citation notes](docs/release_and_citation.md) for the distinction between a resolving identifier and a verified match to a particular source revision.
 
-The repository code is distributed under the [MIT License](LICENSE). Third-party software, databases, and restricted tools retain their own terms; see [optional tools and licenses](docs/optional_tools_and_licenses.md).
+The repository code is distributed under the [MIT License](LICENSE). Third-party software, databases, and restricted tools retain their own terms; see [third-party notices](THIRD_PARTY_NOTICES.md) and the [optional tools/license review](docs/optional_tools_and_licenses.md).
 
 ## Acknowledgements
 
