@@ -23,6 +23,7 @@ Use this checklist for the final submission/release candidate. A checked item in
 - [ ] Merge the metadata correction in PR #123 (all CI checks passed); then verify the live Zenodo concept/version records against the exact archived source. Keep the DOI withheld unless source commit, files, checksums, metadata and license match; synchronize `CITATION.cff`, README and manuscript only after verification.
 - [ ] Select an application-note venue and verify its current scope, article type, author instructions, figure/table limits and reference style.
 - [x] Add primary citations for the major recorded software/database components to the manuscript.
+- [ ] Resolve the NCBI Datasets CLI provenance discrepancy: original full-study `run_manifest.json` reports 18.30.1, while the dataset specification and later archive-inspection reference downloader report 18.44.1.
 - [ ] Recover or explicitly qualify the exact MEME Suite executable version (invoked by motif rules but not captured in the archived run environment).
 - [ ] Complete license/attribution review for the exact enabled tools and data.
 - [ ] Rebuild the evidence inventory from the archived raw files and perform a final claim/table/figure traceability review at one immutable commit.
