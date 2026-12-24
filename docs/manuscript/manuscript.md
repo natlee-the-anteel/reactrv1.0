@@ -1,4 +1,4 @@
-# Basic Protocol: Using REACTR for comparative gene-family characterization across plant genomes
+# Using REACTR for comparative gene-family characterization across plant genomes
 
 Nathan Lee
 
