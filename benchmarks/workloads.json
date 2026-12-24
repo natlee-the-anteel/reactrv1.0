@@ -1,46 +1,209 @@
 {
-  "schema_version": "1.1",
-  "description": "Small, medium, and large Arabidopsis-rice workloads. All runs use the same four-core allocation. Workloads remain blocked until the exact OrthoDB query-family export and all input checksums are frozen and approved.",
+  "schema_version": "2.0.0",
+  "description": "Controlled benchmark contract for nested workloads drawn from the frozen OrthoDB v11 Arabidopsis-rice query family pilot. Concrete per-scale configs, query FASTAs, and their SHA-256 values are generated deterministically by benchmarks/prepare_workloads.py before measurement and stored with every raw replicate.",
+  "base": {
+    "species": "Arabidopsis thaliana",
+    "taxid": 3702,
+    "assembly_accession": "GCF_000001735.4"
+  },
+  "target": {
+    "species": "Oryza sativa subsp. japonica",
+    "taxid": 39947,
+    "assembly_accession": "GCF_001433935.1"
+  },
   "execution": {
+    "runner": "ubuntu-24.04",
     "cores": 4,
     "replicates": 3,
-    "target_accession": "GCF_000001735.4",
-    "base_accession": "GCF_001433935.1",
-    "software_and_thresholds": "Use the same repository revision, conda environments, software versions, config, and scientific thresholds for every scale; record resolved versions and config in each raw run record."
+    "same_repository_revision": true,
+    "same_conda_environments": true,
+    "same_external_asset_cache": true,
+    "timed_interval": "Full Snakemake execution only; input staging, environment setup, reference retrieval, config generation, and dry-run are excluded.",
+    "input_staging": "Pre-stage genome, sorted annotation, proteome, and download provenance from successful full-study run #20; Snakemake must not perform NCBI network downloads during timed execution.",
+    "process_sampling_interval_ms": 200,
+    "peak_rss_method": "Sampled aggregate RSS of Snakemake process and observed descendants; processes shorter than the sampling interval may be missed.",
+    "disk_method": "Recursive file-size scan after run completion; report output directory and whole work directory separately.",
+    "caching": "Restore the same pinned Conda and external bioinformatics asset caches for each replicate. Record cache hit/miss state and exact environment exports."
+  },
+  "source_inputs": {
+    "study/config/reactr.yaml": {
+      "sha256": "a4559e3737508d743164737e664b233628b438b75671a277e19b56b74f28014a"
+    },
+    "study/data/processed/query_families.fasta": {
+      "bytes": 9743,
+      "sha256": "b0dfa068a2cb12df61ae55046c2765d54ffd6c09c312d42a1a6f1c7fb71628aa"
+    },
+    "study/manifests/datasets.yaml": {
+      "bytes": 7746,
+      "sha256": "6b5edb1728547ac3178365153ecd052de0679c27eeb57d749b23590362ea6e82"
+    },
+    "study/manifests/checksums.sha256": {
+      "bytes": 2705,
+      "sha256": "64d238f7e5cdd2a1e54f5a8295c217d36730ff8b51abf04392b88e1e8eb26bd1"
+    },
+    "study/data/processed/orthodb_provenance.json": {
+      "sha256": "046a695ce451cf141d52a352c67c91decc1411695a5030b7988ecfeeceff34ee"
+    },
+    "study/data/processed/orthodb_gene_map.tsv": {
+      "bytes": 43211,
+      "sha256": "bf6eb43964d2ff563e1de409e5949c9ab947f71eeddc1dd9701afec79d725051"
+    },
+    "study/data/processed/orthodb_groups.tsv": {
+      "bytes": 1727,
+      "sha256": "d3a3d2365ab24e13f1000f13e7e63215956c9c73d4c326a2213746db739dbb67"
+    },
+    "study/data/processed/orthodb_reference.tsv": {
+      "bytes": 542,
+      "sha256": "86e11c65fb4fd172c18a3bcce6d2549fd7c3a4ad3a12e7b11ca39132e260aebe"
+    }
+  },
+  "orthodb_selection": {
+    "release": "v11.0",
+    "selected_groups": 20,
+    "groups_checked_with_orthologs": 26,
+    "groups_found_by_search": 8559,
+    "unexamined_candidate_groups": 8533,
+    "excluded_groups": 6,
+    "selection_rule": "Lexicographically first qualifying OrthoDB groups with unique sequence mappings in both species; pilot subset only, not random or exhaustive."
   },
   "workloads": [
     {
       "id": "small",
       "scale": "small",
       "requested_query_families": 1,
-      "status": "blocked",
-      "reason": "The OrthoDB v11 ortholog-group export and exact input files are not yet exported, checksum-pinned, and approved; see docs/reference_benchmarks.md. Do not run or report measurements until frozen.",
-      "target_accession": "GCF_000001735.4",
-      "base_accession": "GCF_001433935.1",
-      "inputs": {},
-      "command": ["snakemake", "-s", "workflow/Snakefile", "--use-conda", "--cores", "4", "--configfile", "{repo}/config/config.yaml", "--directory", "{output_dir}"]
+      "actual_query_families": 1,
+      "family_ids": [
+        "100096at33090"
+      ],
+      "status": "ready_to_generate",
+      "config_generator": "benchmarks/prepare_workloads.py",
+      "config_output": "benchmarks/generated/small/reactr.yaml",
+      "query_fasta_output": "benchmarks/generated/small/query_families.fasta",
+      "base_accession": "GCF_000001735.4",
+      "base_taxid": 3702,
+      "target_accession": "GCF_001433935.1",
+      "target_taxid": 39947,
+      "cores": 4,
+      "command_template": [
+        "snakemake",
+        "--snakefile",
+        "{repo}/workflow/Snakefile",
+        "--directory",
+        "{work_dir}",
+        "--use-conda",
+        "--conda-frontend",
+        "mamba",
+        "--conda-prefix",
+        "{repo}/.snakemake/conda",
+        "--cores",
+        "4",
+        "--printshellcmds",
+        "--configfile",
+        "{config_path}",
+        "--rerun-incomplete",
+        "all"
+      ]
     },
     {
       "id": "medium",
       "scale": "medium",
       "requested_query_families": 5,
-      "status": "blocked",
-      "reason": "The OrthoDB v11 ortholog-group export and exact input files are not yet exported, checksum-pinned, and approved; see docs/reference_benchmarks.md. Do not run or report measurements until frozen.",
-      "target_accession": "GCF_000001735.4",
-      "base_accession": "GCF_001433935.1",
-      "inputs": {},
-      "command": ["snakemake", "-s", "workflow/Snakefile", "--use-conda", "--cores", "4", "--configfile", "{repo}/config/config.yaml", "--directory", "{output_dir}"]
+      "actual_query_families": 5,
+      "family_ids": [
+        "100096at33090",
+        "100197at33090",
+        "100206at33090",
+        "100327at33090",
+        "100343at33090"
+      ],
+      "status": "ready_to_generate",
+      "config_generator": "benchmarks/prepare_workloads.py",
+      "config_output": "benchmarks/generated/medium/reactr.yaml",
+      "query_fasta_output": "benchmarks/generated/medium/query_families.fasta",
+      "base_accession": "GCF_000001735.4",
+      "base_taxid": 3702,
+      "target_accession": "GCF_001433935.1",
+      "target_taxid": 39947,
+      "cores": 4,
+      "command_template": [
+        "snakemake",
+        "--snakefile",
+        "{repo}/workflow/Snakefile",
+        "--directory",
+        "{work_dir}",
+        "--use-conda",
+        "--conda-frontend",
+        "mamba",
+        "--conda-prefix",
+        "{repo}/.snakemake/conda",
+        "--cores",
+        "4",
+        "--printshellcmds",
+        "--configfile",
+        "{config_path}",
+        "--rerun-incomplete",
+        "all"
+      ]
     },
     {
       "id": "large",
       "scale": "large",
       "requested_query_families": 20,
-      "status": "blocked",
-      "reason": "The OrthoDB v11 ortholog-group export and exact input files are not yet exported, checksum-pinned, and approved; if fewer than 20 qualifying groups exist, use all qualifying groups and label the reduced workload. See docs/reference_benchmarks.md. Do not run or report measurements until frozen.",
-      "target_accession": "GCF_000001735.4",
-      "base_accession": "GCF_001433935.1",
-      "inputs": {},
-      "command": ["snakemake", "-s", "workflow/Snakefile", "--use-conda", "--cores", "4", "--configfile", "{repo}/config/config.yaml", "--directory", "{output_dir}"]
+      "actual_query_families": 20,
+      "family_ids": [
+        "100096at33090",
+        "100197at33090",
+        "100206at33090",
+        "100327at33090",
+        "100343at33090",
+        "100359at33090",
+        "100426at33090",
+        "100466at33090",
+        "10050at33090",
+        "100595at33090",
+        "100614at33090",
+        "100665at33090",
+        "100797at33090",
+        "100838at33090",
+        "100at33090",
+        "10104at33090",
+        "101288at33090",
+        "1012at33090",
+        "10135at33090",
+        "101379at33090"
+      ],
+      "status": "ready_to_generate",
+      "config_generator": "benchmarks/prepare_workloads.py",
+      "config_output": "benchmarks/generated/large/reactr.yaml",
+      "query_fasta_output": "benchmarks/generated/large/query_families.fasta",
+      "base_accession": "GCF_000001735.4",
+      "base_taxid": 3702,
+      "target_accession": "GCF_001433935.1",
+      "target_taxid": 39947,
+      "cores": 4,
+      "command_template": [
+        "snakemake",
+        "--snakefile",
+        "{repo}/workflow/Snakefile",
+        "--directory",
+        "{work_dir}",
+        "--use-conda",
+        "--conda-frontend",
+        "mamba",
+        "--conda-prefix",
+        "{repo}/.snakemake/conda",
+        "--cores",
+        "4",
+        "--printshellcmds",
+        "--configfile",
+        "{config_path}",
+        "--rerun-incomplete",
+        "all"
+      ]
     }
-  ]
+  ],
+  "benchmark_results_status": "not_yet_measured",
+  "results_file": "benchmarks/benchmark-results.csv",
+  "preparation_command": "python benchmarks/prepare_workloads.py",
+  "measurement_workflow": ".github/workflows/run-study-benchmarks.yml"
 }

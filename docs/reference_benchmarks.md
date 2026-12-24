@@ -19,13 +19,13 @@ The initial independent gene-family reference is **OrthoDB v11.0 (November 2022)
 
 These accessions identify the REACTR genome contexts. OrthoDB membership is taxon-scoped and is not guaranteed to represent either exact assembly release. Assembly-specific identifiers therefore require explicit alias mappings; unresolved mappings must remain visible.
 
-**Important status:** the resource, release, taxonomic scope, assembly contexts, and retrieval contract are selected and documented, but the exact OrthoDB ortholog-group subset has not yet been exported, checksum-pinned, or approved as a scientific benchmark. The manifest deliberately says so; no fabricated or synthetic data are presented as biological reference data. Freeze the selected export and SHA-256 before publishing metrics.
+**Frozen pilot status:** a checksum-pinned v11 subset is now committed under `study/data/processed/`. The provenance report records 8,559 candidate groups from the API search, 26 groups checked in detail, and 20 qualifying groups selected; six checked groups were excluded for incomplete/ambiguous mappings, and 8,533 candidates remain unexamined. The 20 groups were selected lexicographically, so this is a deterministic pilot subset, not a random or exhaustive sample. Exact output file hashes and API response provenance are recorded in `study/data/processed/orthodb_provenance.json` and `benchmarks/reference/manifest.json`.
 
 ## Retrieval and provenance
 
 OrthoDB v11 supports tab-delimited retrieval at `https://data.orthodb.org/v11/tab?id=<ORTHOLOG_GROUP_ID>&species=<TAXID>`. Select ortholog groups at the appropriate taxonomic level and retain membership for the two taxa. Record each exact source URL, retrieval timestamp, release, taxids, selection rationale, file size, and SHA-256 in `benchmarks/reference/manifest.json`. The comparator requires an expected SHA-256 and refuses mismatches. Do not use the mutable `current` endpoint.
 
-The repository does not bundle a bulk export. The small synthetic fixture under `tests/fixtures/reference/` tests software behavior only; it is not biological evidence.
+The frozen group table, audited member-to-NCBI mapping table, representative query reference, and 20-sequence query FASTA are listed with byte counts and SHA-256 values in `benchmarks/reference/manifest.json`. They are a compact, selected export rather than a full OrthoDB bulk archive. Synthetic fixtures still test software behavior only and are not biological evidence.
 
 ## Matching and metrics
 
