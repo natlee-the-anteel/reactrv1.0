@@ -32,7 +32,7 @@ Acknowledgements are optional. Add only confirmed non-author contributions and p
 
 ## Generative AI disclosure
 
-Wiley's current AI guidance asks authors to identify the tool and version, location and purpose of use, whether it affected key arguments or conclusions, and the human process used to review and verify the output. Authors remain responsible for accuracy and references; AI tools cannot be listed as authors.
+Wiley's published AI-generated-content language states that AI tools cannot fulfil the role of an author and that substantive AI-generated content must be described transparently and in detail in the Methods, Acknowledgements, or an equivalent section (with an exception for tools used only for spelling, grammar, or general editing). Authors remain responsible for the accuracy of AI-generated information and for referencing supporting work. The current journal submission instructions and Wiley policy should be checked again at submission.
 
 The current manuscript contains this draft statement:
 
