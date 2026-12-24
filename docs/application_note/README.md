@@ -10,18 +10,18 @@ This directory contains a journal-neutral application-note draft and an evidence
 
 ## Build an evidence snapshot
 
-From the repository root, after collecting the relevant outputs:
+From the repository root, download and extract the [benchmark release archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-benchmarks-51492873066-1) into a directory named `benchmark-release`. The extracted archive includes the workflow-generated raw replicate JSONL at `benchmark-release/benchmark-summary/benchmark-raw.jsonl`.
 
 ~~~bash
 python scripts/build_application_note.py \
   --validation validation-results/<run>/validation_report.json \
-  --benchmark-jsonl benchmark-results/measurements.jsonl \
+  --benchmark-jsonl benchmark-release/benchmark-summary/benchmark-raw.jsonl \
   --reference-comparison reference-comparison.json \
   --sequence-validation sequence-reference.json \
-  --benchmark-jsonl study/results/benchmarks/run-51492873066/benchmark-raw.jsonl \\\n  --output-dir application-note-build
+  --output-dir application-note-build
 ~~~
 
-Inputs are optional. Missing inputs are recorded as **NOT PROVIDED**, never converted into zeroes or passes. Use the benchmark JSONL from the extracted benchmark release archive when rebuilding the snapshot. The builder emits a machine-readable evidence inventory, a Markdown summary, and a CSV table. It does not run analyses or manufacture scientific results.
+Inputs are optional. Missing inputs are recorded as **NOT PROVIDED**, never converted into zeroes or passes. The builder emits a machine-readable evidence inventory, a Markdown summary, and a CSV table. It does not run analyses or manufacture scientific results.
 
 ## Required before submission
 

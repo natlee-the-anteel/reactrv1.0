@@ -94,6 +94,9 @@ The comparison is limited to the two specified assemblies and the exact versione
 
 ### Runtime and resource use
 All nine predeclared benchmark replicates succeeded (three per workload), and every replicate completed every scheduled Snakemake step. The workload sets contained 1, 5, and 20 families (417, 1,486, and 9,179 query residues). Table 1 reports medians and observed min–max ranges across three replicates; sampled RSS is converted from MiB to GiB and disk sizes from bytes to decimal GB.
+
+**Table 1.** Controlled REACTR workload execution and resource measurements (three replicates per workload).
+
 | Workload | Families | Query residues | Replicates | Wall time, min (median; min–max) | CPU time, h (median; min–max) | Sampled peak RSS, GiB (median; min–max) | Output directory, GB (median) | Snakemake steps |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Small | 1 | 417 | 3/3 | 79.0 (67.6–79.1) | 3.51 (2.86–3.62) | 7.66 (7.42–8.56) | 0.147 | 571/571 |
