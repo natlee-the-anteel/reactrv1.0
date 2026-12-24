@@ -20,8 +20,8 @@ A checked item indicates that evidence exists or a project decision has been rec
 - [ ] Complete the permanent OrthoDB raw-response Release by verifying the 61 frozen payloads from the retained original live-freeze artifact against the manifest and publishing the archive plus checksum.
 - [ ] Build and smoke-test OCI/Apptainer images for the exact release commit; record immutable image digest(s).
 - [ ] Inspect the live Zenodo record metadata and archive contents; identify whether the DOI is concept/version-specific and verify source revision, files, checksums and license before claiming it archives this exact release.
-- [ ] Reconcile the NCBI Datasets CLI provenance discrepancy: original full-study run manifest reports 18.30.1, while the dataset specification and later reference downloader report 18.44.1.
-- [ ] Recover or explicitly qualify the exact MEME Suite executable version (invoked by motif rules but not captured in the archived run environment).
+- [x] Explicitly qualify the NCBI Datasets CLI provenance discrepancy: the original full-study run manifest reports 18.30.1; the dataset specification and later reference downloader report 18.44.1. The manuscript/software inventory preserve all three records and do not claim a single version for all stages.
+- [x] Explicitly qualify the MEME Suite version: 5.5.9 is declared in the annotation environment, but the historical full-study executable version was not captured; it is not presented as an observed runtime version.
 - [ ] Complete component-level license/attribution review for the exact enabled tools and datasets.
 - [ ] Run the evidence builder from archived raw files and perform a final manuscript/table/figure/source traceability check at one immutable commit.
 - [ ] Tag and publish the semantic software release only after source revision, image digest, archive/DOI mapping, license notices and reproducibility instructions are reconciled.
