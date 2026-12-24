@@ -15,6 +15,10 @@ The case study uses frozen *Arabidopsis thaliana* base/reference assembly GCF_00
 - [Submission notes](submission_notes.md) — journal-neutral structure and the later venue-formatting process.
 - [Supplementary materials and data](supplementary_materials.md) — durable data archives, compact committed results, generated tables and figure sources.
 
+## Generated evidence inventory
+
+The [generated inventory](generated/evidence_inventory.md) and [CSV](generated/evidence_inventory.csv) are based on the original source inputs collected under [generated/](generated/). The [source manifest](generated/source-manifest.json) maps each of the nine benchmark replicates to its original workflow artifact ID, ZIP checksum and embedded record checksum; it also identifies the exact validation report and committed OrthoDB/CDS summary files used. The inventory is deliberately claim-safe: software validation, benchmark completion, OrthoDB pilot concordance and same-assembly sequence consistency are reported as separate evidence types.
+
 ## Build the compact evidence inventory
 
 The development helper can emit a claim-safe inventory from a validation report and/or raw benchmark JSONL:

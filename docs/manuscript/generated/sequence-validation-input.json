@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "workflow_revision": "6089edabb4f1b03517dfdabeebc39dea93f63098",
+  "source_path": "study/results/publication_evidence/run20/sequence/aggregate_summary.json",
+  "source_git_blob_sha": "d0b0811d68f1795143a812eaf2ec56aaf816cb53",
+  "source_workflow_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51473356590",
+  "evidence_type": "same_assembly_cds_reconstruction_consistency",
+  "prediction_records": 90836,
+  "unique_one_to_one_mappings": 90836,
+  "prediction_records_unmapped": 0,
+  "exact_sequence_matches": 90835,
+  "sequence_mismatches": 1,
+  "exact_match_rate_among_mapped": 0.9999889911488837,
+  "reference_cds_records": 90845,
+  "reference_cds_records_unmapped": 9,
+  "mapping_coverage_of_reference_cds": 0.9999009301557598,
+  "frame_failures_among_mapped": 42,
+  "internal_stop_records_among_mapped": 152,
+  "translation_protein_mismatches": 348,
+  "exception_count": 552,
+  "species_included": [
+    "arabidopsis",
+    "rice"
+  ],
+  "interpretation": "Same-assembly reconstruction consistency only; not independent experimental validation. Frame/internal-stop/translation flags can overlap."
+}

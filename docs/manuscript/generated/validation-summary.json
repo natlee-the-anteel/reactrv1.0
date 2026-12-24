@@ -1,0 +1,25 @@
+{
+  "overall_status": "PASS",
+  "counts": {
+    "FAIL": 0,
+    "PASS": 10,
+    "SKIP": 0,
+    "WARN": 0
+  },
+  "repository": {
+    "branch": "main",
+    "commit": "6089edabb4f1b03517dfdabeebc39dea93f63098",
+    "working_tree_dirty": false
+  },
+  "profile": "quick",
+  "duration_seconds": 8.005,
+  "source": {
+    "workflow_run_id": 51658609594,
+    "artifact_id": 17796758425,
+    "artifact_name": "reactr-validation-51658609594-1",
+    "artifact_zip_sha256": "0bdfff8435f9ae219f3742ba0616ecc10dc500c06cb3089cf0c6d5c0f32416ba",
+    "report_sha256": "f334d96033cb655a014ab78c3bebd187ea66b01004ef074fd71467894a701aff",
+    "source_artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51658609594/artifacts/17796758425"
+  },
+  "interpretation": "All 10 listed offline software/configuration/fixture checks passed. Biological validity, independent reference agreement, and large-scale performance were not validated by this quick-validation profile."
+}

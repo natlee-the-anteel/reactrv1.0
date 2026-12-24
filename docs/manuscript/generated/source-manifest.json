@@ -1,0 +1,175 @@
+{
+  "schema_version": "1.0.0",
+  "generated_for": "REACTR journal-neutral research article",
+  "generator": {
+    "path": "scripts/build_manuscript_evidence.py",
+    "git_blob_sha": "30681aebae1baa32eae36d5e258e9ecfcf70465d"
+  },
+  "inventory_source_commit": "6089edabb4f1b03517dfdabeebc39dea93f63098",
+  "benchmark": {
+    "workflow_run_id": 51492873066,
+    "workflow_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066",
+    "source_commit": "1e9e0d17b9a357dac9a4b14425139aa04ea67a1a",
+    "implementation_commit": "c270ec0dc9923c104bb9ebb516c0866c1867ffc3",
+    "expected_records": 9,
+    "successful_records": 9,
+    "failed_or_incomplete_records": 0,
+    "records": [
+      {
+        "workload": "small",
+        "replicate": 1,
+        "artifact_id": 17735022815,
+        "artifact_name": "reactr-benchmark-small-1",
+        "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17735022815",
+        "artifact_zip_sha256": "348eea98c9bd1d677d858cc8bd3847fc0c03b97cebf50086f8c324808912021e",
+        "record_sha256": "572db027ace281689d2ebb761c67bbc3741e7d56893dad6cc30f13d35f6b7176",
+        "completed_steps": 571,
+        "scheduled_steps": 571,
+        "exit_status": 0
+      },
+      {
+        "workload": "small",
+        "replicate": 2,
+        "artifact_id": 17734629025,
+        "artifact_name": "reactr-benchmark-small-2",
+        "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17734629025",
+        "artifact_zip_sha256": "a7fbda9bcd5f9d5f71ef80ce7c98ea049c35b1d335b7be031e2508cdbd47179d",
+        "record_sha256": "a4137e185988ec9ae80960ffa457b0493a515111348c2956a659f97a7138ac09",
+        "completed_steps": 571,
+        "scheduled_steps": 571,
+        "exit_status": 0
+      },
+      {
+        "workload": "small",
+        "replicate": 3,
+        "artifact_id": 17734808198,
+        "artifact_name": "reactr-benchmark-small-3",
+        "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17734808198",
+        "artifact_zip_sha256": "cba9d84b3b2c1464c762a429fe4db7177b161318367c768575aea57e730c7fcc",
+        "record_sha256": "cf7303fd2b203c62b11fe7e3a0a63f33966b233cb82f7df1bb8ca398fcb2e955",
+        "completed_steps": 571,
+        "scheduled_steps": 571,
+        "exit_status": 0
+      },
+      {
+        "workload": "medium",
+        "replicate": 1,
+        "artifact_id": 17741878096,
+        "artifact_name": "reactr-benchmark-medium-1",
+        "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17741878096",
+        "artifact_zip_sha256": "138aa4a34c0266814cfc8bc41305d9842419b46726ed8dad246ffb4772e4ca0c",
+        "record_sha256": "d2d3d1cbea6a9bc1d8f17fbb77272b9c59d88fa86e6d73ff7752103991f16066",
+        "completed_steps": 1226,
+        "scheduled_steps": 1226,
+        "exit_status": 0
+      },
+      {
+        "workload": "medium",
+        "replicate": 2,
+        "artifact_id": 17745162478,
+        "artifact_name": "reactr-benchmark-medium-2",
+        "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17745162478",
+        "artifact_zip_sha256": "50ff87e423c3489d17a248109323a2991ac2413cfc56f88373488ba5d75c02af",
+        "record_sha256": "2e98a59155439eeec4bc2f48c3c228a6dfa83c9baccdf706a990c7094efc1e8e",
+        "completed_steps": 1226,
+        "scheduled_steps": 1226,
+        "exit_status": 0
+      },
+      {
+        "workload": "medium",
+        "replicate": 3,
+        "artifact_id": 17742895883,
+        "artifact_name": "reactr-benchmark-medium-3",
+        "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17742895883",
+        "artifact_zip_sha256": "160b69ba1b289568ac563a5ac0b23cbb6ff99abfe38099901475f69154ce208c",
+        "record_sha256": "b4e9f139ff144925522f5706493b39aba9a757dd053b4ae752f05a2662495894",
+        "completed_steps": 1226,
+        "scheduled_steps": 1226,
+        "exit_status": 0
+      },
+      {
+        "workload": "large",
+        "replicate": 1,
+        "artifact_id": 17755233431,
+        "artifact_name": "reactr-benchmark-large-1",
+        "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17755233431",
+        "artifact_zip_sha256": "cd2202a3a369ea0fadf0aee61ab922c925f1b7f6993d61b809d39da66d7bfbf7",
+        "record_sha256": "9ff5831444c9766327426a971b54a6b855871870a5a29be46294e2d7c3672460",
+        "completed_steps": 2454,
+        "scheduled_steps": 2454,
+        "exit_status": 0
+      },
+      {
+        "workload": "large",
+        "replicate": 2,
+        "artifact_id": 17754003929,
+        "artifact_name": "reactr-benchmark-large-2",
+        "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17754003929",
+        "artifact_zip_sha256": "aa5ad8cd08ffa2b39fcebb259d7b87987e618e41f428f7390183b67fecb1912f",
+        "record_sha256": "961ac5c15fc8f39893903e9f264b91725f669e440ac3ae089620531d66cb5fd0",
+        "completed_steps": 2454,
+        "scheduled_steps": 2454,
+        "exit_status": 0
+      },
+      {
+        "workload": "large",
+        "replicate": 3,
+        "artifact_id": 17756633455,
+        "artifact_name": "reactr-benchmark-large-3",
+        "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066/artifacts/17756633455",
+        "artifact_zip_sha256": "fb7f46bbbe9fea9fa5b8f4868033f5341c7ba2abec7d1f3ce5e6278edf0d873d",
+        "record_sha256": "428bb546c4b24f18faac05ae36fcc89770b1ac941e52361dc9eb994f067c9f45",
+        "completed_steps": 2454,
+        "scheduled_steps": 2454,
+        "exit_status": 0
+      }
+    ]
+  },
+  "validation": {
+    "workflow_run_id": 51658609594,
+    "workflow_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51658609594",
+    "artifact_id": 17796758425,
+    "artifact_name": "reactr-validation-51658609594-1",
+    "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51658609594/artifacts/17796758425",
+    "artifact_zip_sha256": "0bdfff8435f9ae219f3742ba0616ecc10dc500c06cb3089cf0c6d5c0f32416ba",
+    "report_sha256": "f334d96033cb655a014ab78c3bebd187ea66b01004ef074fd71467894a701aff",
+    "result": {
+      "overall_status": "PASS",
+      "pass": 10,
+      "fail": 0,
+      "warn": 0,
+      "skip": 0
+    }
+  },
+  "reference_comparison": {
+    "path": "study/results/publication_evidence/run20/orthology/comparison_summary.json",
+    "git_blob_sha": "03bd30d54bd7b9d0a48d21572ecab6ae140182e0",
+    "derived_from_run_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51470064884",
+    "metrics": {
+      "groups_evaluated": 20,
+      "tp": 37,
+      "fp": 32,
+      "fn": 4,
+      "micro_f1": 0.6727272727272728,
+      "macro_f1": 0.6977777777777778
+    }
+  },
+  "sequence_validation": {
+    "path": "study/results/publication_evidence/run20/sequence/aggregate_summary.json",
+    "git_blob_sha": "d0b0811d68f1795143a812eaf2ec56aaf816cb53",
+    "derived_from_run_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51473356590",
+    "metrics": {
+      "predictions": 90836,
+      "exact_matches": 90835,
+      "reference_cds_unmatched": 9,
+      "exceptions": 552
+    }
+  },
+  "limitations": [
+    "Independent audit was waived by maintainer decision; no independent report or independent reproduction exists.",
+    "Quick validation checks offline software/configuration/fixture behavior, not biological correctness.",
+    "OrthoDB subset is lexicographic pilot, not random or exhaustive; the vast majority of search candidates were not inspected.",
+    "Same-assembly NCBI comparison is reconstruction consistency, not experimental ground truth.",
+    "Benchmark samples process CPU/RSS at 200 ms, measures disk footprint after completion, excludes setup/staging, and uses heterogeneous hosted runner CPU models."
+  ]
+}
