@@ -14,10 +14,10 @@ on:
         required: false
         default: "50894982008"
         type: string
-      source_artifact_name:
-        description: "Original raw API response artifact name"
+      source_artifact_id:
+        description: "Exact original raw API response artifact ID"
         required: false
-        default: "reactr-orthodb-v11-raw-50894982008"
+        default: "17481835466"
         type: string
 
 permissions:
@@ -44,7 +44,7 @@ jobs:
       - name: Download original live-freeze raw-response artifact
         uses: actions/download-artifact@v7
         with:
-          name: ${{ inputs.source_artifact_name || 'reactr-orthodb-v11-raw-50894982008' }}
+          artifact-ids: ${{ inputs.source_artifact_id || '17481835466' }}
           run-id: ${{ inputs.source_run_id || '50894982008' }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ${{ runner.temp }}/orthodb-v11-original
@@ -55,9 +55,13 @@ jobs:
           SOURCE_ARCHIVE_TAR_GZ="$(find "$RUNNER_TEMP/orthodb-v11-original" -type f -name orthodb-v11-raw.tar.gz -print -quit)"
           test -n "$SOURCE_ARCHIVE_TAR_GZ"
           test -s "$SOURCE_ARCHIVE_TAR_GZ"
+          echo "Original raw-freeze tarball SHA-256: $(sha256sum "$SOURCE_ARCHIVE_TAR_GZ" | awk '{print $1}')" >> "$GITHUB_STEP_SUMMARY"
           python study/scripts/archive_orthodb_raw.py \
             --repo-root . \
             --source-archive-tar-gz "$SOURCE_ARCHIVE_TAR_GZ" \
+            --source-workflow-run-id "${{ inputs.source_run_id || '50894982008' }}" \
+            --source-artifact-id "${{ inputs.source_artifact_id || '17481835466' }}" \
+            --source-artifact-name "reactr-orthodb-v11-raw-50894982008" \
             --output-dir "$RUNNER_TEMP/orthodb-v11-raw-bundle"
 
           REPORT_PATH="$RUNNER_TEMP/orthodb-v11-raw-bundle/ORTHODB-RAW-ARCHIVE-VERIFICATION.json" python - <<'PY'
