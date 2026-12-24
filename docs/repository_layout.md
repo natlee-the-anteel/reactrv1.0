@@ -15,6 +15,7 @@ implementation scripts live in their owning directories.
 ├── config.yaml               # legacy config consumed by compatibility entry points
 ├── setup.sh                  # compatibility wrapper -> scripts/setup.sh
 ├── .github/                  # workflows and repository automation
+├── .test/                    # catalog working directory and deterministic smoke-test fixture
 ├── bin/                      # validation, parsing, provenance, and safety utilities
 ├── benchmarks/               # benchmark protocol and measured result records
 ├── config/                   # catalog-facing config, schema-adjacent guidance
@@ -22,7 +23,7 @@ implementation scripts live in their owning directories.
 ├── dev/
 │   └── requirements-dev.txt  # pinned Python test/development dependencies
 ├── docs/                     # user, developer, methods, operations and manuscript guides
-│   └── manuscript/           # journal-neutral article, evidence matrix, inventory and supplements
+│   └── manuscript/           # journal-neutral article, evidence matrix, generated evidence and supplements
 ├── modules/                  # main analysis rules
 ├── LoadDatasets_modules/     # dataset acquisition and preparation rules
 ├── profiles/                 # local and Slurm profile templates
@@ -54,6 +55,10 @@ implementation scripts live in their owning directories.
 | `config.yaml` | Compatibility configuration | Still consumed by the root Snakefile and stage-specific loader; keep synchronized with `config/config.yaml`. |
 | `setup.sh` | Compatibility entry point | Keeps the simple documented install command; implementation is in `scripts/setup.sh`. |
 | `.gitignore`, `.dockerignore`, `.snakemake-workflow-catalog.yml`, `pytest.ini` | Top-level project configuration | Tooling expects or benefits from these conventional root-level settings. |
+
+The hidden `.test/` directory is intentional: Snakemake uses it as a clean working directory for Workflow Catalog rulegraph checks and as the location of a tiny deterministic fixture. Its `config.yaml` is a catalog/test fixture, not a production environment manifest. Python test fixtures and tests remain under `tests/`.
+
+`LoadDatasets_modules/` is also intentional rather than a duplicate of `modules/`: it contains the data-acquisition and preparation rules still included by the compatibility root `Snakefile` and `scripts/LoadDatasets.smk`. Do not move or remove it without first migrating those entry points and their regression tests.
 
 There are no runtime or development dependency manifests at the root.
 The controller environment is `workflow/envs/controller.yaml`; development
