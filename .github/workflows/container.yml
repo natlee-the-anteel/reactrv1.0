@@ -89,13 +89,13 @@ jobs:
               "platforms": ["linux/amd64"],
           }
           Path(os.environ["RUNNER_TEMP"], "reactr-image-metadata", "image-digest.json").write_text(
-              json.dumps(manifest, indent=2, sort_keys=True) + "\\n",
+              json.dumps(manifest, indent=2, sort_keys=True) + "\n",
               encoding="utf-8",
           )
           print(json.dumps(manifest, indent=2))
           PY
           echo "## Immutable OCI image" >> "$GITHUB_STEP_SUMMARY"
-          echo 'Source commit: `$SOURCE_COMMIT`' >> "$GITHUB_STEP_SUMMARY"
+          echo "Source commit: $SOURCE_COMMIT" >> "$GITHUB_STEP_SUMMARY"
           echo "Image: `$IMAGE@$DIGEST`" >> "$GITHUB_STEP_SUMMARY"
           echo "Workflow: $RUN_URL" >> "$GITHUB_STEP_SUMMARY"
 
