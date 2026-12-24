@@ -40,7 +40,7 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       STUDY_RUN_ID: ${{ inputs.study_run_id || '51241420309' }}
       RUN_ATTEMPT: ${{ inputs.run_attempt || '1' }}
-      REUSE_PRIOR_INSPECTION_RUN_ID: ${{ github.event_name == 'pull_request' && '51465623305' || inputs.reuse_inspection_run_id }}
+      REUSE_PRIOR_INSPECTION_RUN_ID: ${{ github.event_name == 'pull_request' && '51468460478' || inputs.reuse_inspection_run_id }}
     steps:
       - name: Check out inspection code
         uses: actions/checkout@v7
