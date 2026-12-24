@@ -65,3 +65,10 @@ sha256sum -c study/manifests/checksums.sha256
 If NCBI changes package metadata or a checksum differs, do not update the
 manifest silently. Determine whether the biological payload or only package
 metadata changed and document the discrepancy.
+
+
+## Controlled performance benchmark
+
+The nested 1-, 5-, and 20-family Arabidopsis–rice workloads were each run three times with four Snakemake cores on the frozen inputs described above. All nine replicates completed successfully. The records, exact runner/software/cache metadata, logs, environment snapshots, regenerated summary tables and plots are in [benchmark run #51492873066](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066) and the [durable benchmark release](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-benchmarks-51492873066-1). The run used benchmark revision `c270ec0dc9923c104bb9ebb516c0866c1867ffc3`; the source inputs were staged from full-study run #20.
+
+Median Snakemake wall times were 79.0, 112.7, and 192.4 minutes for 1, 5, and 20 query families (three replicates per scale). These are descriptive measurements only: hosted-runner CPU models varied, external-assets cache-hit status differed for the small workload, and setup was excluded from the timed interval. See [the benchmark protocol and complete summary](../benchmarks/README.md) for medians, ranges, disk/resource measurements, cache details, sampling limitations and archive checksum. Do not interpret the observations as hardware-normalized scaling or general performance guarantees.
