@@ -73,20 +73,29 @@ if [[ "${REACTR_INSTALL_ASSETS:-1}" == "1" ]]; then
     fi
 
     # MCScanX source is pinned to a full commit SHA, not a moving branch/tag.
+    # REACTR applies a local bounds fix to dagchainer.cc because upstream v1.0.0
+    # iterates to the pre-compaction vector length after print_chains() shrinks it.
     MC_COMMIT="80282092163088f1315e5bc9d45707771f30287d"
-    if [[ ! -x "$PRESET/MCScanX" || ! -x "$PRESET/duplicate_gene_classifier" ]]; then
+    MC_PATCH_ID="dag-score-vector-bounds-v1"
+    MC_BUILD_ID="$MC_COMMIT:$MC_PATCH_ID"
+    MC_BUILD_MARKER="$PRESET/MCScanX.buildinfo"
+    if [[ ! -x "$PRESET/MCScanX" || ! -x "$PRESET/duplicate_gene_classifier" || \
+          ! -s "$MC_BUILD_MARKER" || "$(cat "$MC_BUILD_MARKER" 2>/dev/null || true)" != "$MC_BUILD_ID" ]]; then
         TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/mcscanx.XXXXXX")"
         trap 'rm -rf "$TMP_DIR"' EXIT
-        log "Building MCScanX at $MC_COMMIT"
+        log "Building MCScanX at $MC_COMMIT with REACTR patch $MC_PATCH_ID"
         curl --fail --location --retry 3 \
             "https://github.com/wyp1125/MCScanX/archive/$MC_COMMIT.zip" \
             --output "$TMP_DIR/mcscanx.zip"
         unzip -q "$TMP_DIR/mcscanx.zip" -d "$TMP_DIR"
         SRC="$TMP_DIR/MCScanX-$MC_COMMIT"
         [[ -d "$SRC" ]] || fail "MCScanX source archive did not contain the expected directory."
+        "$CONDA_EXE" run --name "$ENV_NAME" python "$REACTR_DIR/bin/patch_mcscanx.py" "$SRC/dagchainer.cc"
         (cd "$SRC" && make)
         install -m 0755 "$SRC/MCScanX" "$PRESET/MCScanX"
         install -m 0755 "$SRC/duplicate_gene_classifier" "$PRESET/duplicate_gene_classifier"
+        printf '%s\\n' "$MC_BUILD_ID" > "$MC_BUILD_MARKER.tmp"
+        mv "$MC_BUILD_MARKER.tmp" "$MC_BUILD_MARKER"
         rm -rf "$TMP_DIR"
         trap - EXIT
     fi

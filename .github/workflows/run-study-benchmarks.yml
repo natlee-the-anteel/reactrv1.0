@@ -193,6 +193,7 @@ jobs:
           path: |
             preset/FlashFry.jar
             preset/MCScanX
+            preset/MCScanX.buildinfo
             preset/duplicate_gene_classifier
             preset/pfam
           key: reactr-assets-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workflow/envs/controller.yaml', 'workflow/envs/*.yaml', 'setup.sh', 'scripts/setup.sh', 'dev/requirements-dev.txt') }}
@@ -220,6 +221,7 @@ jobs:
           path: |
             preset/FlashFry.jar
             preset/MCScanX
+            preset/MCScanX.buildinfo
             preset/duplicate_gene_classifier
             preset/pfam
           key: ${{ steps.assets-cache.outputs.cache-primary-key }}
