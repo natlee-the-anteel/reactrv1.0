@@ -20,7 +20,7 @@ Use this checklist for the final submission/release candidate. A checked item in
 - [ ] Obtain the independent audit required by issue #92 from a reviewer who did not implement the study, evaluators, benchmark or manuscript.
 - [ ] Reconcile any independent-audit discrepancy and record claim-by-claim PASS/PARTIAL/FAIL verdicts.
 - [ ] Build and smoke-test OCI/Apptainer images on the final release commit and record immutable image digest(s). A passing PR container smoke test is not itself a recorded release digest.
-- [ ] Verify the live Zenodo concept/version records against the exact archived source; withhold unverified DOI claims and synchronize `CITATION.cff`, README and manuscript only after verification.
+- [ ] Merge the metadata correction in PR #123 (all CI checks passed); then verify the live Zenodo concept/version records against the exact archived source. Keep the DOI withheld unless source commit, files, checksums, metadata and license match; synchronize `CITATION.cff`, README and manuscript only after verification.
 - [ ] Select an application-note venue and verify its current scope, article type, author instructions, figure/table limits and reference style.
 - [x] Add primary citations for the major recorded software/database components to the manuscript.
 - [ ] Recover or explicitly qualify the exact MEME Suite executable version (invoked by motif rules but not captured in the archived run environment).
