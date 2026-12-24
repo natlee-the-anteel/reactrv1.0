@@ -127,9 +127,9 @@ The macro-averaged precision, recall, and F1 across groups were 0.600, 0.925, an
 
 The 20 per-family TP/FP/FN, precision, recall and F1 values are retained in [`per_group_metrics.tsv`](../../study/results/publication_evidence/run20/orthology/per_group_metrics.tsv); the six excluded groups and nine unresolved reference-member mappings are separately listed in [`excluded_groups.tsv`](../../study/results/publication_evidence/run20/orthology/excluded_groups.tsv) and [`reference_exceptions.tsv`](../../study/results/publication_evidence/run20/orthology/reference_exceptions.tsv). Nine rice-side OrthoDB reference-member mapping exceptions (eight ambiguous exact-sequence matches and one incomplete sequence) were preserved and excluded from unique reference mapping. Only 26 of 8,559 candidate groups were checked in detail; the 20 selected groups were the lexicographically earliest qualifying groups, so the selection is neither random nor exhaustive. Figure 1 shows the per-family F1 distribution. The aggregate metrics and source-input checksums are in [`comparison_summary.json`](../../study/results/publication_evidence/run20/orthology/comparison_summary.json). The compact package records the source archive artifact ID and ZIP digest in [`evidence_manifest.json`](../../study/results/publication_evidence/run20/evidence_manifest.json). These results quantify agreement with the selected OrthoDB v11 computational reference subset; they are not biological ground truth, experimental function, or proof of orthology.
 
-**Figure 2.** Rice-side F1 concordance for each of the 20 lexicographically selected OrthoDB v11 qualifying groups. Group-level scores are descriptive and are not independent biological validation.
+**Figure 1.** Rice-side F1 concordance for each of the 20 lexicographically selected OrthoDB v11 qualifying groups. Group-level scores are descriptive and are not independent biological validation.
 
-![Figure 2. OrthoDB per-family F1](../../study/results/publication_evidence/run20/plots/orthodb_per_group_f1.svg)
+![Figure 1. OrthoDB per-family F1](../../study/results/publication_evidence/run20/plots/orthodb_per_group_f1.svg)
 
 
 ### Gene-model QC diagnostics
