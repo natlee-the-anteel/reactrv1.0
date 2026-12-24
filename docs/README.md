@@ -34,6 +34,7 @@ Use this index to find the user guide and technical references.
 ## Research manuscript and publication evidence
 
 - [Research article and evidence package](manuscript/README.md) — journal-neutral manuscript, evidence status, claim matrix, software inventory, supplementary data and release checklist.
+- [Third-party notices](../THIRD_PARTY_NOTICES.md) and [detailed license review](optional_tools_and_licenses.md) — preliminary upstream terms and outstanding release audit.
 
 ## Development and release
 
