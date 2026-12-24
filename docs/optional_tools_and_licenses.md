@@ -44,6 +44,6 @@ Before tagging a public software release, produce a version-specific inventory t
 3. Copies of every required upstream LICENSE/COPYING/NOTICE file for redistributed code/binaries.
 4. Database/data license and attribution notes for the exact frozen release files.
 5. A list of optional/restricted tools and features excluded from the default install.
-6. A concise `THIRD_PARTY_NOTICES` file and machine-readable SBOM (SPDX and CycloneDX). The container CI generates both formats against the exact pushed OCI digest; the SBOM covers packages detected in the image only, not optional tools and external databases installed separately.
+6. A concise `THIRD_PARTY_NOTICES` file and machine-readable SBOM (SPDX and CycloneDX). PR #126 configures the container CI to generate both formats against the exact pushed OCI digest; first successful main-branch generation remains pending. The SBOM will cover packages detected in the image only, not optional tools and external databases installed separately.
 
 **Status:** Preliminary source-level review only. Full component/transitive license audit and the release-specific SBOM remain open in Issue #93. Do not describe licensing as fully cleared until those deliverables exist.
