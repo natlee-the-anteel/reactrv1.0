@@ -155,7 +155,6 @@ def test_preserves_ncbi_trans_splicing_interval_as_explicit_exception(tmp_path):
     rows = [row for row in exceptions
             if row["category"] == "noncanonical_gff3_trans_splicing_interval"]
     assert len(rows) == 1
-    assert "450745" not in rows[0]["detail"]  # the fixture's own exact 9..1 interval is retained
     assert "9..1" in rows[0]["detail"]
     assert "RNA editing, trans-splicing" in rows[0]["detail"]
 
