@@ -90,7 +90,7 @@ Confirm that each accession matches the intended species, assembly name, and rel
 
 ~~~yaml
 queries:
-  MY_FAMILY:
+  MY_FAMILY: |
     >protein_accession_1 description
     FULL_AMINO_ACID_SEQUENCE_FOR_RECORD_1
     >protein_accession_2 description
