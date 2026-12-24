@@ -25,9 +25,9 @@ def fixtures(tmp_path: Path):
          "p3\tXP_9\texact_unique_accession_match"])
     reference = tsv(tmp_path / "ref.tsv",
         "group_id\torthodb_gene_id\ttaxid\tncbi_protein_accession\tmapping_status",
-        ["OG1\t39947_1\t39947\tXP_1\texact_unique_accession_match",
-         "OG1\t39947_2\t39947\tXP_3\texact_unique_accession_match",
-         "OG2\t39947_4\t39947\tXP_9\texact_unique_accession_match"])
+        ["OG1\t39947_1\t39947\tXP_1\tcomplete_unique_sequence_match",
+         "OG1\t39947_2\t39947\tXP_3\tcomplete_unique_sequence_match",
+         "OG2\t39947_4\t39947\tXP_9\tcomplete_unique_sequence_match"])
     groups = tsv(tmp_path / "groups.tsv",
         "group_id\tqualifies\texclusion_reason",
         ["OG1\ttrue\t", "OG2\ttrue\t", "OG3\tfalse\tmissing_one_or_both_species"])
