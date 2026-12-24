@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "prediction_records": 90836,
+  "reference_cds_records": 90845,
+  "unique_one_to_one_mappings": 90836,
+  "mapping_coverage_of_predictions": 1,
+  "mapping_coverage_of_reference_cds": 0.9999009301557598,
+  "exact_sequence_matches": 90835,
+  "exact_match_rate_among_mapped": 0.9999889911488837,
+  "sequence_mismatches": 1,
+  "reference_cds_records_unmapped": 9,
+  "frame_failures_among_mapped": 42,
+  "internal_stop_records_among_mapped": 152,
+  "translation_protein_mismatches": 348,
+  "exception_count": 552,
+  "species_included": [
+    "arabidopsis",
+    "rice"
+  ],
+  "interpretation": "Aggregate of species-specific same-assembly reconstruction/consistency checks; not independent experimental validation."
+}

@@ -25,7 +25,7 @@
 - The completed CDS comparison found 90,835/90,836 exact nucleotide matches among uniquely mapped predictions (99.9989% aggregate), with 100% prediction-side mapping coverage and nine unmatched reference CDS records; the one nucleotide mismatch and all translation/frame/internal-stop/crosswalk exceptions are retained in the archive.
 - Corrected target-side gene-model QC on run #20 recorded four GFF3 exon/intron-consistency flags and the specified CDS heuristic counts/exclusions, with exact input and full-report hashes. These are diagnostic flags only.
 - The repository includes offline validation, provenance, crosswalk/comparison, and controlled benchmark tooling.
-- The controlled benchmark matrix completed all nine 1/5/20-family four-core replicates; raw records and generated summaries/plots are durably archived, with host and cache variation disclosed.
+- The controlled benchmark matrix completed all nine 1/5/20-family four-core replicates; raw records and generated summaries/plots are durably archived, with host and cache variation disclosed. Compact archived-study evidence includes assembly checksum table, species/aggregate CDS comparison and crosswalk exception tables, the full 20-group OrthoDB per-group metrics table, exclusions, reference exceptions, and a regenerated family-level F1 figure under `study/results/publication_evidence/run20/`.
 
 ## Claims not supported yet
 
@@ -33,7 +33,7 @@
 - A claim that heuristic GFF3/CDS QC flags establish biological gene-model errors or genome-wide annotation accuracy.
 - A claim that REACTR is experimentally validated or that OrthoDB concordance is biological ground truth.
 - A publication-ready immutable container digest for the final source commit.
-- A verified Zenodo DOI for the exact source archive.
+- A verified Zenodo DOI for the exact source archive (the unverified CFF DOI is proposed for removal in PR #123).
 - A fully reconciled executable inventory: the exact MEME Suite version is not present in the captured full-study environment snapshot.
 - Independent audit approval or compliance with a selected journal's current author instructions.
 
@@ -46,6 +46,8 @@
 - [x] Merge PR #113 and commit the compact checksummed run-20 QC summary; the full per-record report and hash are preserved in the durable OrthoDB evaluation archive, with heuristic limitations documented.
 - [x] Run three controlled four-core replicates for each 1/5/20-family workload; all nine completed and raw records, logs and environment metadata are in the durable benchmark archive.
 - [x] Generate raw CSV, summary TSV/JSON and six SVG plots from the nine raw replicate JSON records; preserve cache/hardware variation and sampling limitations.
+- [x] Commit compact archived-study evidence: assembly checksums, per-species/aggregate CDS metrics, crosswalk-exception counts, all 20 OrthoDB per-group metrics, excluded groups, unresolved reference exceptions, and reproducible per-family F1 figure.
+- [x] Extend the claim/evidence matrix with explicit SUPPORTED / PARTIALLY SUPPORTED / NOT EVALUATED verdicts and conservative rationales.
 - [x] Update manuscript abstract, methods, results, discussion, data availability, claim/evidence matrix, study README and benchmark guide with measured results and explicit limitations.
 - [ ] Build and smoke-test OCI/Apptainer images for the exact release commit; record immutable image digest(s).
 - [ ] Obtain a fresh independent audit with section-level and overall PASS/PARTIAL/FAIL findings and independent recalculations.

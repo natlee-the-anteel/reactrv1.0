@@ -1,0 +1,4 @@
+species	reconstructed_cds_records	ncbi_reference_cds_records	unique_one_to_one_mappings	prediction_mapping_coverage_percent	exact_nucleotide_matches	exact_match_rate_percent	sequence_mismatches	unmatched_ncbi_reference_records	non_triplet_cds_lengths	internal_stop_records	translation_protein_mismatches	crosswalk_exceptions
+arabidopsis	48261	48265	48261	100.0	48260	99.9979	1	4	35	37	70	115
+rice	42575	42580	42575	100.0	42575	100.0	0	5	7	115	278	160
+aggregate	90836	90845	90836	100.0	90835	99.9989	1	9	42	152	348	275

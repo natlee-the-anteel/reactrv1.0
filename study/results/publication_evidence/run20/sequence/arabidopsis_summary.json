@@ -1,0 +1,18 @@
+{
+  "prediction_records": 48261,
+  "reference_cds_records": 48265,
+  "unique_one_to_one_mappings": 48261,
+  "mapping_coverage_of_predictions": 1,
+  "exact_sequence_matches": 48260,
+  "exact_match_rate": 0.9999792793352811,
+  "sequence_mismatches": 1,
+  "reference_cds_records_unmapped": 4,
+  "frame_failures": 35,
+  "internal_stop_records": 37,
+  "translation_protein_mismatches": 70,
+  "crosswalk_exceptions": 115,
+  "crosswalk_exception_counts": {
+    "reference_rna_fasta_unresolved": 114,
+    "noncanonical_gff3_trans_splicing_interval": 1
+  }
+}

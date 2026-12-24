@@ -8,6 +8,8 @@ This directory contains a journal-neutral application-note draft and an evidence
 - [Evidence status](evidence_status.md) — what can and cannot be claimed from verified outputs.
 - [Claim/evidence matrix](claim_evidence_matrix.csv) — traceability requirements for every publication-facing claim.
 - [Software/version inventory](software_inventory.md) — run-specific version evidence, primary citations, and remaining MEME/license checks.
+- [Release checklist](release_checklist.md) — completed evidence and remaining gates.
+- [Compact case-study evidence](../../study/results/publication_evidence/run20/README.md) — accession/checksum table, per-group OrthoDB metrics, CDS comparison, exception counts, and reproducible figure.
 
 ## Build an evidence snapshot
 

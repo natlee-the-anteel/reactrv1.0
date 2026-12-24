@@ -1,0 +1,13 @@
+{
+  "source_workflow_run_id": 51473356590,
+  "source_workflow_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51473356590",
+  "source_workflow_artifact_id": 17723183335,
+  "source_workflow_artifact_sha256": "73ee901c5fda3d55ed65ddc8eb4945d392f6eb42d24c470f7539b1fe1100734c",
+  "source_release_url": "https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590",
+  "source_study_run_id": 51241420309,
+  "source_study_commit": "1e9e0d17b9a357dac9a4b14425139aa04ea67a1a",
+  "dataset_summary_tsv_sha256": "3e703750ae32921b58ffffdd60acd4c7f4ee961e0bdebd4affc4cdffad44ea1b",
+  "orthology_per_group_metrics_sha256": "c0de4f53077763b34ed1f5eab64f287d5a7f4101a76f52c6c9a04b455970a6e1",
+  "sequence_comparison_summary_tsv_sha256": "15cb99b689184bb557aa63755e0c8d74fd7818cc86e40a42ed84ba178a9de669",
+  "interpretation": "The committed tables are compact archive-derived evidence snapshots. Full inputs, per-record comparisons, extraction details and logs remain in the durable source release."
+}

@@ -62,6 +62,18 @@ All 48,261 Arabidopsis predictions and all 42,575 rice predictions received uniq
 
 Separate diagnostic flags included 42 CDS lengths not divisible by three (35 Arabidopsis, seven rice), 152 CDS records containing an internal stop codon (37 and 115), and 348 translated-prediction/reference-protein mismatches (70 and 278). These exception categories may overlap and are not additional nucleotide sequence mismatches. Standard-code translation does not adjudicate organellar genetic codes, RNA editing, trans-splicing, pseudogenes, partial models, or other exceptional annotations; the flags therefore identify records for review rather than proving biological error. Crosswalk exception tables preserved 275 additional identifier/annotation relationship issues: 272 unresolved RNA FASTA links (114 Arabidopsis and 158 rice), two rice transcript-to-gene Parent relationships without a unique gene parent, and one Arabidopsis explicitly annotated noncanonical trans-splicing interval (`rna-DA397_mgp34`, GFF3 line 708,794; descending `450745..234132`, strand `?`, annotated `RNA editing, trans-splicing`). That interval was retained without coordinate normalization and used only for exact ID/Parent relationships. These relationship exceptions did not reduce the CDS prediction-side one-to-one mapping coverage.
 
+
+
+**Table 3.** Same-assembly CDS reconstruction concordance with NCBI reference CDS records.
+
+| Species | Reconstructed CDS | NCBI reference CDS | Unique prediction mappings | Exact nucleotide matches | Exact-match rate | Unmatched reference CDS | Non-triplet lengths | Internal stops | Translation/protein mismatches | Crosswalk exceptions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| *A. thaliana* | 48,261 | 48,265 | 48,261/48,261 | 48,260 | 99.9979% | 4 | 35 | 37 | 70 | 115 |
+| *O. sativa* subsp. *japonica* | 42,575 | 42,580 | 42,575/42,575 | 42,575 | 100% | 5 | 7 | 115 | 278 | 160 |
+| Aggregate | 90,836 | 90,845 | 90,836/90,836 | 90,835 | 99.9989% | 9 | 42 | 152 | 348 | 275 |
+
+All reconstructed predictions received unique one-to-one NCBI CDS mappings. The unmatched reference records are reference-side omissions, not unmapped predictions. Crosswalk exception totals comprise 272 unresolved RNA FASTA relationships, two rice gene-parent relationships without a unique parent, and one explicitly annotated Arabidopsis noncanonical RNA-editing/trans-splicing interval. The one nucleotide mismatch, frame-length flags, internal-stop flags and translation/protein mismatches can overlap and are not mutually exclusive failure categories. The detailed summaries and crosswalk exception composition are retained in [`cds_comparison_summary.tsv`](../../study/results/publication_evidence/run20/sequence/cds_comparison_summary.tsv) and [`crosswalk_exception_summary.tsv`](../../study/results/publication_evidence/run20/sequence/crosswalk_exception_summary.tsv); full per-record outputs remain in the [durable study-evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590).
+
 The per-record comparison results, crosswalk exception tables, summaries, source-run manifest, and internal checksums are preserved in the [durable study-evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590); the completed [archive-inspection workflow](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51473356590) records the checksum verification, comparisons, and publication. Same-assembly NCBI comparison is a reconstruction/annotation consistency check, not independent experimental validation or proof of biological correctness.
 
 ### Performance measurement
@@ -73,6 +85,17 @@ The timed interval covered full Snakemake execution only; archive retrieval, sta
 All jobs used the `ubuntu-24.04` runner label, exposed four logical CPUs and approximately 16 GiB RAM, but the recorded underlying CPU models varied across replicates (AMD EPYC and Intel Xeon families). The measurements are therefore descriptive for this hosted-runner class, not a hardware-controlled scaling experiment. RSS and process-tree CPU are sampled estimates that may miss short-lived processes; disk footprints are recursive after-run measurements, not peak-disk measurements. The OrthoDB family selection is lexicographic and is not a random or exhaustive sample.
 
 ## Results
+
+### Frozen study inputs
+
+**Table 1.** Frozen NCBI reference assemblies used in the run-20 case study.
+
+| Role | Species | Taxonomy ID | Assembly | Genome FASTA, bytes | Genome FASTA SHA-256 |
+| --- | --- | ---: | --- | ---: | --- |
+| Base/reference | *Arabidopsis thaliana* | 3702 | GCF_000001735.4 | 121,164,952 | `de99316d1d5597e9a5d40d943ff919c17d59b77116354a5d388b183b6f21075f` |
+| Target | *Oryza sativa* subsp. *japonica* | 39947 | GCF_001433935.1 | 379,109,349 | `9410fd4f65d64314cc3e48fc8620172ad0713eaef9f5cdf9dcf92929407d23ff` |
+
+The frozen input manifest includes genome, GFF3, CDS, RNA and protein package checksums; the table summarizes the assembly FASTA checksums. Full per-file checksums are in [`study/manifests/datasets.yaml`](../../study/manifests/datasets.yaml) and the [archived study-evaluation bundle](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590). A compact archive-derived copy is in [`dataset_summary.tsv`](../../study/results/publication_evidence/run20/dataset/dataset_summary.tsv).
 
 ### Software and workflow validation
 
@@ -86,7 +109,28 @@ Across the 20 selected groups, the extracted rice-side predictions produced 37 t
 - Recall: TP/(TP+FN) = 37/41 = 0.902.
 - F1: 2TP/(2TP+FP+FN) = 74/110 = 0.673.
 
-The macro-averaged precision, recall, and F1 across groups were 0.600, 0.925, and 0.698, respectively. Nine rice-side OrthoDB reference-member mapping exceptions (eight ambiguous exact-sequence matches and one incomplete sequence) were preserved and excluded from unique reference mapping. The group selection and mapping rules constrain interpretation: only 26 of 8,559 candidate groups were checked in detail, the 20 selected groups were the lexicographically earliest qualifying groups, and the selection is neither random nor exhaustive. These results quantify agreement with the selected OrthoDB v11 computational reference subset; they are not biological ground truth, experimental function, or proof of orthology.
+The macro-averaged precision, recall, and F1 across groups were 0.600, 0.925, and 0.698, respectively.
+
+**Table 2.** Aggregate agreement between REACTR rice-side predictions and frozen OrthoDB v11 rice-side membership.
+
+| Measure | Value |
+| --- | ---: |
+| Frozen candidate groups | 26 |
+| Qualifying groups evaluated | 20 |
+| Groups excluded before evaluation | 6 |
+| Distinct predicted rice accessions | 69 |
+| Unique prediction-to-proteome mappings | 69/69 (100%) |
+| True positives / false positives / false negatives | 37 / 32 / 4 |
+| Micro precision / recall / F1 | 0.536 / 0.902 / 0.673 |
+| Macro precision / recall / F1 | 0.600 / 0.925 / 0.698 |
+| Reference-member mapping exceptions | 9 |
+
+The 20 per-family TP/FP/FN, precision, recall and F1 values are retained in [`per_group_metrics.tsv`](../../study/results/publication_evidence/run20/orthology/per_group_metrics.tsv); the six excluded groups and nine unresolved reference-member mappings are separately listed in [`excluded_groups.tsv`](../../study/results/publication_evidence/run20/orthology/excluded_groups.tsv) and [`reference_exceptions.tsv`](../../study/results/publication_evidence/run20/orthology/reference_exceptions.tsv). Figure 7 shows the per-family F1 distribution. The aggregate metrics and source-input checksums are in [`comparison_summary.json`](../../study/results/publication_evidence/run20/orthology/comparison_summary.json). The compact package records the source archive artifact ID and ZIP digest in [`evidence_manifest.json`](../../study/results/publication_evidence/run20/evidence_manifest.json).
+
+**Figure 7.** Rice-side F1 concordance for each of the 20 lexicographically selected OrthoDB v11 qualifying groups. Group-level scores are descriptive and are not independent biological validation.
+
+![Figure 7. OrthoDB per-family F1](../../study/results/publication_evidence/run20/plots/orthodb_per_group_f1.svg)
+ Nine rice-side OrthoDB reference-member mapping exceptions (eight ambiguous exact-sequence matches and one incomplete sequence) were preserved and excluded from unique reference mapping. The group selection and mapping rules constrain interpretation: only 26 of 8,559 candidate groups were checked in detail, the 20 selected groups were the lexicographically earliest qualifying groups, and the selection is neither random nor exhaustive. These results quantify agreement with the selected OrthoDB v11 computational reference subset; they are not biological ground truth, experimental function, or proof of orthology.
 
 ### Gene-model QC diagnostics
 
@@ -99,9 +143,9 @@ Both species completed reconstruction, exact crosswalk construction, and same-as
 The comparison is limited to the two specified assemblies and the exact versioned identifiers/crosswalk rules. The 275 crosswalk relationship exceptions comprise unresolved RNA FASTA links, two unresolved rice gene-parent relationships, and one explicitly annotated Arabidopsis RNA-editing/trans-splicing interval. The 552 per-record comparison exception rows comprise the one nucleotide mismatch, nine unmapped reference CDS records, 42 non-triplet CDS lengths, 152 internal-stop records, and 348 translation/protein mismatches; individual records can appear in more than one category. These flags are not equivalent to an experimentally observed biological error.
 
 ### Runtime and resource use
-All nine predeclared benchmark replicates succeeded (three per workload), and every replicate completed every scheduled Snakemake step. The workload sets contained 1, 5, and 20 families (417, 1,486, and 9,179 query residues). Table 1 reports medians and observed min–max ranges across three replicates; sampled RSS is converted from MiB to GiB and disk sizes from bytes to decimal GB.
+All nine predeclared benchmark replicates succeeded (three per workload), and every replicate completed every scheduled Snakemake step. The workload sets contained 1, 5, and 20 families (417, 1,486, and 9,179 query residues). Table 4 reports medians and observed min–max ranges across three replicates; sampled RSS is converted from MiB to GiB and disk sizes from bytes to decimal GB.
 
-**Table 1.** Controlled REACTR workload execution and resource measurements (three replicates per workload).
+**Table 4.** Controlled REACTR workload execution and resource measurements (three replicates per workload).
 
 | Workload | Families | Query residues | Replicates | Wall time, min (median; min–max) | CPU time, h (median; min–max) | Sampled peak RSS, GiB (median; min–max) | Output directory, GB (median) | Snakemake steps |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -141,7 +185,7 @@ No wet-lab experiments are reported or implied. Predicted gene functions, homolo
 
 ## Data and software availability
 
-The source repository is https://github.com/natlee-the-anteel/reactrv1.0. The full study run is preserved at [Actions run #20](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51241420309) and [durable run archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1). The frozen NCBI manifest/checksum list and OrthoDB v11 pilot provenance/reference tables are committed in the repository. The corrected target-side gene-model QC summary and exact input/full-report hashes are included in [PR #113](https://github.com/natlee-the-anteel/reactrv1.0/pull/113). The complete two-species CDS per-record reports, crosswalk exceptions, aggregate summary, source manifest, and SHA256SUMS are in the [durable study-evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590); its [workflow run](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51473356590) records the successful analyses and publication. The OrthoDB pilot evaluation remains linked separately in its [durable archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-evaluation-51241420309-1-51470064884). The nine controlled benchmark records, logs, workload/configuration snapshots, environment exports, stage manifest, generated summary tables, and SVG figures are preserved in the [durable benchmark release](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-benchmarks-51492873066-1); the compact summary, raw CSV, per-record/artifact checksum manifest, and figures are committed under `study/results/benchmarks/run-51492873066/`. The benchmark workflow is [run #51492873066](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066), on source commit `c270ec0dc9923c104bb9ebb516c0866c1867ffc3`. An immutable container digest for the final release commit, the independent audit, and a verified archival DOI remain outstanding. The existing `CITATION.cff` contains a Zenodo DOI that has not been independently verified against a matching live record; it must not be cited as an established archive identifier until resolved. The target journal and its current author instructions have not yet been selected.
+The source repository is https://github.com/natlee-the-anteel/reactrv1.0. The full study run is preserved at [Actions run #20](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51241420309) and [durable run archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1). The frozen NCBI manifest/checksum list and OrthoDB v11 pilot provenance/reference tables are committed in the repository. The corrected target-side gene-model QC summary and exact input/full-report hashes are included in [PR #113](https://github.com/natlee-the-anteel/reactrv1.0/pull/113). The complete two-species CDS per-record reports, crosswalk exceptions, aggregate summary, source manifest, and SHA256SUMS are in the [durable study-evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590); its [workflow run](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51473356590) records the successful analyses and publication. The OrthoDB pilot evaluation remains linked separately in its [durable archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-evaluation-51241420309-1-51470064884). The nine controlled benchmark records, logs, workload/configuration snapshots, environment exports, stage manifest, generated summary tables, and SVG figures are preserved in the [durable benchmark release](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-benchmarks-51492873066-1); the compact summary, raw CSV, per-record/artifact checksum manifest, and figures are committed under `study/results/benchmarks/run-51492873066/`. Compact assembly, CDS-comparison, crosswalk-exception and OrthoDB per-group evidence tables plus the per-family F1 figure are committed under `study/results/publication_evidence/run20/`. The benchmark workflow is [run #51492873066](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066), on source commit `c270ec0dc9923c104bb9ebb516c0866c1867ffc3`. An immutable container digest for the final release commit, the independent audit, and a verified archival DOI remain outstanding. The existing `CITATION.cff` contains a Zenodo DOI that has not been independently verified against a matching live record; it must not be cited as an established archive identifier until resolved. The target journal and its current author instructions have not yet been selected.
 
 ## References
 

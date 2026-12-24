@@ -12,6 +12,8 @@ Use this checklist for the final submission/release candidate. A checked item in
 - [x] Complete corrected target-side gene-model QC; describe heuristic flags as diagnostics only.
 - [x] Complete nine controlled 1/5/20-family benchmark replicates (3 per workload; 4 cores); preserve raw records, logs, environment/cache metadata and generated summaries/plots in release `reactr-benchmarks-51492873066-1`.
 - [x] Update the application note, evidence matrix and benchmark methodology with observed results and the host/cache/sampling caveats.
+- [x] Add a compact evidence package for assembly checksums, CDS concordance/crosswalk exceptions, OrthoDB per-group metrics/exclusions/reference exceptions, plus a reproducible per-group figure generator.
+- [x] Add explicit claim verdicts (SUPPORTED, PARTIALLY SUPPORTED, NOT EVALUATED) to the claim/evidence matrix.
 
 ## Remaining before submission
 

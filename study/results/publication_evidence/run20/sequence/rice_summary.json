@@ -1,0 +1,19 @@
+{
+  "prediction_records": 42575,
+  "reference_cds_records": 42580,
+  "unique_one_to_one_mappings": 42575,
+  "mapping_coverage_of_predictions": 1,
+  "exact_sequence_matches": 42575,
+  "exact_match_rate": 1,
+  "sequence_mismatches": 0,
+  "reference_cds_records_unmapped": 5,
+  "frame_failures": 7,
+  "internal_stop_records": 115,
+  "translation_protein_mismatches": 278,
+  "crosswalk_exceptions": 160,
+  "crosswalk_exception_counts": {
+    "reference_rna_fasta_unresolved": 158,
+    "reference_gene_parent_unresolved": 2
+  },
+  "rice_reconstruction_identical_to_archived_workflow_cds": true
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "groups_in_frozen_manifest": 26,
+  "groups_evaluated": 20,
+  "groups_excluded": 6,
+  "prediction_rows": 69,
+  "distinct_prediction_ids": 69,
+  "uniquely_mapped_prediction_ids": 69,
+  "prediction_mapping_coverage": 1,
+  "unmatched_or_ambiguous_prediction_rows": 0,
+  "reference_mapping_exceptions": 9,
+  "micro": {
+    "tp": 37,
+    "fp": 32,
+    "fn": 4,
+    "precision": 0.5362318840579711,
+    "recall": 0.9024390243902439,
+    "f1": 0.6727272727272728
+  },
+  "macro": {
+    "precision": 0.6,
+    "recall": 0.925,
+    "f1": 0.6977777777777778
+  },
+  "excluded_group_ids": [
+    "0at33090",
+    "100017at33090",
+    "100042at33090",
+    "10017at33090",
+    "100925at33090",
+    "101136at33090"
+  ],
+  "interpretation": "Concordance with frozen OrthoDB v11 rice-side group membership; not biological ground truth.",
+  "source_archive_workflow_run": 51473356590,
+  "source_archive_artifact_id": 17723183335,
+  "source_archive_zip_sha256": "73ee901c5fda3d55ed65ddc8eb4945d392f6eb42d24c470f7539b1fe1100734c"
+}
