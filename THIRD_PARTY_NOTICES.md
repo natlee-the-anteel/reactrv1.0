@@ -1,0 +1,30 @@
+# Third-party notices (preliminary)
+
+REACTR's own source code is distributed under the [MIT License](LICENSE). The following table is a preliminary index of upstream software and data terms for components referenced by the current workflow configuration or study. It is **not** a complete bill of materials, a legal opinion, or proof that every package in a resolved environment has been audited. Follow the exact upstream license and preserve notices when redistributing binaries or derived works.
+
+| Component | Version used or declared | Upstream terms / notice | Source |
+| --- | --- | --- | --- |
+| NCBI Datasets CLI | 18.30.1 observed/declared in controller; 18.44.1 declared in study dataset manifest/later validation download | U.S. Government Work / public domain software notice; cite NCBI. | [NCBI Datasets LICENSE.md](https://github.com/ncbi/datasets/blob/master/LICENSE.md) |
+| HMMER | 3.4 observed | BSD 3-Clause; Easel and bundled components carry separate notices. | [HMMER LICENSE](https://github.com/EddyRivasLab/hmmer/blob/master/LICENSE) |
+| MCScanX | Pinned upstream commit 80282092163088f1315e5bc9d45707771f30287d; patched for benchmark run | BSD 2-Clause. Retain upstream notice; document REACTR patch. | [MCScanX LICENSE](https://github.com/wyp1125/MCScanX/blob/master/LICENSE) |
+| FlashFry | 1.15 setup pin | GPL-3.0-or-later; source/distribution obligations apply if the JAR is redistributed. | [FlashFry license.txt](https://github.com/mckennalab/FlashFry/blob/main/license.txt) |
+| Primer3 | 2.6.1 declared | GNU GPL v2. | [Primer3 LICENSE](https://github.com/primer3-org/primer3/blob/main/LICENSE) |
+| IQ-TREE | 3.0.1 declared | GNU GPL v2. | [IQ-TREE license information](https://www.iqtree.org/about/) |
+| MUSCLE | 5.3 declared | GNU GPL v3 for MUSCLE v5; do not apply historical MUSCLE v3 public-domain statements to v5. | [MUSCLE v5 LICENSE](https://github.com/rcedgar/muscle/blob/main/LICENSE) |
+| KaKs_Calculator 2 | 2.0.1 declared | Bioconda package recipe identifies GPL-3.0-or-later. | [Bioconda package metadata](https://bioconda.github.io/recipes/kakscalculator2/README.html) |
+| MEME Suite | 5.5.9 declared in annotation environment; exact historical run executable not captured | Official terms permit educational, research and non-profit uses; commercial products/uses require a separate agreement. | [MEME Suite copyright/terms](https://meme-suite.org/meme/doc/copyright.html) |
+| Pfam | 39.0 frozen database | Pfam documentation states CC0; verify the exact archived Pfam 39.0 release bundle and attribution instructions. | [Pfam license documentation](https://pfam-docs.readthedocs.io/en/latest/pfam.html) |
+| OrthoDB | v11.0 frozen pilot reference | Study provenance records CC BY 3.0; cite Kuznetsov et al. (2023) and preserve attribution. | [OrthoDB v11 paper](https://doi.org/10.1093/nar/gkac996) |
+| Biopython | 1.85 dependency pin | Biopython License Agreement; some files are dual-licensed BSD-3-Clause. | [Biopython LICENSE](https://github.com/biopython/biopython/blob/master/LICENSE.rst) |
+| DeepLoc2 | Not installed by default; separate access | Separate access/license conditions apply. | Do not bundle weights or credentials without permission. |
+
+## Still required for a release
+
+- Resolve exact Conda/pip packages for the final release image, including transitive dependencies, package source/channel, license metadata and checksums.
+- Retain the actual LICENSE/COPYING/NOTICE files shipped with the exact resolved artifacts, including Easel/HMMER bundled components and all other dependencies.
+- Review EMBOSS, GMAP, bedtools, SAMtools, gffutils, bcbio-gff, pandas, PyYAML, matplotlib, pygenomeviz, dna-features-viewer, Snakemake, mamba, and all transitive dependencies.
+- Confirm the exact MEME Suite terms for the package/release used and the intended use. A declared Conda pin is not proof of the exact version in the historical full-study environment.
+- Confirm the license/attribution files accompanying the exact OrthoDB and Pfam data archives and the frozen NCBI assembly packages.
+- Generate a version-specific SBOM (SPDX or CycloneDX), preserve source-image digest and build metadata, and package the resulting notice bundle in the semantic release.
+
+The current [optional-tools/license review](docs/optional_tools_and_licenses.md) records the known restrictions and outstanding review work. Licensing is **not yet fully cleared** for a public release.
