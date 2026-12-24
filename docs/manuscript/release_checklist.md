@@ -17,7 +17,7 @@ A checked item indicates that evidence exists or a project decision has been rec
 
 ## Remaining before public software release
 
-- [ ] Complete the permanent OrthoDB raw-response Release by verifying the 61 frozen payloads from the retained original live-freeze artifact against the manifest and publishing the archive plus checksum.
+- [x] Verify all 61 frozen OrthoDB payloads against the provenance manifest and publish the permanent checksummed Release `reactr-orthodb-v11-raw-51658154662-1` (archive SHA-256 `1cf7635a889aef11d6e890183a958921fbf7032267d6a8f1424082e78abc17cd`).
 - [ ] Build and smoke-test OCI/Apptainer images for the exact release commit; record immutable image digest(s).
 - [ ] Inspect the live Zenodo record metadata and archive contents; identify whether the DOI is concept/version-specific and verify source revision, files, checksums and license before claiming it archives this exact release.
 - [x] Explicitly qualify the NCBI Datasets CLI provenance discrepancy: the original full-study run manifest reports 18.30.1; the dataset specification and later reference downloader report 18.44.1. The manuscript/software inventory preserve all three records and do not claim a single version for all stages.
