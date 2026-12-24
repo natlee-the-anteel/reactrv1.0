@@ -8,18 +8,22 @@
   },
   "repository": {
     "branch": "main",
-    "commit": "6089edabb4f1b03517dfdabeebc39dea93f63098",
+    "commit": "2eb28a3cc677c24bbe53ba35a2345305b9a63737",
     "working_tree_dirty": false
   },
   "profile": "quick",
-  "duration_seconds": 8.005,
+  "duration_seconds": 5.653,
+  "started_at": "2026-12-24T20:41:54.285201+00:00",
+  "completed_at": "2026-12-24T20:41:59.938541+00:00",
+  "configuration_sha256": "772cd67310bc34549e5bb6a22e970c07cb8784833f88ba7b7ef0be2b4b32ddd2",
   "source": {
-    "workflow_run_id": 51658609594,
-    "artifact_id": 17796758425,
-    "artifact_name": "reactr-validation-51658609594-1",
-    "artifact_zip_sha256": "0bdfff8435f9ae219f3742ba0616ecc10dc500c06cb3089cf0c6d5c0f32416ba",
-    "report_sha256": "f334d96033cb655a014ab78c3bebd187ea66b01004ef074fd71467894a701aff",
-    "source_artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51658609594/artifacts/17796758425"
+    "workflow_run_id": 51663515460,
+    "workflow_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51663515460",
+    "artifact_id": 17799078668,
+    "artifact_name": "reactr-validation-51663515460-1",
+    "artifact_url": "https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51663515460/artifacts/17799078668",
+    "artifact_zip_sha256": "0d9295c9c464167727547c58677cb66cf9191b179443ce220dcd4a9a109973b9",
+    "report_sha256": "574099145a11c25f729b8b8dc483da08bfe9a6bc6c43b51195b66d6a0ac1fce5"
   },
-  "interpretation": "All 10 listed offline software/configuration/fixture checks passed. Biological validity, independent reference agreement, and large-scale performance were not validated by this quick-validation profile."
+  "interpretation": "All 10 listed offline software/configuration/fixture checks passed on the PR #127 merge commit. Biological validity, independent reference agreement, and large-scale performance were not validated by this quick-validation profile."
 }
