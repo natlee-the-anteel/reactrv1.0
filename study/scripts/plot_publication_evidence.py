@@ -8,7 +8,7 @@ from pathlib import Path
 
 def render(metrics_path: Path, output_path: Path) -> None:
     with metrics_path.open(encoding="utf-8", newline="") as handle:
-        rows = list(csv.DictReader(handle, delimiter="\\t"))
+        rows = list(csv.DictReader(handle, delimiter="\t"))
     if len(rows) != 20:
         raise ValueError(f"Expected 20 evaluated groups, found {len(rows)}")
     parsed = []
@@ -47,7 +47,7 @@ def render(metrics_path: Path, output_path: Path) -> None:
         '</svg>'
     ]
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text("\\n".join(parts) + "\\n", encoding="utf-8")
+    output_path.write_text("\n".join(parts) + "\n", encoding="utf-8")
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
