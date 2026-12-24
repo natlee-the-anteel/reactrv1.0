@@ -14,6 +14,19 @@ The case study uses frozen *Arabidopsis thaliana* base/reference assembly GCF_00
 - [Submission notes](submission_notes.md) — journal-neutral structure and the later venue-formatting process.
 - [Supplementary materials and data](supplementary_materials.md) — durable data archives, compact committed results, generated tables and figure sources.
 
+## Build the compact evidence inventory
+
+The development helper can emit a claim-safe inventory from a validation report and/or raw benchmark JSONL:
+
+```bash
+python scripts/build_manuscript_evidence.py \\
+  --validation path/to/validation-summary.json \\
+  --benchmark-jsonl path/to/benchmark-raw.jsonl \\
+  --output-dir manuscript-evidence-build
+```
+
+Omit either input when it is not available; the builder records missing validation evidence as `NOT PROVIDED` rather than inventing a result. The committed benchmark tables/plots remain the authoritative archived run outputs.
+
 ## Reproduce the reported evidence
 
 The case-study data are pinned by NCBI assembly accessions and checksums. The source workflow archive is [study run #51241420309](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51241420309), with its [durable run archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1). The OrthoDB evaluation, CDS evaluation and controlled benchmark have separate durable releases linked in [supplementary materials](supplementary_materials.md).
