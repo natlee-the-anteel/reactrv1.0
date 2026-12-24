@@ -50,7 +50,7 @@ def test_patch_is_idempotent():
     [
         UPSTREAM_DAG_MAIN.replace(OLD_DECLARATION, "", 1),
         UPSTREAM_DAG_MAIN.replace(OLD_REVERSE_LOOP, "", 1),
-        UPSTREAM_DAG_MAIN + "\n// unexpected source drift\n",
+        UPSTREAM_DAG_MAIN.replace("Max_Y = score[n-1].y;", "Max_Y = score[n - 1].y;", 1),
     ],
 )
 def test_refuses_unrecognized_or_partially_patched_source(source):
