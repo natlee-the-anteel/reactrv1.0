@@ -37,6 +37,10 @@
 - A claim that the Zenodo DOI has been inspected and matched to the exact release commit, contents, checksums and license.
 - Compliance with a target journal's author instructions; no venue has been selected.
 
+## Generated evidence inventory
+
+A reproducible evidence inventory is committed in [docs/manuscript/generated/](generated/README.md). The source manifest maps all nine benchmark replicates to the original Actions artifact ZIPs and embedded record checksums, and ties the validation/OrthoDB/CDS inputs to their exact source workflows and committed summary files. The inventory records 10/10 quick-validation checks as PASS, nine of nine benchmark replicate records as successful, and the two comparative analyses as separately scoped PASS results. These status labels describe completion of the named procedures, not independent biological validation.
+
 ## Durable evidence
 
 - OrthoDB raw API archive: [Release `reactr-orthodb-v11-raw-51658154662-1`](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-v11-raw-51658154662-1); [verification workflow #51658154662](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51658154662), 61/61 payloads matched; archive SHA-256 `1cf7635a889aef11d6e890183a958921fbf7032267d6a8f1424082e78abc17cd`.
