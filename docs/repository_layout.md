@@ -21,7 +21,8 @@ implementation scripts live in their owning directories.
 ├── containers/               # Docker and Apptainer recipes
 ├── dev/
 │   └── requirements-dev.txt  # pinned Python test/development dependencies
-├── docs/                     # user, developer, methods, and operations guides
+├── docs/                     # user, developer, methods, operations and manuscript guides
+│   └── manuscript/           # journal-neutral article, evidence matrix, inventory and supplements
 ├── modules/                  # main analysis rules
 ├── LoadDatasets_modules/     # dataset acquisition and preparation rules
 ├── profiles/                 # local and Slurm profile templates
@@ -30,6 +31,7 @@ implementation scripts live in their owning directories.
 │   ├── MainPipeline.smk      # compatibility stage entry point
 │   └── LoadDatasets.smk      # compatibility stage entry point
 ├── tests/                    # offline tests and synthetic fixtures
+├── study/                    # frozen study manifests, analysis scripts and compact result evidence
 └── workflow/
     ├── Snakefile             # recommended Workflow Catalog entry point
     ├── envs/
@@ -80,8 +82,11 @@ technical guides live under `docs/`.
   are separate in `dev/requirements-dev.txt`; do not add a duplicate root
   manifest.
 - **Detailed documentation:** installation, troubleshooting, methods,
-  validation, release, and operational guides belong under `docs/`. Add new
-  guides to `docs/README.md`.
+  validation, release, operations, and manuscript materials belong under `docs/`.
+  The journal-neutral research article and evidence package live in
+  `docs/manuscript/`; supplementary outputs and raw study evidence live under
+  `study/results/` and in the linked durable GitHub Releases. Add new guides to
+  `docs/README.md`.
 
 ## Compatibility and migration
 

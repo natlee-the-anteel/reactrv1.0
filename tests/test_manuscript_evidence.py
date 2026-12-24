@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILDER = ROOT / "scripts" / "build_application_note.py"
+BUILDER = ROOT / "scripts" / "build_manuscript_evidence.py"
 
 
 def test_builder_marks_missing_evidence_as_not_provided(tmp_path):

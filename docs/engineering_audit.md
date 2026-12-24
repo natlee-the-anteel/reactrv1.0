@@ -1,5 +1,8 @@
 # REACTR engineering review
 
+> **Historical snapshot:** This review was performed on 20 December 2026 at commit `324c3f45363839c7f38049d7e122633c60766881`. Its baseline findings below predate the real Arabidopsis–rice study, OrthoDB/CDS evaluations, completed controlled benchmark, and manuscript integration. Use [the current manuscript evidence status](manuscript/evidence_status.md), [the research article package](manuscript/README.md), and the open publication-readiness issues for current status. This file is retained as an engineering-review history, not as a current publication-readiness verdict.
+
+
 **Reviewed snapshot:** `main` at `324c3f45363839c7f38049d7e122633c60766881` (20 December 2026, local date).  
 **Scope:** repository structure, workflow entry points, configuration/validation, installation, CI, tests, documentation, and publication metadata.  
 **Limitations:** source-level review plus inspection of current GitHub Actions results. This is not an independently reproduced full-genome study, a formal security audit, or a scientific peer review.
@@ -52,7 +55,7 @@ The current main-branch fast validation, Linux install, and macOS install workfl
 | `tests/` | Offline regression tests and synthetic fixtures |
 | `docs/` | User and developer documentation |
 | `dev/` | Pinned development and validation dependencies |
-| `benchmarks/` | Empty results template pending measurements |
+| `benchmarks/` | Controlled benchmark protocol and measured replicate records |
 
 The root `Snakefile` remains a compatibility route, while `workflow/Snakefile` is the catalog-facing recommended entry point. The catalog config is `config/config.yaml`; the root `config.yaml` is intentionally retained for legacy entry points. Those two production examples should remain byte-for-byte or structurally synchronized.
 
@@ -62,7 +65,7 @@ The root `Snakefile` remains a compatibility route, while `workflow/Snakefile` i
 
 1. **Run a representative real-data validation matrix.** The repository's pytest suite is offline and deterministic. The full pipeline workflow is manually triggered, and this review did not confirm a fresh end-to-end run with the current revision. Run at least one well-annotated model species and one non-model/large genome pair, preserve the logs/outputs, and compare gene-family recovery, CDS translation/phase, synteny, trees, and primer results to independent references or manual curation.
 2. **Correct the CRISPR reference design before claiming experimental readiness.** The current FlashFry input is spliced CDS. A genomic locus and whole-genome context are needed to assess guide placement and genomic off-targets. Keep this feature explicitly exploratory until the implementation uses appropriate genomic reference sequence and validation.
-3. **Resolve the citation identifier discrepancy.** The former README DOI badge and `CITATION.cff` contain different Zenodo DOI values. The badge has been removed pending verification. Confirm which identifier is the concept DOI and which is the version DOI against the live Zenodo records, then synchronize citation metadata and release notes. Neither identifier was guessed during this review.
+3. **Resolve the remaining archive-metadata check.** The maintainer confirms that DOI `10.5281/zenodo.18306541` resolves and it remains in `CITATION.cff`. Before describing it as the exact archive for a release commit, inspect the live record, DOI type, source revision, files, checksums and license. The resolver working does not by itself establish that correspondence.
 
 ### Medium priority
 
@@ -78,7 +81,7 @@ The root `Snakefile` remains a compatibility route, while `workflow/Snakefile` i
 10. **Keep source paths stable until a coordinated refactor.** `modules/` and `LoadDatasets_modules/` are clear in function but use different naming conventions. Avoid renaming them piecemeal because root/catalog Snakefiles, stage entrypoints, tests, profiles, CI path filters, and documentation reference these paths. A future change can normalize names with one tested migration.
 11. **Keep root-level files limited to project entry points and metadata.** Workflow diagrams and validation reports are supporting documentation assets and belong under `docs/`; generated data, indexes, and run outputs should remain outside version control.
 12. **Replace stale baseline-only findings with a current audit.** The prior engineering audit described defects that have since been resolved (synthetic target BLAST rows, incorrect CDS extraction, lack of tests, and workflow discovery limitations). Historical details should be identified as historical, not presented as current status.
-13. **Add measured performance results before making scalability claims.** The benchmark CSV currently has a header only. Report wall time, peak memory, disk usage, job counts, compute environment, exact assemblies/query size, and replicate variation.
+13. **Interpret the completed performance benchmark conservatively.** The 1/5/20-family four-core matrix now has nine successful replicates and durable raw/summary evidence. Hosted-runner CPU models and asset-cache state varied, so report descriptive medians/ranges and do not infer hardware-normalized or portable scaling.
 
 ## Installation and validation assessment
 
@@ -100,4 +103,4 @@ At that snapshot, fast and offline workflows duplicated substantial test work. T
 
 ## Publication-readiness decision
 
-**Promising, but not yet application-note submission-ready.** Software architecture, configuration, test scaffolding, installation automation, provenance, and documentation are in place. The main missing evidence is a clean and reproducible real-data evaluation with quantitative comparisons, performance measurements, and honest limitations. Resolve the DOI/CFF mismatch, document an exact release environment, and make the CRISPR scope explicit before submission. See [release and citation guidance](release_and_citation.md) and [benchmark methodology](benchmarks.md).
+**This historical readiness decision is superseded.** The real two-species study, CDS/NCBI comparison, OrthoDB pilot evaluation and controlled benchmark have since been completed and integrated into a journal-neutral research article. Current remaining work is tracked in [Issue #85](https://github.com/natlee-the-anteel/reactrv1.0/issues/85), [Issue #91](https://github.com/natlee-the-anteel/reactrv1.0/issues/91) and [Issue #93](https://github.com/natlee-the-anteel/reactrv1.0/issues/93). A final container digest, complete license review, DOI-record/archive correspondence, software-version discrepancies and author/journal decisions remain open. The maintainer has chosen not to commission an independent audit; no independent audit is claimed. See [release and citation guidance](release_and_citation.md) and [benchmark methodology](benchmarks.md).

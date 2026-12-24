@@ -1,0 +1,37 @@
+# Supplementary materials and data availability map
+
+This page maps manuscript claims to the exact result packages. It is a navigation guide, not a substitute for checking source manifests and checksums.
+
+## Full workflow and frozen study inputs
+
+- Full study workflow: [Actions run #51241420309](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51241420309), source commit `1e9e0d17b9a357dac9a4b14425139aa04ea67a1a`, 2,456/2,456 Snakemake steps.
+- Durable run archive: [reactr-study-run-51241420309-1](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-run-51241420309-1).
+- Frozen accessions: Arabidopsis base/reference GCF_000001735.4; rice target GCF_001433935.1.
+- Manifests: `study/manifests/datasets.yaml` and `study/manifests/checksums.sha256`.
+
+## OrthoDB v11 pilot
+
+The original raw-response transport artifact is preserved temporarily by [live-freeze workflow #50894982008](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/50894982008), artifact [#17481835466](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/50894982008/artifacts/17481835466), with outer ZIP SHA-256 `5304f0268392705907b76d55ac88ec448140934ce64ad2a1b5a7a62a24830400` and inner tar.gz SHA-256 `5a30e3ff08ff2006aa8cb948d2e694913544b8b3db05f34f7ab6056299894ee2`. A permanent raw-response Release remains pending the offline byte/hash verification in Issue #85 and PR #125. The compact evaluation archive below is separate from this raw API-response archive.
+
+- Reference freeze: `study/data/processed/orthodb_provenance.json` and `benchmarks/reference/manifest.json`.
+- Evaluation archive: [reactr-orthodb-evaluation-51241420309-1-51470064884](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-evaluation-51241420309-1-51470064884), SHA-256 `61e13f8c61e0b183b29b451c80e872c68d3d2e7b479ff8271f485e8cd0292a6e`.
+- Compact per-group and aggregate results, exclusions and reference exceptions: `study/results/publication_evidence/run20/orthology/`.
+- Selection limitation: 20 qualifying groups selected after 26 of 8,559 candidate groups were inspected; 8,533 remained unexamined.
+
+## CDS reconstruction and NCBI consistency
+
+- Workflow: [archive-inspection run #51473356590](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51473356590).
+- Durable archive: [reactr-study-evaluation-51241420309-1-workflow-51473356590](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590).
+- Compact summaries: `study/results/publication_evidence/run20/sequence/`.
+- Reported result: 90,835/90,836 mapped predictions were exact nucleotide matches; 275 crosswalk relationship exceptions and overlapping sequence/translation flags are retained.
+
+## Controlled benchmark
+
+- Workflow: [run #51492873066](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51492873066), benchmark source revision `c270ec0dc9923c104bb9ebb516c0866c1867ffc3`.
+- Durable release: [reactr-benchmarks-51492873066-1](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-benchmarks-51492873066-1), archive asset SHA-256 `fb7f46bbbe9fea9fa5b8f4868033f5341c7ba2abec7d1f3ce5e6278edf0d873d`.
+- Committed evidence: `study/results/benchmarks/run-51492873066/` (raw CSV, summary JSON/TSV, per-record/artifact digest manifest and six SVG plots).
+- Nine of nine replicates succeeded. Hosted-runner CPU models varied, the external-assets cache was missed for small jobs, CPU/RSS is sampled at 200 ms and disk is measured after completion. Report values as descriptive measurements, not hardware-normalized scaling.
+
+## Software citation
+
+The repository's `CITATION.cff` includes DOI `10.5281/zenodo.18306541`. The maintainer confirms the DOI resolver works. The live record metadata and exact relationship between that archive and the commit/results above have not been inspected here; do not claim that the DOI is a verified archive of every linked result package until that correspondence is checked.

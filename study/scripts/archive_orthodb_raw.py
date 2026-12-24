@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Re-fetch the exact OrthoDB v11 API requests and verify their frozen SHA-256s.
+"""Verify the frozen OrthoDB v11 raw responses and create a portable archive.
 
 The provenance file stores all nine paginated /search responses plus the exact
-/orthologs and /fasta requests for each inspected group. This utility replays
-those URLs without changing parameters, refuses response drift, and creates a
-portable directory containing raw responses, compact outputs, and checksums.
+/orthologs and /fasta requests for each inspected group. Responses may be
+recovered from the retained original freeze artifact (offline) or re-fetched
+from the version-pinned API. Both paths require exact byte-count and SHA-256
+matches against the original manifest.
 """
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ import hashlib
 import json
 import os
 import socket
+import tarfile
 import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -109,7 +111,43 @@ def request_records(provenance: dict[str, Any]) -> list[dict[str, Any]]:
     return records
 
 
-def replay(repo_root: Path, output_dir: Path, sleep_fn=time.sleep) -> dict[str, Any]:
+def read_cached_raw_responses(tar_gz_path: Path, records: list[dict[str, Any]]) -> dict[str, bytes]:
+    """Read manifest-listed payloads from the original raw-freeze archive.
+
+    This offline path avoids requiring the live OrthoDB API to be reachable
+    during the permanent archival step. Every payload is still checked against
+    the original manifest byte count and SHA-256 by replay().
+    """
+    repo_prefix = Path("study/data/raw")
+    expected: dict[str, str] = {}
+    for record in records:
+        relative = Path(record["path"])
+        try:
+            relative = relative.relative_to(repo_prefix)
+        except ValueError as exc:
+            raise ValueError(f"Unexpected raw-response path: {record['path']}") from exc
+        member_name = relative.as_posix()
+        if member_name in expected:
+            raise ValueError(f"Duplicate archive member requested: {member_name}")
+        expected[member_name] = record["path"]
+
+    payloads: dict[str, bytes] = {}
+    with tarfile.open(tar_gz_path, mode="r:gz") as archive:
+        members = {member.name: member for member in archive.getmembers() if member.isfile()}
+        for member_name, repository_path in expected.items():
+            candidates = [member_name, f"orthodb_v11/{member_name}"]
+            member = next((members[name] for name in candidates if name in members), None)
+            if member is None:
+                raise FileNotFoundError(
+                    f"Frozen raw response {repository_path} is absent from {tar_gz_path}"
+                )
+            handle = archive.extractfile(member)
+            if handle is None:
+                raise OSError(f"Could not read archive member {member.name}")
+            payloads[repository_path] = handle.read()
+    return payloads
+
+def replay(repo_root: Path, output_dir: Path, sleep_fn=time.sleep, source_archive_tar_gz: Path | None = None, source_workflow_run_id: int | None = None, source_artifact_id: int | None = None, source_artifact_name: str | None = None) -> dict[str, Any]:
     repo_root = repo_root.resolve()
     output_dir = output_dir.resolve()
     provenance_path = repo_root / "study/data/processed/orthodb_provenance.json"
@@ -123,6 +161,10 @@ def replay(repo_root: Path, output_dir: Path, sleep_fn=time.sleep) -> dict[str, 
         raise ValueError("OrthoDB API base is not the pinned v11 endpoint")
 
     records = request_records(provenance)
+    cached_payloads = (
+        read_cached_raw_responses(source_archive_tar_gz, records)
+        if source_archive_tar_gz is not None else None
+    )
     verified: list[dict[str, Any]] = []
     last_fasta_request = 0.0
 
@@ -137,7 +179,10 @@ def replay(repo_root: Path, output_dir: Path, sleep_fn=time.sleep) -> dict[str, 
             f"{record['url']}",
             flush=True,
         )
-        payload = fetch_bytes(record["url"], sleep_fn=sleep_fn)
+        if cached_payloads is None:
+            payload = fetch_bytes(record["url"], sleep_fn=sleep_fn)
+        else:
+            payload = cached_payloads[record["path"]]
         observed_bytes = len(payload)
         observed_sha = sha256_bytes(payload)
         expected_bytes = int(record["bytes"])
@@ -183,6 +228,17 @@ def replay(repo_root: Path, output_dir: Path, sleep_fn=time.sleep) -> dict[str, 
             "sha256": sha256_file(destination),
         })
 
+    original_archive = None
+    if source_archive_tar_gz is not None:
+        original_archive = {
+            "file_name": source_archive_tar_gz.name,
+            "bytes": source_archive_tar_gz.stat().st_size,
+            "sha256": sha256_file(source_archive_tar_gz),
+            "workflow_run_id": source_workflow_run_id,
+            "artifact_id": source_artifact_id,
+            "artifact_name": source_artifact_name,
+        }
+
     summary = {
         "schema_version": "1.0.0",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -191,15 +247,22 @@ def replay(repo_root: Path, output_dir: Path, sleep_fn=time.sleep) -> dict[str, 
         "api_base": provenance["api_base"],
         "source_provenance_path": str(provenance_path.relative_to(repo_root)),
         "source_provenance_sha256": sha256_bytes(provenance_bytes),
+        "verification_source": (
+            f"original raw-freeze artifact: {source_archive_tar_gz.name}"
+            if source_archive_tar_gz is not None else "live version-pinned OrthoDB v11 API"
+        ),
+        "original_raw_freeze_artifact": original_archive,
         "raw_request_count": len(verified),
         "raw_bytes_total": sum(row["bytes"] for row in verified),
         "raw_files": verified,
         "compact_frozen_files": copied_compact,
         "selection": provenance["selection"],
         "interpretation": (
-            "Every re-fetched response exactly matched the bytes and SHA-256 recorded "
-            "when the OrthoDB v11 pilot was originally frozen. This release preserves "
-            "the raw API evidence for the selected pilot; it is not an exhaustive "
+            "Every response in this verification bundle exactly matched the byte count "
+            "and SHA-256 recorded when the OrthoDB v11 pilot was originally frozen. "
+            "When the offline path is used, the original retained workflow artifact is "
+            "the transport source; individual payload hashes still trace to the freeze manifest. "
+            "This release preserves raw API evidence for the selected pilot; it is not an exhaustive "
             "download of all orthologous groups."
         ),
     }
@@ -218,8 +281,22 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", type=Path, default=Path("."))
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument(
+        "--source-archive-tar-gz", type=Path,
+        help="Verify against the original raw-freeze tar.gz instead of re-fetching the live API.",
+    )
+    parser.add_argument("--source-workflow-run-id", type=int)
+    parser.add_argument("--source-artifact-id", type=int)
+    parser.add_argument("--source-artifact-name")
     args = parser.parse_args()
-    replay(args.repo_root, args.output_dir)
+    replay(
+        args.repo_root,
+        args.output_dir,
+        source_archive_tar_gz=args.source_archive_tar_gz,
+        source_workflow_run_id=args.source_workflow_run_id,
+        source_artifact_id=args.source_artifact_id,
+        source_artifact_name=args.source_artifact_name,
+    )
     return 0
 
 

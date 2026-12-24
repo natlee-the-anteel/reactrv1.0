@@ -1,6 +1,8 @@
 import hashlib
 import importlib.util
+import io
 import json
+import tarfile
 from pathlib import Path
 
 import pytest
@@ -108,3 +110,42 @@ def test_requires_exactly_all_raw_files_and_versioned_v11_urls(tmp_path):
     bad["requests"][0]["url"] = "https://data.orthodb.org/current/orthologs?id=g1"
     with pytest.raises(ValueError, match="versioned OrthoDB URL"):
         MODULE.request_records(bad)
+
+
+def test_replays_from_original_raw_tarball_without_network(tmp_path, monkeypatch):
+    repo, output, provenance, responses, _compact = _fixture(tmp_path)
+    source = tmp_path / "original-orthodb-raw.tar.gz"
+    with tarfile.open(source, "w:gz") as archive:
+        records = [*provenance["pagination"]["pages"], *provenance["requests"]]
+        for record in records:
+            relative = Path(record["path"]).relative_to("study/data/raw")
+            member_name = relative.as_posix()
+            payload = responses[record["url"]]
+            info = tarfile.TarInfo(name=member_name)
+            info.size = len(payload)
+            archive.addfile(info, io.BytesIO(payload))
+
+    def unexpected_network(*_args, **_kwargs):
+        pytest.fail("network fetch must not be attempted when a frozen archive is supplied")
+
+    monkeypatch.setattr(MODULE, "fetch_bytes", unexpected_network)
+    summary = MODULE.replay(
+        repo,
+        output,
+        sleep_fn=lambda _seconds: None,
+        source_archive_tar_gz=source,
+        source_workflow_run_id=1234,
+        source_artifact_id=5678,
+        source_artifact_name="reactr-orthodb-v11-raw-1234",
+    )
+
+    assert summary["raw_request_count"] == 3
+    assert "original raw-freeze artifact" in summary["verification_source"]
+    assert all(row["matches_frozen_provenance"] for row in summary["raw_files"])
+    original = summary["original_raw_freeze_artifact"]
+    assert original["workflow_run_id"] == 1234
+    assert original["artifact_id"] == 5678
+    assert original["artifact_name"] == "reactr-orthodb-v11-raw-1234"
+    assert original["bytes"] == source.stat().st_size
+    assert original["sha256"] == MODULE.sha256_file(source)
+    assert (output / "ORTHODB-RAW-ARCHIVE-VERIFICATION.json").is_file()

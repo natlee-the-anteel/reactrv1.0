@@ -54,9 +54,12 @@ The container workflow builds and smoke-tests pull requests. Pushes to
 `main` publish `ghcr.io/natlee-the-anteel/reactrv1.0:sha-<commit>`; version
 tags (`v*`) additionally publish the corresponding version tag. The
 `sha-<commit>` tag maps directly to the exact source commit used by the
-workflow. For long-term archival, record the registry's returned OCI digest
-alongside the source commit; registry tags alone are not content-addressed
-references.
+workflow. On non-PR builds, the workflow records the immutable digest
+(`ghcr.io/OWNER/REPO@sha256:...`), prints it in the Actions job summary,
+smoke-tests the image by digest, and uploads `image-digest.json` as a
+`reactr-container-digest-<commit>` artifact retained for 90 days. Copy the exact
+image reference and source commit into the durable release package. PR builds
+only build/load and smoke-test an image; they do not publish a final digest.
 
 The base image is pinned by OCI manifest digest in both recipes. Direct
 runtime dependencies are exact-version pins in `workflow/envs/controller.yaml`, and
