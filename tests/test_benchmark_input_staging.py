@@ -109,6 +109,6 @@ def test_benchmark_staging_artifact_download_restores_benchmarks_prefix():
     ):
         marker = f"      - name: {step_name}"
         start = workflow.index(marker)
-        next_step = workflow.find("\\n      - name:", start + len(marker))
+        next_step = workflow.find("\n      - name:", start + len(marker))
         block = workflow[start : next_step if next_step >= 0 else len(workflow)]
         assert "          path: benchmarks" in block
