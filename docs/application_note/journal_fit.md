@@ -22,6 +22,12 @@ However, submission readiness is not established. Remaining conditions include:
 - A selected corresponding-author contact and author-approved title.
 - Completed independent audit (#92), tool/database attribution and license checks, and final reproducibility review.
 
+### Submission-format requirements
+
+The current [online submission instructions](https://academic.oup.com/bioinformatics/pages/submission_online) ask for double-spaced, line-numbered text at 12-point minimum. Application Notes are limited to four formatted pages (approximately 2,600 words, or 2,000 words plus one figure); online-only supplementary data are permitted and should be cited in the abstract. The current working draft has four tables and seven figures, so it is not yet in Application Note form. The authors should reduce the main text substantially and move detailed QC/exception tables and most benchmark plots to a supplementary evidence package, retaining only the strongest primary figure or a compact multi-panel figure if the editors accept that format.
+
+The same submission page lists figure upload formats as JPEG, GIF, TIFF, or EPS, at 350 dpi (or 1,200 dpi for line art). The current SVG figures are reproducible vector intermediates, but should be exported to an accepted submission format and checked for legibility at final size. Revised manuscripts must use the journal template; initial submissions may be format-free. Verify these requirements again immediately before submission.
+
 ### Important OUP/ISCB AI-use policy (checked 2026-12-24)
 
 The journal's [Bioinformatics author guidelines](https://academic.oup.com/bioinformatics/pages/author-guidelines) include an ISCB-specific LLM policy. They list proofreading/grammar correction, translation, algorithmic use in research, evaluation for inconsistencies, coding, and code documentation among common acceptable uses. They explicitly state that it is **not acceptable to use LLMs to draft papers from a prompt**. Any acceptable LLM use that produces or helps produce text, figures, or other paper content must be explicitly declared and documented with sufficient details in supplementary materials.
