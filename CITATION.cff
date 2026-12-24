@@ -5,9 +5,8 @@ type: software
 authors:
   - family-names: Lee
     given-names: Nathan
-identifiers:
-  - type: doi
-    value: 10.5281/zenodo.18306541
+# The previously listed Zenodo DOI is withheld until its live record is verified
+# to identify this repository and an immutable source archive.
 date-released: 2026-01-19
 references:
   # --- Sequence Alignment & Search (BLAST, DIAMOND, FASTA) ---
