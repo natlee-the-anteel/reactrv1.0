@@ -130,10 +130,22 @@ def test_replays_from_original_raw_tarball_without_network(tmp_path, monkeypatch
 
     monkeypatch.setattr(MODULE, "fetch_bytes", unexpected_network)
     summary = MODULE.replay(
-        repo, output, sleep_fn=lambda _seconds: None, source_archive_tar_gz=source
+        repo,
+        output,
+        sleep_fn=lambda _seconds: None,
+        source_archive_tar_gz=source,
+        source_workflow_run_id=1234,
+        source_artifact_id=5678,
+        source_artifact_name="reactr-orthodb-v11-raw-1234",
     )
 
     assert summary["raw_request_count"] == 3
-    assert "original raw-freeze archive" in summary["verification_source"]
+    assert "original raw-freeze artifact" in summary["verification_source"]
     assert all(row["matches_frozen_provenance"] for row in summary["raw_files"])
+    original = summary["original_raw_freeze_artifact"]
+    assert original["workflow_run_id"] == 1234
+    assert original["artifact_id"] == 5678
+    assert original["artifact_name"] == "reactr-orthodb-v11-raw-1234"
+    assert original["bytes"] == source.stat().st_size
+    assert original["sha256"] == MODULE.sha256_file(source)
     assert (output / "ORTHODB-RAW-ARCHIVE-VERIFICATION.json").is_file()
