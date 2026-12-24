@@ -49,6 +49,7 @@ jobs:
       - name: Install archived analysis dependencies
         run: python -m pip install --disable-pip-version-check biopython pyyaml
 
+      # Fail fast on fixture regressions before downloading the multi-gigabyte study archive.
       - name: Run OrthoDB extraction and recovery regression tests
         run: |
           python -m pip install --disable-pip-version-check pytest==9.2.0
