@@ -21,6 +21,7 @@ on:
         type: string
 
 permissions:
+  actions: read
   contents: write
 
 concurrency:
@@ -51,7 +52,8 @@ jobs:
       - name: Verify frozen raw responses against original artifact
         run: |
           set -euo pipefail
-          SOURCE_ARCHIVE_TAR_GZ="$RUNNER_TEMP/orthodb-v11-original/_temp/orthodb-v11-raw.tar.gz"
+          SOURCE_ARCHIVE_TAR_GZ="$(find "$RUNNER_TEMP/orthodb-v11-original" -type f -name orthodb-v11-raw.tar.gz -print -quit)"
+          test -n "$SOURCE_ARCHIVE_TAR_GZ"
           test -s "$SOURCE_ARCHIVE_TAR_GZ"
           python study/scripts/archive_orthodb_raw.py \
             --repo-root . \
