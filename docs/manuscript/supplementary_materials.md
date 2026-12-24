@@ -11,6 +11,8 @@ This page maps manuscript claims to the exact result packages. It is a navigatio
 
 ## OrthoDB v11 pilot
 
+The original raw-response transport artifact is preserved temporarily by [live-freeze workflow #50894982008](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/50894982008), artifact [#17481835466](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/50894982008/artifacts/17481835466), with outer ZIP SHA-256 `5304f0268392705907b76d55ac88ec448140934ce64ad2a1b5a7a62a24830400` and inner tar.gz SHA-256 `5a30e3ff08ff2006aa8cb948d2e694913544b8b3db05f34f7ab6056299894ee2`. A permanent raw-response Release remains pending the offline byte/hash verification in Issue #85 and PR #125. The compact evaluation archive below is separate from this raw API-response archive.
+
 - Reference freeze: `study/data/processed/orthodb_provenance.json` and `benchmarks/reference/manifest.json`.
 - Evaluation archive: [reactr-orthodb-evaluation-51241420309-1-51470064884](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-evaluation-51241420309-1-51470064884), SHA-256 `61e13f8c61e0b183b29b451c80e872c68d3d2e7b479ff8271f485e8cd0292a6e`.
 - Compact per-group and aggregate results, exclusions and reference exceptions: `study/results/publication_evidence/run20/orthology/`.
