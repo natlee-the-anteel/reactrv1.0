@@ -41,6 +41,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes zstd
 
+      - name: Set up Python for archived QC recalculation
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install QC runtime dependency
+        run: python -m pip install --disable-pip-version-check biopython
+
       - name: Download and verify the split study archive
         id: download
         shell: bash
@@ -114,6 +122,10 @@ jobs:
             "$RUN_ROOT/reproduction.txt" \
             "$RUN_ROOT/file-inventory.tsv" \
             "$RUN_ROOT/work/output/gene_model_qc.json" \
+            "$RUN_ROOT/work/data/genome/target/annotation.gff3" \
+            "$RUN_ROOT/work/data/genome/target/cds.fasta" \
+            "$RUN_ROOT/work/data/genome/target/cds.fasta.coordinate-conflicts.json" \
+            "$RUN_ROOT/work/data/genome/target/cds.fasta.strand-conflicts.json" \
             "$RUN_ROOT/logs/snakemake-full-run.stdout.log" \
             "$RUN_ROOT/logs/snakemake-full-run.stderr.log" \
             "$RUN_ROOT/logs/quick-validation.stdout.log" \
@@ -130,8 +142,10 @@ jobs:
           tar --use-compress-program=unzstd -xf "$ARCHIVE" -C "$OUT_DIR" "${SELECTED[@]}"
 
           python - <<'PY'
+          import hashlib
           import json
           import re
+          import sys
           from collections import Counter, defaultdict
           from pathlib import Path
           import os
@@ -167,6 +181,64 @@ jobs:
               except Exception as exc:
                   qc_error = f"{type(exc).__name__}: {exc}"
 
+          # Recalculate QC with the corrected, version-controlled checker against
+          # the exact GFF3/CDS files archived from the completed study run.
+          recalculated_qc = None
+          recalculated_qc_error = None
+          recalculated_qc_summary = None
+          gff_path = run_root / "work/data/genome/target/annotation.gff3"
+          cds_path = run_root / "work/data/genome/target/cds.fasta"
+          coordinate_conflicts_path = run_root / "work/data/genome/target/cds.fasta.coordinate-conflicts.json"
+          strand_conflicts_path = run_root / "work/data/genome/target/cds.fasta.strand-conflicts.json"
+          if gff_path.is_file() and cds_path.is_file():
+              try:
+                  sys.path.insert(0, str(Path.cwd() / "bin"))
+                  from scientific_qc import gene_model_qc
+                  recalculated_qc = gene_model_qc(gff_path, cds_path)
+                  def sha256_file(path):
+                      digest = hashlib.sha256()
+                      with path.open("rb") as stream:
+                          for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                              digest.update(chunk)
+                      return digest.hexdigest()
+                  recalculated_qc["inputs"] = {
+                      str(gff_path.relative_to(run_root)): {
+                          "bytes": gff_path.stat().st_size, "sha256": sha256_file(gff_path)
+                      },
+                      str(cds_path.relative_to(run_root)): {
+                          "bytes": cds_path.stat().st_size, "sha256": sha256_file(cds_path)
+                      },
+                  }
+                  (root / "recalculated-gene-model-qc.json").write_text(
+                      json.dumps(recalculated_qc, indent=2, sort_keys=True) + "\n"
+                  )
+                  sequence_rows = recalculated_qc["sequence_checks"]
+                  coordinate_conflicts = (
+                      json.loads(coordinate_conflicts_path.read_text())
+                      if coordinate_conflicts_path.is_file() else {"excluded_count": None}
+                  )
+                  strand_conflicts = (
+                      json.loads(strand_conflicts_path.read_text())
+                      if strand_conflicts_path.is_file() else {"excluded_count": None}
+                  )
+                  recalculated_qc_summary = {
+                      "report": "recalculated-gene-model-qc.json",
+                      "gff_feature_count": recalculated_qc["gff_feature_count"],
+                      "gff_anomaly_counts": recalculated_qc["gff_anomaly_counts"],
+                      "cds_records": len(sequence_rows),
+                      "frame_failures": sum(not row["length_multiple_of_three"] for row in sequence_rows),
+                      "missing_atg_start": sum(not row["start_codon_present"] for row in sequence_rows),
+                      "missing_terminal_stop": sum(not row["terminal_stop_present"] for row in sequence_rows),
+                      "internal_stop_records": sum(bool(row["internal_stop_codon_positions"]) for row in sequence_rows),
+                      "cds_reconstruction_exclusions": {
+                          "out_of_bounds": coordinate_conflicts.get("excluded_count"),
+                          "ambiguous_strand": strand_conflicts.get("excluded_count"),
+                      },
+                      "inputs": recalculated_qc["inputs"],
+                  }
+              except Exception as exc:
+                  recalculated_qc_error = f"{type(exc).__name__}: {exc}"
+
           command_map = {item.get("command", ""): item for item in manifest.get("commands", [])}
           full_commands = [item for item in manifest.get("commands", [])
                            if "snakemake" in item.get("command", "") and "--rerun-incomplete" in item.get("command", "")]
@@ -201,6 +273,8 @@ jobs:
               },
               "gene_model_qc": qc,
               "gene_model_qc_error": qc_error,
+              "recalculated_gene_model_qc": recalculated_qc_summary,
+              "recalculated_gene_model_qc_error": recalculated_qc_error,
               "inventory_summary": {
                   "total_files": len(inventory),
                   "work_output_files": len(output_files),
@@ -236,7 +310,9 @@ jobs:
               f"- Files under `work/output`: {len(output_files)}",
               f"- Bytes under `work/output`: {sum(x['bytes'] for x in output_files)}",
               f"- Files under `work/data`: {len(data_files)}",
-              f"- Gene-model QC report: {'present and parsed' if qc is not None else 'not parsed'}",
+              f"- Original gene-model QC report: {'present and parsed' if qc is not None else 'not parsed'}",
+              f"- Corrected QC recalculation: {'completed' if recalculated_qc_summary is not None else 'not completed'}",
+              f"- Corrected QC anomalies: {recalculated_qc_summary['gff_anomaly_counts'] if recalculated_qc_summary else recalculated_qc_error}",
               "",
               "## Full workflow command result",
               "",
@@ -260,6 +336,8 @@ jobs:
               "inventory_files": len(inventory),
               "work_output_files": len(output_files),
               "qc_parsed": qc is not None,
+              "qc_recalculated": recalculated_qc_summary,
+              "qc_recalculation_error": recalculated_qc_error,
               "full_run_commands": full_commands,
           }, indent=2))
           PY
