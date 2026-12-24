@@ -146,7 +146,7 @@ def test_rejects_query_from_another_family(tmp_path):
         "exact_unique_accession_match": 1,
     }
     with (output_dir / "prediction_ncbi_mapping.tsv").open() as handle:
-        mappings = list(csv.DictReader(handle, delimiter="\\t"))
+        mappings = list(csv.DictReader(handle, delimiter="\t"))
     invalid = [row for row in mappings if row["mapping_status"] == "query_family_mismatch"]
     assert len(invalid) == 2
     assert all(not row["ncbi_protein_accession"] for row in invalid)
