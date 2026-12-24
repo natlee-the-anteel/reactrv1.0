@@ -18,7 +18,7 @@ on:
         default: "1"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: reactr-archive-inspection
@@ -411,6 +411,69 @@ jobs:
               handle.write("\n".join(lines))
           PY
 
+      - name: Publish durable compact OrthoDB evaluation archive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          BUNDLE_ROOT="$RUNNER_TEMP/reactr-orthodb-v11-evaluation"
+          mkdir -p "$BUNDLE_ROOT"
+          cp -a archive-inspection/orthology-prediction-extraction "$BUNDLE_ROOT/"
+          cp -a archive-inspection/orthology-evaluation "$BUNDLE_ROOT/"
+          cp archive-inspection/inspection-report.json "$BUNDLE_ROOT/"
+          if [[ -f archive-inspection/recalculated-gene-model-qc.json ]]; then
+            cp archive-inspection/recalculated-gene-model-qc.json "$BUNDLE_ROOT/"
+          fi
+
+          cat > "$BUNDLE_ROOT/README.md" <<EOF
+          # REACTR OrthoDB v11 pilot evaluation evidence
+
+          Source study archive: `reactr-study-run-${STUDY_RUN_ID}-${RUN_ATTEMPT}`.
+          GitHub Actions workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}.
+          Analysis source commit: ${GITHUB_SHA}.
+          Reference: OrthoDB v11.0, Viridiplantae level (taxid 33090).
+          Study taxa: Arabidopsis thaliana (3702) and Oryza sativa subsp. japonica (39947).
+
+          This bundle preserves the extracted family-scoped rice predictions, exact accession mappings,
+          BLAST HSP detail, per-group and aggregate metrics, excluded groups, and prediction/reference
+          exceptions. Input checksums and detailed provenance are recorded in the accompanying JSON/TSV
+          files and in `inspection-report.json`.
+
+          Selection scope: 20 qualifying groups were selected lexicographically after checking 26 of
+          8,559 candidates; 8,533 candidates were not examined. This is a deterministic pilot subset,
+          not a random or exhaustive sample. OrthoDB concordance is a computational-reference comparison,
+          not biological ground truth or experimental validation.
+          EOF
+
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          bundle = Path(os.environ["RUNNER_TEMP"]) / "reactr-orthodb-v11-evaluation"
+          metadata = {
+              "schema_version": "1.0.0",
+              "study_run_id": int(os.environ["STUDY_RUN_ID"]),
+              "run_attempt": int(os.environ["RUN_ATTEMPT"]),
+              "archive_tag": f"reactr-study-run-{os.environ['STUDY_RUN_ID']}-{os.environ['RUN_ATTEMPT']}",
+              "analysis_workflow_run_id": int(os.environ["GITHUB_RUN_ID"]),
+              "analysis_commit": os.environ["GITHUB_SHA"],
+          }
+          (bundle / "ARCHIVE-PROVENANCE.json").write_text(
+              json.dumps(metadata, indent=2, sort_keys=True) + "\n"
+          )
+          PY
+
+          (cd "$BUNDLE_ROOT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          ARCHIVE="$RUNNER_TEMP/reactr-orthodb-v11-evaluation.tar.gz"
+          tar -czf "$ARCHIVE" -C "$RUNNER_TEMP" reactr-orthodb-v11-evaluation
+          sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
+          TAG="reactr-orthodb-evaluation-${STUDY_RUN_ID}-${RUN_ATTEMPT}-${GITHUB_RUN_ID}"
+          gh release create "$TAG" "$ARCHIVE" "$ARCHIVE.sha256" \
+            --title "REACTR OrthoDB v11 evaluation ${STUDY_RUN_ID} (${GITHUB_RUN_ID})" \
+            --notes "Durable compact results from the checksum-verified archived study run. Includes prediction extraction, per-group/aggregate metrics, HSP details, exclusions, exceptions, source checksums and archive provenance. The 20-group selection is a deterministic pilot subset (26 of 8,559 candidates inspected; 8,533 unexamined), not an exhaustive or random sample. OrthoDB concordance is not biological ground truth."
+          echo "Published durable OrthoDB evaluation archive: $TAG"
+          
       - name: Upload compact inspection evidence
         if: always()
         uses: actions/upload-artifact@v7
