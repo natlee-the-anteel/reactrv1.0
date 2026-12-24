@@ -16,12 +16,20 @@ on:
         required: true
         type: string
         default: "1"
+      reuse_inspection_run_id:
+        description: "Prior archive-inspection run ID with a partial artifact to resume; set empty for a clean source-release run"
+        required: false
+        type: string
+        default: "51468460478"
 
 permissions:
+  actions: read
   contents: write
 
 concurrency:
-  group: reactr-archive-inspection
+  # A newer PR commit supersedes the older run; the verified partial artifact
+  # lets the replacement resume without repeating QC and OrthoDB extraction.
+  group: reactr-archive-inspection-${{ github.head_ref || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -32,6 +40,7 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       STUDY_RUN_ID: ${{ inputs.study_run_id || '51241420309' }}
       RUN_ATTEMPT: ${{ inputs.run_attempt || '1' }}
+      REUSE_PRIOR_INSPECTION_RUN_ID: ${{ github.event_name == 'pull_request' && '51468460478' || inputs.reuse_inspection_run_id }}
     steps:
       - name: Check out inspection code
         uses: actions/checkout@v7
@@ -47,19 +56,67 @@ jobs:
           python-version: "3.12"
 
       - name: Install archived analysis dependencies
-        run: python -m pip install --disable-pip-version-check biopython pyyaml
+        run: python -m pip install --disable-pip-version-check biopython==1.85 pyyaml==6.0.3 pytest==9.2.0
 
-      # Fail fast on fixture regressions before downloading the multi-gigabyte study archive.
-      # Regression fixtures mirror the headerless BLAST outfmt-6 and exact tab-delimited mapping files.
+      - name: Test deterministic CDS crosswalk and reconstruction tools
+        run: |
+          python -m pytest -q \
+            tests/test_cds_reference_comparison.py \
+            tests/test_build_ncbi_crosswalk.py \
+            tests/test_fetch_frozen_ncbi_references.py \
+            tests/test_reconstruct_study_cds.py
+
       - name: Run OrthoDB extraction and recovery regression tests
         run: |
-          python -m pip install --disable-pip-version-check pytest==9.2.0
           python -m pytest -q \
             tests/test_prediction_extraction.py \
             tests/test_orthodb_recovery_evaluation.py
 
+      - name: Install the frozen NCBI Datasets CLI
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://ftp.ncbi.nlm.nih.gov/pub/datasets/command-line/v2/linux-amd64/datasets \
+            --output "$RUNNER_TEMP/datasets"
+          chmod +x "$RUNNER_TEMP/datasets"
+          OBSERVED="$("$RUNNER_TEMP/datasets" version)"
+          EXPECTED="$(python - <<'PY'
+          import yaml
+          from pathlib import Path
+          print(yaml.safe_load(Path("study/manifests/datasets.yaml").read_text())["datasets_cli_version"])
+          PY
+          )"
+          [[ "$OBSERVED" == "$EXPECTED" ]] || {
+            echo "NCBI Datasets CLI version mismatch: $OBSERVED != $EXPECTED" >&2
+            exit 1
+          }
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          echo "Verified $OBSERVED"
+
+      - name: Restore previous partial inspection artifact
+        if: ${{ env.REUSE_PRIOR_INSPECTION_RUN_ID != '' }}
+        run: |
+          set -euo pipefail
+          ARTIFACT_NAME="reactr-study-archive-inspection-${STUDY_RUN_ID}-${RUN_ATTEMPT}"
+          mkdir -p archive-inspection
+          gh run download "$REUSE_PRIOR_INSPECTION_RUN_ID" \
+            --repo "$GITHUB_REPOSITORY" \
+            --name "$ARTIFACT_NAME" \
+            --dir archive-inspection
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$REUSE_PRIOR_INSPECTION_RUN_ID/artifacts" \
+            --jq ".artifacts[] | select(.name == \"$ARTIFACT_NAME\") | {id: .id, name: .name, size_in_bytes: .size_in_bytes, digest: .digest, expired: .expired}" \
+            > "$RUNNER_TEMP/resume-artifact-provenance.json"
+          test -s "$RUNNER_TEMP/resume-artifact-provenance.json"
+          cp "$RUNNER_TEMP/resume-artifact-provenance.json" archive-inspection/resume-provenance.json
+          test -s archive-inspection/inspection-report.json
+          test -s archive-inspection/sequence/arabidopsis_reconstructed_cds.fasta
+          test -s archive-inspection/sequence/reconstruction/arabidopsis_reconstruction_summary.json
+          test -s archive-inspection/orthology-evaluation/comparison_summary.json
+          echo "Restored partial evidence from run $REUSE_PRIOR_INSPECTION_RUN_ID."
+
 
       - name: Download and verify the split study archive
+        if: ${{ env.REUSE_PRIOR_INSPECTION_RUN_ID == '' }}
         id: download
         shell: bash
         run: |
@@ -110,6 +167,7 @@ jobs:
             "${#PARTS[@]}" "$(stat -c '%s' "$ARCHIVE")"
 
       - name: Inspect archive and extract compact evidence
+        if: ${{ env.REUSE_PRIOR_INSPECTION_RUN_ID == '' }}
         env:
           ARCHIVE: ${{ steps.download.outputs.archive }}
           TAG: ${{ steps.download.outputs.tag }}
@@ -132,6 +190,10 @@ jobs:
             "$RUN_ROOT/reproduction.txt" \
             "$RUN_ROOT/file-inventory.tsv" \
             "$RUN_ROOT/work/output/gene_model_qc.json" \
+            "$RUN_ROOT/work/data/genome/base/genome.fna" \
+            "$RUN_ROOT/work/data/genome/base/annotation.filtered.gff3" \
+            "$RUN_ROOT/work/data/genome/target/genome.fna" \
+            "$RUN_ROOT/work/data/genome/target/annotation.filtered.gff3" \
             "$RUN_ROOT/work/data/genome/target/annotation.gff3" \
             "$RUN_ROOT/work/data/genome/target/cds.fasta" \
             "$RUN_ROOT/work/data/genome/target/cds.fasta.coordinate-conflicts.json" \
@@ -150,6 +212,20 @@ jobs:
               SELECTED+=("$member")
             fi
           done < "$MEMBER_LIST"
+          REQUIRED_MEMBERS=(
+            "$RUN_ROOT/run_manifest.json"
+            "$RUN_ROOT/work/data/genome/base/genome.fna"
+            "$RUN_ROOT/work/data/genome/base/annotation.filtered.gff3"
+            "$RUN_ROOT/work/data/genome/target/genome.fna"
+            "$RUN_ROOT/work/data/genome/target/annotation.filtered.gff3"
+            "$RUN_ROOT/work/data/genome/target/cds.fasta"
+          )
+          for member in "${REQUIRED_MEMBERS[@]}"; do
+            grep -Fqx "$member" "$MEMBER_LIST" || {
+              echo "Missing required CDS evaluation archive member: $member" >&2
+              exit 1
+            }
+          done
           if (( ${#SELECTED[@]} < 3 )); then
             echo "The expected run manifest/inventory evidence is incomplete." >&2
             printf 'Selected members: %s\n' "${SELECTED[*]}" >&2
@@ -360,6 +436,7 @@ jobs:
 
 
       - name: Extract actual rice hits and evaluate OrthoDB recovery
+        if: ${{ env.REUSE_PRIOR_INSPECTION_RUN_ID == '' }}
         run: |
           set -euo pipefail
           RUN_ROOT="$(find archive-inspection -mindepth 2 -maxdepth 2 -name run_manifest.json -printf '%h\n' | head -n 1)"
@@ -411,6 +488,7 @@ jobs:
           with open(Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]), "a") as handle:
               handle.write("\n".join(lines))
           PY
+
 
       - name: Publish durable compact OrthoDB evaluation archive
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
@@ -476,6 +554,200 @@ jobs:
             --notes "Durable compact results from the checksum-verified archived study run. Includes prediction extraction, per-group/aggregate metrics, HSP details, exclusions, exceptions, source checksums and archive provenance. The 20-group selection is a deterministic pilot subset (26 of 8,559 candidates inspected; 8,533 unexamined), not an exhaustive or random sample. OrthoDB concordance is not biological ground truth."
           echo "Published durable OrthoDB evaluation archive: $TAG"
           
+      - name: Reconstruct rice CDS and verify archived workflow identity
+        run: |
+          set -euo pipefail
+          RUN_MANIFEST="$(find archive-inspection -type f -name run_manifest.json -print -quit)"
+          test -n "$RUN_MANIFEST"
+          RUN_ROOT="$(dirname "$RUN_MANIFEST")"
+          test -s "$RUN_ROOT/work/data/genome/target/genome.fna"
+          test -s "$RUN_ROOT/work/data/genome/target/annotation.filtered.gff3"
+          SEQ_DIR="$GITHUB_WORKSPACE/archive-inspection/sequence"
+          RECON_DIR="$SEQ_DIR/reconstruction"
+          mkdir -p "$SEQ_DIR" "$RECON_DIR"
+          test -s "$SEQ_DIR/arabidopsis_reconstructed_cds.fasta"
+          test -s "$RECON_DIR/arabidopsis_reconstruction_summary.json"
+
+          python study/scripts/reconstruct_study_cds.py \
+            --species rice \
+            --genome "$RUN_ROOT/work/data/genome/target/genome.fna" \
+            --gff3 "$RUN_ROOT/work/data/genome/target/annotation.filtered.gff3" \
+            --output-cds "$SEQ_DIR/rice_reconstructed_cds.fasta" \
+            --report-dir "$RECON_DIR" \
+            --archived-cds "$RUN_ROOT/work/data/genome/target/cds.fasta"
+
+      - name: Retrieve and verify frozen NCBI reference packages
+        run: |
+          set -euo pipefail
+          REF_DIR="$GITHUB_WORKSPACE/archive-inspection/sequence/ncbi-reference-inputs"
+          mkdir -p "$REF_DIR"
+          python study/scripts/fetch_frozen_ncbi_references.py \
+            --manifest study/manifests/datasets.yaml \
+            --datasets "$RUNNER_TEMP/datasets" \
+            --output-dir "$REF_DIR"
+
+      - name: Build exact Arabidopsis NCBI CDS crosswalk
+        run: |
+          set -euo pipefail
+          SEQ_DIR="$GITHUB_WORKSPACE/archive-inspection/sequence"
+          REF="$SEQ_DIR/ncbi-reference-inputs/arabidopsis"
+          python study/scripts/build_ncbi_crosswalk.py \
+            --species arabidopsis \
+            --predicted-cds "$SEQ_DIR/arabidopsis_reconstructed_cds.fasta" \
+            --reference-cds "$REF/cds_from_genomic.fna" \
+            --reference-proteins "$REF/protein.faa" \
+            --reference-rna "$REF/rna.fna" \
+            --reference-gff3 "$REF/genomic.gff" \
+            --output-dir "$SEQ_DIR"
+
+      - name: Build exact rice NCBI CDS crosswalk
+        run: |
+          set -euo pipefail
+          SEQ_DIR="$GITHUB_WORKSPACE/archive-inspection/sequence"
+          REF="$SEQ_DIR/ncbi-reference-inputs/rice"
+          python study/scripts/build_ncbi_crosswalk.py \
+            --species rice \
+            --predicted-cds "$SEQ_DIR/rice_reconstructed_cds.fasta" \
+            --reference-cds "$REF/cds_from_genomic.fna" \
+            --reference-proteins "$REF/protein.faa" \
+            --reference-rna "$REF/rna.fna" \
+            --reference-gff3 "$REF/genomic.gff" \
+            --output-dir "$SEQ_DIR"
+
+      - name: Compare Arabidopsis reconstructed CDS with NCBI
+        run: |
+          set -euo pipefail
+          SEQ_DIR="$GITHUB_WORKSPACE/archive-inspection/sequence"
+          REF="$SEQ_DIR/ncbi-reference-inputs/arabidopsis"
+          python study/scripts/compare_cds_to_ncbi.py \
+            --species arabidopsis \
+            --predicted-cds "$SEQ_DIR/arabidopsis_reconstructed_cds.fasta" \
+            --reference-cds "$REF/cds_from_genomic.fna" \
+            --reference-proteins "$REF/protein.faa" \
+            --reference-rna "$REF/rna.fna" \
+            --reference-gff3 "$REF/genomic.gff" \
+            --aliases "$SEQ_DIR/arabidopsis_aliases.tsv" \
+            --output-dir "$SEQ_DIR" \
+            --allow-exceptions
+
+      - name: Compare rice reconstructed CDS with NCBI
+        run: |
+          set -euo pipefail
+          SEQ_DIR="$GITHUB_WORKSPACE/archive-inspection/sequence"
+          REF="$SEQ_DIR/ncbi-reference-inputs/rice"
+          python study/scripts/compare_cds_to_ncbi.py \
+            --species rice \
+            --predicted-cds "$SEQ_DIR/rice_reconstructed_cds.fasta" \
+            --reference-cds "$REF/cds_from_genomic.fna" \
+            --reference-proteins "$REF/protein.faa" \
+            --reference-rna "$REF/rna.fna" \
+            --reference-gff3 "$REF/genomic.gff" \
+            --aliases "$SEQ_DIR/rice_aliases.tsv" \
+            --output-dir "$SEQ_DIR" \
+            --allow-exceptions
+
+      - name: Validate and summarize the two-species CDS evaluation
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("archive-inspection/sequence")
+          lines = ["", "## Two-species CDS reconstruction / NCBI consistency evaluation", ""]
+          for species in ("arabidopsis", "rice"):
+              reconstruction = json.loads((root / "reconstruction" / f"{species}_reconstruction_summary.json").read_text())
+              crosswalk = json.loads((root / f"{species}_crosswalk_summary.json").read_text())
+              comparison = json.loads((root / f"{species}_summary.json").read_text())
+              lines.extend([
+                  f"### {species.title()}",
+                  f"- Reconstructed CDS records: {reconstruction['reconstructed_cds_records']}",
+                  f"- Unique exact NCBI CDS crosswalks: {crosswalk['prediction_records_with_unique_cds_crosswalk']}",
+                  f"- Crosswalk coverage: {crosswalk['crosswalk_coverage_of_predictions']}",
+                  f"- Exact CDS sequence matches: {comparison['exact_sequence_matches']} / {comparison['unique_one_to_one_mappings']}",
+                  f"- Exact match rate among mapped: {comparison['exact_match_rate_among_mapped']}",
+                  f"- Exceptions: {comparison['exception_count']}",
+                  "",
+              ])
+              if species == "rice":
+                  archived = reconstruction["archived_workflow_cds_comparison"]
+                  if not archived or not archived["identical"]:
+                      raise SystemExit("Rice reconstruction did not reproduce the archived run-20 CDS FASTA exactly.")
+          aggregate_path = root / "aggregate_summary.json"
+          if not aggregate_path.is_file():
+              raise SystemExit("Two-species aggregate_summary.json was not produced.")
+          aggregate = json.loads(aggregate_path.read_text())
+          lines.extend([
+              "### Aggregate",
+              f"- Exact sequence matches: {aggregate['exact_sequence_matches']} / {aggregate['unique_one_to_one_mappings']}",
+              f"- Exact match rate among mapped: {aggregate['exact_match_rate_among_mapped']}",
+              f"- Prediction mapping coverage: {aggregate['mapping_coverage_of_predictions']}",
+              "",
+          ])
+          with open(Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]), "a") as handle:
+              handle.write("\n".join(lines))
+          PY
+
+      - name: Publish durable compact study evaluation archive
+        if: success()
+        run: |
+          set -euo pipefail
+          OUT="durable-study-evaluation"
+          mkdir -p "$OUT/orthology-prediction-extraction" "$OUT/orthology-evaluation" "$OUT/sequence/reconstruction"
+          cp archive-inspection/inspection-report.json "$OUT/"
+          cp archive-inspection/recalculated-gene-model-qc.json "$OUT/"
+          if [[ -f archive-inspection/resume-provenance.json ]]; then cp archive-inspection/resume-provenance.json "$OUT/"; fi
+          cp -a archive-inspection/orthology-prediction-extraction/. "$OUT/orthology-prediction-extraction/"
+          cp -a archive-inspection/orthology-evaluation/. "$OUT/orthology-evaluation/"
+
+          SEQ="archive-inspection/sequence"
+          for file in "$SEQ"/*.tsv "$SEQ"/*.json; do
+            [[ -f "$file" ]] || continue
+            case "$file" in
+              *_reconstructed_cds.fasta) continue ;;
+            esac
+            cp "$file" "$OUT/sequence/"
+          done
+          cp -a "$SEQ/reconstruction/." "$OUT/sequence/reconstruction/"
+
+          RUN_MANIFEST="$(find archive-inspection -mindepth 2 -maxdepth 2 -name run_manifest.json -print -quit)"
+          RUN_ROOT="$(dirname "$RUN_MANIFEST")"
+          cp "$RUN_ROOT/run_manifest.json" "$OUT/source-run-manifest.json"
+          cp "$RUN_ROOT/file-inventory.tsv" "$OUT/source-run-file-inventory.tsv"
+          cat > "$OUT/README.txt" <<EOF
+          REACTR compact biological evaluation archive
+          Repository: ${GITHUB_REPOSITORY}
+          Evaluation source commit: ${GITHUB_SHA}
+          Evaluation workflow: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+          Source full-study run: ${STUDY_RUN_ID} (attempt ${RUN_ATTEMPT})
+          Source full-study archive: https://github.com/${GITHUB_REPOSITORY}/releases/tag/reactr-study-run-${STUDY_RUN_ID}-${RUN_ATTEMPT}
+          Base/reference: Arabidopsis thaliana, GCF_000001735.4, taxid 3702
+          Target: Oryza sativa subsp. japonica, GCF_001433935.1, taxid 39947
+          OrthoDB: v11.0 pilot subset; lexicographically first 20 qualifying groups
+          This compact archive contains actual per-record and summary evaluation outputs,
+          retained exceptions, source-run manifest/inventory, and SHA-256 checksums.
+          Large frozen NCBI reference files and reconstructed CDS FASTAs are not duplicated
+          here; their exact checksums, source URLs and retrieval instructions are in the
+          included reports and study/manifests/datasets.yaml. The original full run archive
+          above contains the workflow inputs and full execution outputs.
+          OrthoDB concordance is not biological ground truth. NCBI CDS comparison is a
+          same-assembly consistency check, not independent experimental validation.
+          EOF
+          (cd "$OUT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS)
+
+          tar --use-compress-program="zstd -T0 -3" -cf "$RUNNER_TEMP/reactr-study-evaluation-${GITHUB_RUN_ID}.tar.zst" "$OUT"
+          ARCHIVE="$RUNNER_TEMP/reactr-study-evaluation-${GITHUB_RUN_ID}.tar.zst"
+          split -b 1500m "$ARCHIVE" "$ARCHIVE.part-"
+          TAG="reactr-study-evaluation-${STUDY_RUN_ID}-${RUN_ATTEMPT}-workflow-${GITHUB_RUN_ID}"
+          mapfile -t PARTS < <(find "$RUNNER_TEMP" -maxdepth 1 -type f -name "reactr-study-evaluation-${GITHUB_RUN_ID}.tar.zst.part-*" -print | sort)
+          if (( ${#PARTS[@]} == 0 )); then
+            echo "No evaluation archive parts were generated." >&2
+            exit 1
+          fi
+          gh release create "$TAG" "${PARTS[@]}" \
+            --title "REACTR study evaluation ${STUDY_RUN_ID} (attempt ${RUN_ATTEMPT})" \
+            --notes "Compact per-record QC, OrthoDB v11 pilot prediction/evaluation tables and two-species CDS/NCBI crosswalk/comparison outputs from the archived full study. SHA256SUMS is included. Source full-study archive: https://github.com/${GITHUB_REPOSITORY}/releases/tag/reactr-study-run-${STUDY_RUN_ID}-${RUN_ATTEMPT}."
+          echo "Published durable compact evaluation release: $TAG"
+
       - name: Upload compact inspection evidence
         if: always()
         uses: actions/upload-artifact@v7

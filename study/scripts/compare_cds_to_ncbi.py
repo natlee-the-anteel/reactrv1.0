@@ -17,6 +17,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 ALIAS_COLUMNS = ("prediction_id", "reference_cds_id", "reference_protein_id",
                  "reference_rna_id", "reference_gene_id")
@@ -80,39 +81,64 @@ def fasta(path: Path) -> tuple[dict[str, str], set[str], int]:
     return records, duplicates, count
 
 
+OPTIONAL_ALIAS_COLUMNS = ("reference_gff_transcript_id",)
+
 def aliases(path: Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle, delimiter="\t")
         if reader.fieldnames is None or not set(ALIAS_COLUMNS).issubset(reader.fieldnames):
             raise ValueError("alias TSV must contain columns: " + ", ".join(ALIAS_COLUMNS))
-        rows = [{key: (row.get(key) or "").strip() for key in ALIAS_COLUMNS}
+        columns = (*ALIAS_COLUMNS, *OPTIONAL_ALIAS_COLUMNS)
+        rows = [{key: (row.get(key) or "").strip() for key in columns}
                 for row in reader]
     if not rows:
         raise ValueError("alias TSV contains no mapping rows")
     return rows
 
+GFF_GENE_TYPES = {"gene", "pseudogene"}
+GFF_TRANSCRIPT_TYPES = {
+    "mrna", "transcript", "ncrna", "rrna", "trna", "lnc_rna",
+    "pseudogenic_transcript", "primary_transcript",
+}
+
 
 def parse_gff3(path: Path) -> tuple[dict[str, set[str]], set[str]]:
+    """Retain only gene IDs and transcript→gene Parent edges from a large GFF3.
+
+    Exon, CDS, region and other rows are not needed for this relationship check.
+    The file is still streamed and every non-comment row is checked for its
+    nine-column structure, but irrelevant attributes are not materialized.
+    """
     parents: dict[str, set[str]] = defaultdict(set)
-    identifiers: set[str] = set()
+    gene_identifiers: set[str] = set()
     with path.open(encoding="utf-8") as handle:
         for line_no, line in enumerate(handle, 1):
+            if line_no % 500000 == 0:
+                print(f"[CDS comparison] scanned {line_no:,} GFF3 rows", flush=True)
             if not line.strip() or line.startswith("#"):
                 continue
-            fields = line.rstrip("\n").split("\t")
+            fields = line.rstrip("\r\n").split("\t")
             if len(fields) != 9:
                 raise ValueError(f"invalid GFF3 row at {path}:{line_no}: expected 9 columns")
-            attrs = {}
+            kind = fields[2].lower()
+            if kind not in GFF_GENE_TYPES and kind not in GFF_TRANSCRIPT_TYPES:
+                continue
+            attributes: dict[str, list[str]] = {}
             for item in fields[8].split(";"):
-                if "=" in item:
-                    key, value = item.split("=", 1)
-                    attrs[key] = value
-            if attrs.get("ID"):
-                identifiers.add(attrs["ID"])
-                for parent in attrs.get("Parent", "").split(","):
-                    if parent:
-                        parents[attrs["ID"]].add(parent)
-    return parents, identifiers
+                if "=" not in item:
+                    continue
+                key, value = item.split("=", 1)
+                attributes[unquote(key)] = [unquote(part) for part in value.split(",")]
+            identifiers = attributes.get("ID", [])
+            if kind in GFF_GENE_TYPES:
+                gene_identifiers.update(identifier for identifier in identifiers if identifier)
+            else:
+                for identifier in identifiers:
+                    if identifier:
+                        parents[identifier].update(
+                            parent for parent in attributes.get("Parent", []) if parent
+                        )
+    return parents, gene_identifiers
 
 
 def translate(cds: str) -> tuple[str, bool, bool]:
@@ -127,12 +153,19 @@ def translate(cds: str) -> tuple[str, bool, bool]:
 def compare_species(label: str, prediction_path: Path, ref_cds_path: Path,
                     ref_protein_path: Path, ref_rna_path: Path, gff_path: Path,
                     alias_path: Path) -> dict[str, Any]:
+    print(f"[{label}] loading predicted/reference FASTA and alias rows", flush=True)
     pred, pred_duplicates, pred_total = fasta(prediction_path)
     ref_cds, cds_duplicates, cds_total = fasta(ref_cds_path)
     ref_protein, protein_duplicates, _ = fasta(ref_protein_path)
     ref_rna, rna_duplicates, _ = fasta(ref_rna_path)
     rows = aliases(alias_path)
+    print(
+        f"[{label}] indexing transcript/gene relationships from {gff_path} "
+        f"({gff_path.stat().st_size:,} bytes)",
+        flush=True,
+    )
     gff_parents, gff_ids = parse_gff3(gff_path)
+    print(f"[{label}] GFF3 relationship index ready: {len(gff_ids):,} gene IDs", flush=True)
     pred_counts = Counter(row["prediction_id"] for row in rows)
     cds_counts = Counter(row["reference_cds_id"] for row in rows if row["reference_cds_id"])
     exceptions: list[dict[str, Any]] = []
@@ -197,8 +230,10 @@ def compare_species(label: str, prediction_path: Path, ref_cds_path: Path,
             rna_id, gene_id = row["reference_rna_id"], row["reference_gene_id"]
             result["rna_present"] = (rna_id in ref_rna) if rna_id else None
             result["gene_present_in_gff3"] = (gene_id in gff_ids) if gene_id else None
+            gff_transcript_id = row.get("reference_gff_transcript_id") or rna_id
             result["transcript_parent_gene_match"] = (
-                gene_id in gff_parents.get(rna_id, set()) if rna_id and gene_id else None)
+                gene_id in gff_parents.get(gff_transcript_id, set())
+                if gff_transcript_id and gene_id else None)
             if result["sequence_status"] != "exact_match":
                 exceptions.append({"category":"cds_sequence_mismatch","prediction_id":pid,
                                    "reference_cds_id":rid,"detail":f"length_difference_nt={len(pseq)-len(rseq)}"})
@@ -278,6 +313,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--reference-gff3", type=Path, required=True)
     parser.add_argument("--aliases", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, default=Path("study/results/sequence"))
+    parser.add_argument(
+        "--allow-exceptions",
+        action="store_true",
+        help="Return zero after writing complete reports even when record-level exceptions are present.",
+    )
     args = parser.parse_args(argv)
     inputs = [args.predicted_cds,args.reference_cds,args.reference_proteins,args.reference_rna,args.reference_gff3,args.aliases]
     missing = [str(p) for p in inputs if not p.is_file()]
@@ -312,9 +352,9 @@ def main(argv: list[str] | None = None) -> int:
             "exact_match_rate_among_mapped": aggregate["exact_sequence_matches"] / aggregate["unique_one_to_one_mappings"] if aggregate["unique_one_to_one_mappings"] else None,
             "interpretation":"Aggregate of species-specific same-assembly reconstruction/consistency checks; not independent experimental validation."
         })
-        (out/"aggregate_summary.json").write_text(json.dumps(aggregate,indent=2,sort_keys=True)+"\\n",encoding="utf-8")
+        (out/"aggregate_summary.json").write_text(json.dumps(aggregate,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     print(json.dumps(result["summary"],indent=2,sort_keys=True))
-    return 0 if not result["exceptions"] else 1
+    return 0 if args.allow_exceptions or not result["exceptions"] else 1
 
 
 if __name__ == "__main__":
