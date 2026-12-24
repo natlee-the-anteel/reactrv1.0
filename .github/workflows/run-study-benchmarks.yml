@@ -196,7 +196,7 @@ jobs:
             preset/MCScanX.buildinfo
             preset/duplicate_gene_classifier
             preset/pfam
-          key: reactr-assets-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workflow/envs/controller.yaml', 'workflow/envs/*.yaml', 'setup.sh', 'scripts/setup.sh', 'dev/requirements-dev.txt') }}
+          key: reactr-assets-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('workflow/envs/controller.yaml', 'workflow/envs/*.yaml', 'setup.sh', 'scripts/setup.sh', 'bin/patch_mcscanx.py', 'dev/requirements-dev.txt') }}
           restore-keys: |
             reactr-assets-v1-${{ runner.os }}-${{ runner.arch }}-
 
