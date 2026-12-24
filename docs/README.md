@@ -28,12 +28,12 @@ Use this index to find the user guide and technical references.
 - [Run provenance](run_provenance.md) — assembly, checksum, software, and configuration records.
 - [Resource profiles](resources.md) — local and Slurm execution profiles and resource requests.
 - [CI](ci.md) — automated tests, installation checks, and real-data integration.
-- [Benchmark methodology](benchmarks.md) — protocol and result template; no unmeasured performance claims.
+- [Benchmark methodology and results](benchmarks.md) — frozen 1/5/20-family design, measured medians/ranges, runner caveats and reproduction.
 - [Batch manifests](batch_manifests.md) — multi-species and comparison manifest behavior.
 
-## Publication preparation
+## Research manuscript and publication evidence
 
-- [Application-note package](application_note/README.md) — claim-safe manuscript draft, evidence status, and reproducible evidence inventory builder.
+- [Research article and evidence package](manuscript/README.md) — journal-neutral manuscript, evidence status, claim matrix, software inventory, supplementary data and release checklist.
 
 ## Development and release
 
