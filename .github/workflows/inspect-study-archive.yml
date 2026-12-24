@@ -18,7 +18,7 @@ on:
         default: "1"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: reactr-archive-inspection
@@ -46,8 +46,18 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install QC runtime dependency
-        run: python -m pip install --disable-pip-version-check biopython
+      - name: Install archived analysis dependencies
+        run: python -m pip install --disable-pip-version-check biopython pyyaml
+
+      # Fail fast on fixture regressions before downloading the multi-gigabyte study archive.
+      # Regression fixtures mirror the headerless BLAST outfmt-6 and exact tab-delimited mapping files.
+      - name: Run OrthoDB extraction and recovery regression tests
+        run: |
+          python -m pip install --disable-pip-version-check pytest==9.2.0
+          python -m pytest -q \
+            tests/test_prediction_extraction.py \
+            tests/test_orthodb_recovery_evaluation.py
+
 
       - name: Download and verify the split study archive
         id: download
@@ -126,6 +136,7 @@ jobs:
             "$RUN_ROOT/work/data/genome/target/cds.fasta" \
             "$RUN_ROOT/work/data/genome/target/cds.fasta.coordinate-conflicts.json" \
             "$RUN_ROOT/work/data/genome/target/cds.fasta.strand-conflicts.json" \
+            "$RUN_ROOT/work/data/proteome/target/proteins.faa" \
             "$RUN_ROOT/logs/snakemake-full-run.stdout.log" \
             "$RUN_ROOT/logs/snakemake-full-run.stderr.log" \
             "$RUN_ROOT/logs/quick-validation.stdout.log" \
@@ -134,6 +145,11 @@ jobs:
               SELECTED+=("$member")
             fi
           done
+          while IFS= read -r member; do
+            if [[ "$member" == "$RUN_ROOT"/work/output/family_*/blast/target_blastp.tsv ]]; then
+              SELECTED+=("$member")
+            fi
+          done < "$MEMBER_LIST"
           if (( ${#SELECTED[@]} < 3 )); then
             echo "The expected run manifest/inventory evidence is incomplete." >&2
             printf 'Selected members: %s\n' "${SELECTED[*]}" >&2
@@ -342,11 +358,130 @@ jobs:
           }, indent=2))
           PY
 
+
+      - name: Extract actual rice hits and evaluate OrthoDB recovery
+        run: |
+          set -euo pipefail
+          RUN_ROOT="$(find archive-inspection -mindepth 2 -maxdepth 2 -name run_manifest.json -printf '%h\n' | head -n 1)"
+          test -n "$RUN_ROOT"
+          PRED_DIR="$GITHUB_WORKSPACE/archive-inspection/orthology-prediction-extraction"
+          EVAL_DIR="$GITHUB_WORKSPACE/archive-inspection/orthology-evaluation"
+
+          python study/scripts/extract_reactr_predictions.py \
+            --work-dir "$RUN_ROOT/work" \
+            --target-proteome "$RUN_ROOT/work/data/proteome/target/proteins.faa" \
+            --query-reference study/data/processed/orthodb_reference.tsv \
+            --study-config study/config/reactr.yaml \
+            --dataset-manifest study/manifests/datasets.yaml \
+            --output-dir "$PRED_DIR"
+
+          python study/scripts/evaluate_orthodb_recovery.py \
+            --predictions "$PRED_DIR/actual_reactr_predictions.tsv" \
+            --prediction-map "$PRED_DIR/prediction_ncbi_mapping.tsv" \
+            --orthodb-gene-map study/data/processed/orthodb_gene_map.tsv \
+            --orthodb-groups study/data/processed/orthodb_groups.tsv \
+            --orthodb-reference study/data/processed/orthodb_reference.tsv \
+            --output-dir "$EVAL_DIR"
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("archive-inspection")
+          extraction = json.loads((root / "orthology-prediction-extraction/prediction_extraction_summary.json").read_text())
+          evaluation = json.loads((root / "orthology-evaluation/comparison_summary.json").read_text())
+          lines = [
+              "",
+              "## OrthoDB v11 rice-side recovery evaluation",
+              "",
+              f"- Frozen rice protein FASTA checksum matches: **{extraction['rice_proteome_checksum']['matches_frozen_dataset_manifest']}**",
+              f"- Query families: {extraction['query_families']}",
+              f"- Raw BLAST HSP rows: {extraction['blast_hsp_rows']}",
+              f"- Unique family/protein predictions: {extraction['unique_family_protein_predictions']}",
+              f"- Prediction mapping status: `{extraction['prediction_mapping_status_counts']}`",
+              f"- Groups evaluated: {evaluation['groups_evaluated']}",
+              f"- Groups excluded: {evaluation['groups_excluded']}",
+              f"- Micro metrics: `{evaluation['micro']}`",
+              f"- Macro metrics: `{evaluation['macro']}`",
+              f"- Prediction mapping coverage: {evaluation['prediction_mapping_coverage']}",
+              "",
+              "Interpretation is concordance with the frozen OrthoDB v11 computational reference, not biological ground truth.",
+              "",
+          ]
+          with open(Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]), "a") as handle:
+              handle.write("\n".join(lines))
+          PY
+
+      - name: Publish durable compact OrthoDB evaluation archive
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          BUNDLE_ROOT="$RUNNER_TEMP/reactr-orthodb-v11-evaluation"
+          mkdir -p "$BUNDLE_ROOT"
+          cp -a archive-inspection/orthology-prediction-extraction "$BUNDLE_ROOT/"
+          cp -a archive-inspection/orthology-evaluation "$BUNDLE_ROOT/"
+          cp archive-inspection/inspection-report.json "$BUNDLE_ROOT/"
+          if [[ -f archive-inspection/recalculated-gene-model-qc.json ]]; then
+            cp archive-inspection/recalculated-gene-model-qc.json "$BUNDLE_ROOT/"
+          fi
+
+          cat > "$BUNDLE_ROOT/README.md" <<EOF
+          # REACTR OrthoDB v11 pilot evaluation evidence
+
+          Source study archive: reactr-study-run-${STUDY_RUN_ID}-${RUN_ATTEMPT}.
+          GitHub Actions workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}.
+          Analysis source commit: ${GITHUB_SHA}.
+          Reference: OrthoDB v11.0, Viridiplantae level (taxid 33090).
+          Study taxa: Arabidopsis thaliana (3702) and Oryza sativa subsp. japonica (39947).
+
+          This bundle preserves the extracted family-scoped rice predictions, exact accession mappings,
+          BLAST HSP detail, per-group and aggregate metrics, excluded groups, and prediction/reference
+          exceptions. Input checksums and detailed provenance are recorded in the accompanying JSON/TSV
+          files and in inspection-report.json.
+
+          Selection scope: 20 qualifying groups were selected lexicographically after checking 26 of
+          8,559 candidates; 8,533 candidates were not examined. This is a deterministic pilot subset,
+          not a random or exhaustive sample. OrthoDB concordance is a computational-reference comparison,
+          not biological ground truth or experimental validation.
+          EOF
+
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          bundle = Path(os.environ["RUNNER_TEMP"]) / "reactr-orthodb-v11-evaluation"
+          metadata = {
+              "schema_version": "1.0.0",
+              "study_run_id": int(os.environ["STUDY_RUN_ID"]),
+              "run_attempt": int(os.environ["RUN_ATTEMPT"]),
+              "archive_tag": f"reactr-study-run-{os.environ['STUDY_RUN_ID']}-{os.environ['RUN_ATTEMPT']}",
+              "analysis_workflow_run_id": int(os.environ["GITHUB_RUN_ID"]),
+              "analysis_commit": os.environ["GITHUB_SHA"],
+          }
+          (bundle / "ARCHIVE-PROVENANCE.json").write_text(
+              json.dumps(metadata, indent=2, sort_keys=True) + "\n"
+          )
+          PY
+
+          (cd "$BUNDLE_ROOT" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+          ARCHIVE="$RUNNER_TEMP/reactr-orthodb-v11-evaluation.tar.gz"
+          tar -czf "$ARCHIVE" -C "$RUNNER_TEMP" reactr-orthodb-v11-evaluation
+          sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
+          TAG="reactr-orthodb-evaluation-${STUDY_RUN_ID}-${RUN_ATTEMPT}-${GITHUB_RUN_ID}"
+          gh release create "$TAG" "$ARCHIVE" "$ARCHIVE.sha256" --prerelease \
+            --title "REACTR OrthoDB v11 evaluation ${STUDY_RUN_ID} (${GITHUB_RUN_ID})" \
+            --notes "Durable compact results from the checksum-verified archived study run. Includes prediction extraction, per-group/aggregate metrics, HSP details, exclusions, exceptions, source checksums and archive provenance. The 20-group selection is a deterministic pilot subset (26 of 8,559 candidates inspected; 8,533 unexamined), not an exhaustive or random sample. OrthoDB concordance is not biological ground truth."
+          echo "Published durable OrthoDB evaluation archive: $TAG"
+          
       - name: Upload compact inspection evidence
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: reactr-study-archive-inspection-${{ env.STUDY_RUN_ID }}-${{ env.RUN_ATTEMPT }}
           path: archive-inspection/**
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 90
           compression-level: 6

@@ -22,7 +22,8 @@ REFERENCE_COLUMNS = {"group_id", "orthodb_gene_id", "taxid",
                      "ncbi_protein_accession", "mapping_status"}
 GROUP_COLUMNS = {"group_id", "qualifies", "exclusion_reason"}
 RICE_TAXID = "39947"
-UNIQUE_MAPPING_STATUS = "complete_unique_sequence_match"
+UNIQUE_REFERENCE_MAPPING_STATUS = "complete_unique_sequence_match"
+UNIQUE_PREDICTION_MAPPING_STATUS = "exact_unique_accession_match"
 
 
 def digest(path: Path) -> str:
@@ -82,7 +83,7 @@ def evaluate(predictions_path: Path, mapping_path: Path, reference_map_path: Pat
     mapping: dict[str, str] = {}
     ambiguous_mapping_ids: set[str] = set()
     for ident, rows in by_prediction.items():
-        valid = [r for r in rows if r["mapping_status"] == UNIQUE_MAPPING_STATUS
+        valid = [r for r in rows if r["mapping_status"] == UNIQUE_PREDICTION_MAPPING_STATUS
                  and r["ncbi_protein_accession"]]
         if len(rows) == 1 and len(valid) == 1:
             mapping[ident] = valid[0]["ncbi_protein_accession"]
@@ -96,7 +97,7 @@ def evaluate(predictions_path: Path, mapping_path: Path, reference_map_path: Pat
         if row["taxid"] != RICE_TAXID:
             continue
         gid, accession = row["group_id"], row["ncbi_protein_accession"]
-        if row["mapping_status"] != UNIQUE_MAPPING_STATUS or not accession:
+        if row["mapping_status"] != UNIQUE_REFERENCE_MAPPING_STATUS or not accession:
             reference_exceptions.append({"category": "reference_member_unmapped",
                 "family_id": gid, "identifier": row["orthodb_gene_id"],
                 "detail": row["mapping_status"]})
@@ -132,7 +133,7 @@ def evaluate(predictions_path: Path, mapping_path: Path, reference_map_path: Pat
         prediction_records.append({"prediction_id": pid, "family_id": family,
             "source_query": row["source_query"], "workflow_output": row["workflow_output"],
             "parameters_json": row["parameters_json"],
-            "ncbi_protein_accession": accession, "mapping_status": UNIQUE_MAPPING_STATUS})
+            "ncbi_protein_accession": accession, "mapping_status": UNIQUE_PREDICTION_MAPPING_STATUS})
 
     per_group: list[dict[str, Any]] = []
     included_groups: list[str] = []
@@ -223,7 +224,7 @@ def main() -> int:
     write_tsv(out / "prediction_exceptions.tsv", result["prediction_exceptions"])
     write_tsv(out / "reference_exceptions.tsv", result["reference_exceptions"])
     (out / "comparison_summary.json").write_text(
-        json.dumps(result["summary"], indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+        json.dumps(result["summary"], indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(result["summary"], indent=2, sort_keys=True))
     return 0 if result["summary"]["groups_evaluated"] >= 10 else 2
 
