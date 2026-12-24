@@ -14,10 +14,8 @@ that this repository is listed.
 The repository's `CITATION.cff` powers GitHub's citation interface. The
 former README DOI badge and the current `CITATION.cff` contain different
 Zenodo identifiers. The badge has been removed rather than displaying an
-unverified identifier. The Zenodo records could not be independently resolved
-during this review, so the DOI in `CITATION.cff` was not guessed or replaced.
-Verify the concept DOI and version DOI against the live Zenodo record before
-the next publication/release, then synchronize the citation metadata.
+unverified identifier. The live Zenodo record for the previously listed identifier could not be independently retrieved and matched to this repository and an immutable source archive. The unverified identifier has therefore been removed from `CITATION.cff` (PR #123); GitHub's citation interface now withholds a DOI rather than presenting an unverified archive claim.
+Verify the concept DOI and version DOI against the live Zenodo record, inspect its version-specific files/checksums/metadata/license, and confirm the archived source corresponds to the exact release commit before adding a DOI to `CITATION.cff`.
 
 A concept DOI identifies the software project across versions; a version DOI
 identifies one immutable archived release. Cite a version DOI for a specific
