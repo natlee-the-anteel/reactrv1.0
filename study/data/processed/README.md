@@ -19,6 +19,9 @@ Regenerate them with the scripts and exact versioned inputs described in
   checksums, output checksums, and selected group IDs.
 
 Large raw API responses are kept outside Git under the ignored
-\`study/data/raw/orthodb_v11/\` directory. The CI run attaches a 90-day raw
-response archive for review; the final publication/archive task must preserve
-the raw response bundle durably alongside the compact outputs and checksums.
+study/data/raw/orthodb_v11/ directory. The workflow
+.github/workflows/archive-orthodb-v11-raw.yml re-fetches all 61 response
+URLs preserved in orthodb_provenance.json, verifies exact byte counts and
+SHA-256 values, and publishes the raw response bundle and compact outputs in
+a durable GitHub Release. A 90-day Actions artifact remains only a temporary
+verification convenience; the Release is the preserved raw-evidence archive.

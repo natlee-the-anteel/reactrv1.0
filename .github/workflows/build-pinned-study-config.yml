@@ -14,13 +14,17 @@ on:
       - ".github/workflows/build-pinned-study-config.yml"
   pull_request:
     branches: [main]
+    # Run this expensive DAG preflight only when an input consumed by
+    # prepare_study_config.py or the fixed study configuration actually changes.
+    # Documentation and raw OrthoDB archive tooling do not alter that config.
     paths:
       - "study/scripts/prepare_study_config.py"
-      - "study/manifests/**"
-      - "study/data/processed/**"
+      - "study/manifests/datasets.yaml"
+      - "study/manifests/checksums.sha256"
+      - "study/data/processed/query_families.fasta"
+      - "study/data/processed/orthodb_provenance.json"
       - "config/config.yaml"
       - "dev/requirements-dev.txt"
-      - ".github/workflows/build-pinned-study-config.yml"
 
 concurrency:
   group: pinned-study-config-${{ github.ref }}
