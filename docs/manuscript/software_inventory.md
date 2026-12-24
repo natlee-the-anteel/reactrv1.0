@@ -20,7 +20,7 @@
 | Pfam | 39.0 | `scripts/setup.sh` pinned database release | Database release pin | Mistry et al. (2021); database release is distinct from HMMER. |
 | FlashFry | 1.15 | Immutable release URL in setup script | External-tool release pin | McKenna & Shendure (2018); verify exact license/redistribution terms. |
 | MCScanX | Upstream commit `80282092163088f1315e5bc9d45707771f30287d` | Setup script pin | Upstream source pin | Wang et al. (2012). The additional REACTR patch `dag-score-vector-bounds-v1` was added in PR #121 after full-study run #20; it applies to the later controlled benchmark run, not the historical run-20 execution. |
-| MEME Suite | Exact executable version not recorded | Motif rules invoke MEME; archived run manifest does not capture the executable version | Unresolved | Bailey et al. (2009); do not assign a version without a captured executable banner/package record. |
+| MEME Suite | 5.5.9 declared in `workflow/envs/annotation.yaml`; exact historical run executable not captured | Environment pin is present, but the archived full-study run manifest does not capture an executable banner or full resolved package export | Declared pin; not independently observed runtime | Bailey et al. (2009); retain 5.5.9 as a declaration only, not a verified historical executable version. |
 
 ## NCBI Datasets CLI discrepancy
 
