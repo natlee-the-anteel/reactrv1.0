@@ -1,6 +1,6 @@
 # REACTR application-note package
 
-This directory contains a journal-neutral application-note draft and an evidence audit. It is deliberately **not submission-ready**. The pinned two-species study has now completed on real Arabidopsis/rice inputs, and the OrthoDB v11 pilot concordance analysis is available. The corrected run-20 target-side gene-model QC diagnostics are now available in PR #113 with exact input and report checksums. The complete two-species CDS/NCBI consistency comparison and controlled performance replicates are still in progress/not yet measured; independent audit, final container digest, DOI verification and venue selection are also outstanding.
+This directory contains a journal-neutral application-note draft and an evidence audit. It is deliberately **not submission-ready**. The pinned two-species study has now completed on real Arabidopsis/rice inputs, and the OrthoDB v11 pilot concordance analysis is available. The corrected run-20 target-side gene-model QC diagnostics and checksummed summary are committed on `main` (PR #113 merged); the full per-record report is preserved in the durable OrthoDB evaluation archive. The complete two-species CDS/NCBI consistency comparison and controlled performance replicates are still in progress/not yet measured; independent audit, final container digest, DOI verification and venue selection are also outstanding.
 
 ## Contents
 
@@ -25,9 +25,9 @@ Inputs are optional. Missing inputs are recorded as **NOT PROVIDED**, never conv
 
 ## Required before submission
 
-1. Review/merge PR #113 and its compact checksummed run-20 QC summary; retain the full report artifact and interpret QC counts as heuristic diagnostics only.
+1. Preserve the merged run-20 QC summary and full report from the [durable evaluation archive](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-evaluation-51241420309-1-51470064884); interpret QC counts as heuristic diagnostics only.
 2. Complete the two-species CDS reconstruction/NCBI comparison; preserve exact crosswalks, per-record outputs and unresolved/ambiguous exceptions.
-3. Run at least three controlled replicates for each 1/5/20-family workload; archive raw records, logs and environment metadata and regenerate summaries/figures from those records.
+3. Run the merged controlled benchmark workflow for at least three replicates at each 1/5/20-family scale; archive raw records, logs and environment metadata and regenerate summaries/figures from those records.
 4. Archive exact source commit, immutable container digest, full run and evaluation evidence, benchmark manifests/raw data, reference checksums, and generated figures/tables together.
 5. Resolve the Zenodo concept/version DOI discrepancy and verify the repository's archived source.
 6. Obtain an independent audit from a reviewer who did not implement the study or evaluation scripts.
