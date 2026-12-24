@@ -1,0 +1,27 @@
+{
+  "archived_workflow_cds_comparison": null,
+  "created_at_utc": "2026-12-23T23:48:48.718660+00:00",
+  "inputs": {
+    "archive-inspection/20261223T040010Z/work/data/genome/base/annotation.filtered.gff3": {
+      "bytes": 297951263,
+      "sha256": "4b212265a2f6435784016173bb3869b2d82f437e42182977728d9ee38b06ba2c"
+    },
+    "archive-inspection/20261223T040010Z/work/data/genome/base/genome.fna": {
+      "bytes": 121164952,
+      "sha256": "de99316d1d5597e9a5d40d943ff919c17d59b77116354a5d388b183b6f21075f"
+    }
+  },
+  "interpretation": "Computational CDS reconstruction from the archived genome and filtered GFF3. Same-assembly reference concordance is a consistency check, not independent experimental validation or proof of biological correctness.",
+  "method": "scripts.cds_reconstruction.reconstruct_cds_records (same shared algorithm as REACTR CDS extraction)",
+  "out_of_bounds_exclusions": 1,
+  "output": {
+    "bytes": 65369758,
+    "path": "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/arabidopsis_reconstructed_cds.fasta",
+    "sha256": "5d636d8e296cfb2c1faf5205e61c80ba4ffbc07b213e4ebd8fe4fb0fac8e333a"
+  },
+  "reconstructed_cds_records": 48261,
+  "schema_version": "1.0.0",
+  "species": "arabidopsis",
+  "strand_conflict_exclusions": 3,
+  "unique_genome_records": 7
+}

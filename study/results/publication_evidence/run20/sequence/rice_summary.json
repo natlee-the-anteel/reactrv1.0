@@ -1,19 +1,55 @@
 {
-  "prediction_records": 42575,
-  "reference_cds_records": 42580,
-  "unique_one_to_one_mappings": 42575,
-  "mapping_coverage_of_predictions": 1,
+  "alias_rows": 42575,
+  "created_at_utc": "2026-12-24T00:45:41.951194+00:00",
+  "duplicate_or_ambiguous_alias_rows": 0,
+  "duplicate_prediction_fasta_identifiers": 0,
+  "duplicate_reference_cds_fasta_identifiers": 0,
+  "exact_match_rate_among_mapped": 1.0,
   "exact_sequence_matches": 42575,
-  "exact_match_rate": 1,
-  "sequence_mismatches": 0,
-  "reference_cds_records_unmapped": 5,
-  "frame_failures": 7,
-  "internal_stop_records": 115,
-  "translation_protein_mismatches": 278,
-  "crosswalk_exceptions": 160,
-  "crosswalk_exception_counts": {
-    "reference_rna_fasta_unresolved": 158,
-    "reference_gene_parent_unresolved": 2
+  "exception_count": 405,
+  "frame_failures_among_mapped": 7,
+  "gene_missing_from_gff3": 0,
+  "inputs": {
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/ncbi-reference-inputs/rice/cds_from_genomic.fna": {
+      "bytes": 74112063,
+      "sha256": "aff740b5d19ebdc9f577b1fd13686db3ec77894cd0223e80af626bde4c5c4be1"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/ncbi-reference-inputs/rice/genomic.gff": {
+      "bytes": 182970436,
+      "sha256": "4551adf1f7dd1879aa9a71deea71eb50be4d755060bf5c9dd1da2797effb7ce0"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/ncbi-reference-inputs/rice/protein.faa": {
+      "bytes": 24104897,
+      "sha256": "e6e5453327c7c3307da70be62451cf09fe23822ded5405e1291e8329fb1af630"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/ncbi-reference-inputs/rice/rna.fna": {
+      "bytes": 125506895,
+      "sha256": "31a013f672a9e52658e3315ad7a4d0e545d29c997661312bca258585c3c36de2"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/rice_aliases.tsv": {
+      "bytes": 5149331,
+      "sha256": "6e6903be8db764adef1d1b57b865380e6016546dceb88660996dbe97af9abec4"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/rice_reconstructed_cds.fasta": {
+      "bytes": 63048457,
+      "sha256": "ddb175450aa3c6fb736e1f417d4c932083299ff6fc5ee719abfe05dcdeabbb43"
+    }
   },
-  "rice_reconstruction_identical_to_archived_workflow_cds": true
+  "internal_stop_records_among_mapped": 115,
+  "mapping_coverage_of_predictions": 1.0,
+  "mapping_coverage_of_reference_cds": 0.9998825739783936,
+  "prediction_records": 42575,
+  "prediction_records_unmapped": 0,
+  "prediction_unique_identifiers": 42575,
+  "reference_cds_records": 42580,
+  "reference_cds_records_unmapped": 5,
+  "reference_cds_unique_identifiers": 42580,
+  "rna_missing": 0,
+  "schema_version": "1.0.0",
+  "sequence_mismatches": 0,
+  "species": "rice",
+  "study_interpretation": "Same-assembly reconstruction/consistency check against NCBI annotation; not independent experimental validation or proof of biological correctness.",
+  "transcript_gene_relationship_mismatches": 0,
+  "translation_protein_mismatches": 278,
+  "unique_one_to_one_mappings": 42575
 }

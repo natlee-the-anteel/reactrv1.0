@@ -7,9 +7,12 @@ The source artifact is GitHub Actions artifact `17723183335` (ZIP SHA-256 `73ee9
 ## Contents
 
 - `dataset/dataset_summary.tsv`: frozen base/target NCBI assembly accessions, genome FASTA byte sizes and SHA-256 values.
-- `sequence/aggregate_summary.json`, `sequence/cds_comparison_summary.tsv`: same-assembly CDS mapping, exact-match and exception denominators.
+- `sequence/aggregate_summary.json`, `sequence/cds_comparison_summary.tsv`: exact archived aggregate same-assembly CDS mapping, exact-match and exception denominators.
 - `sequence/crosswalk_exception_summary.tsv`: unresolved RNA, parent-relationship and noncanonical-trans-splicing exception counts.
-- `sequence/arabidopsis_summary.json` and `sequence/rice_summary.json`: species-specific exact-match and QC metrics.
+- `sequence/arabidopsis_summary.json` and `sequence/rice_summary.json`: exact archived species-specific exact-match and QC metrics, including original input checksum maps.
+- `sequence/arabidopsis_crosswalk_summary.json` and `sequence/rice_crosswalk_summary.json`: original exact-ID crosswalk coverage and exception breakdowns.
+- `sequence/arabidopsis_reconstruction_summary.json` and `sequence/rice_reconstruction_summary.json`: original CDS reconstruction inputs, exclusions, output hashes and (for rice) identity check against archived workflow CDS.
+- `checksums.json`: SHA-256 values for compact archive-derived source files.
 - `orthology/comparison_summary.json`: aggregate micro/macro precision, recall, F1, exclusions and reference-mapping exceptions.
 - `orthology/per_group_metrics.tsv`: exact 20-row archived family-level TP/FP/FN, precision, recall and F1.
 - `orthology/excluded_groups.tsv` and `orthology/reference_exceptions.tsv`: six excluded groups and nine unresolved reference-member mappings.

@@ -1,0 +1,56 @@
+{
+  "ambiguous_reference_cds_ids": 0,
+  "created_at_utc": "2026-12-24T00:45:18.995891+00:00",
+  "crosswalk_coverage_of_predictions": 1.0,
+  "duplicate_prediction_identifiers": 0,
+  "exception_count": 115,
+  "exception_counts": {
+    "noncanonical_gff3_trans_splicing_interval": 1,
+    "reference_rna_fasta_unresolved": 114
+  },
+  "inputs": {
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/arabidopsis_reconstructed_cds.fasta": {
+      "bytes": 65369758,
+      "sha256": "5d636d8e296cfb2c1faf5205e61c80ba4ffbc07b213e4ebd8fe4fb0fac8e333a"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/ncbi-reference-inputs/arabidopsis/cds_from_genomic.fna": {
+      "bytes": 79172228,
+      "sha256": "59590faa90a9ba038d26d562015caa29e4fae1366757f61c096b87b4b12ee8d0"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/ncbi-reference-inputs/arabidopsis/genomic.gff": {
+      "bytes": 456064451,
+      "sha256": "63d0744c0a02bffc23b72283ebabeeef39a3e7e6283acec864656fde8eafefb3"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/ncbi-reference-inputs/arabidopsis/protein.faa": {
+      "bytes": 24817725,
+      "sha256": "1e14d9c64186a78bba3ced49b850d2ffc28a4311f06b52cf272bd7745ba0fb55"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/ncbi-reference-inputs/arabidopsis/rna.fna": {
+      "bytes": 95420903,
+      "sha256": "3026ba276e9ec335a6dd674f111d37ed5423076c6e964d53e96c84904d25e445"
+    }
+  },
+  "interpretation": "Crosswalks use exact versioned identifiers and GFF3 Parent relationships only. No gene-symbol, description, substring, version-stripping, or fuzzy sequence matching. Missing and ambiguous relationships remain as exceptions.",
+  "noncanonical_gff3_trans_splicing_intervals": 1,
+  "outputs": {
+    "arabidopsis_aliases.tsv": {
+      "bytes": 5369677,
+      "sha256": "f687a1b7d6c7dfb13d6c2c7ff9852f01d24eff4ba2d7d0546cf7a338c7c34802"
+    },
+    "arabidopsis_crosswalk_exceptions.tsv": {
+      "bytes": 13311,
+      "sha256": "5d04a2dfe7b7455d745c2988cbb3bea43f65b9713322dbfc0f213bb78da7a772"
+    }
+  },
+  "prediction_records": 48261,
+  "prediction_records_with_unique_cds_crosswalk": 48261,
+  "prediction_records_without_unique_cds_crosswalk": 0,
+  "prediction_unique_identifiers": 48261,
+  "reference_cds_records": 48265,
+  "reference_cds_records_with_protein_id": 48265,
+  "reference_gff3_feature_ids": 97431,
+  "reference_protein_records": 48265,
+  "reference_rna_records": 53828,
+  "schema_version": "1.0.0",
+  "species": "arabidopsis"
+}

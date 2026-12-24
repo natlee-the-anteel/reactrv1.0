@@ -1,18 +1,55 @@
 {
-  "prediction_records": 48261,
-  "reference_cds_records": 48265,
-  "unique_one_to_one_mappings": 48261,
-  "mapping_coverage_of_predictions": 1,
+  "alias_rows": 48261,
+  "created_at_utc": "2026-12-24T00:45:36.542060+00:00",
+  "duplicate_or_ambiguous_alias_rows": 0,
+  "duplicate_prediction_fasta_identifiers": 0,
+  "duplicate_reference_cds_fasta_identifiers": 0,
+  "exact_match_rate_among_mapped": 0.9999792793352811,
   "exact_sequence_matches": 48260,
-  "exact_match_rate": 0.9999792793352811,
-  "sequence_mismatches": 1,
+  "exception_count": 147,
+  "frame_failures_among_mapped": 35,
+  "gene_missing_from_gff3": 0,
+  "inputs": {
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/arabidopsis_aliases.tsv": {
+      "bytes": 5369677,
+      "sha256": "f687a1b7d6c7dfb13d6c2c7ff9852f01d24eff4ba2d7d0546cf7a338c7c34802"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/arabidopsis_reconstructed_cds.fasta": {
+      "bytes": 65369758,
+      "sha256": "5d636d8e296cfb2c1faf5205e61c80ba4ffbc07b213e4ebd8fe4fb0fac8e333a"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/ncbi-reference-inputs/arabidopsis/cds_from_genomic.fna": {
+      "bytes": 79172228,
+      "sha256": "59590faa90a9ba038d26d562015caa29e4fae1366757f61c096b87b4b12ee8d0"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/ncbi-reference-inputs/arabidopsis/genomic.gff": {
+      "bytes": 456064451,
+      "sha256": "63d0744c0a02bffc23b72283ebabeeef39a3e7e6283acec864656fde8eafefb3"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/ncbi-reference-inputs/arabidopsis/protein.faa": {
+      "bytes": 24817725,
+      "sha256": "1e14d9c64186a78bba3ced49b850d2ffc28a4311f06b52cf272bd7745ba0fb55"
+    },
+    "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/ncbi-reference-inputs/arabidopsis/rna.fna": {
+      "bytes": 95420903,
+      "sha256": "3026ba276e9ec335a6dd674f111d37ed5423076c6e964d53e96c84904d25e445"
+    }
+  },
+  "internal_stop_records_among_mapped": 37,
+  "mapping_coverage_of_predictions": 1.0,
+  "mapping_coverage_of_reference_cds": 0.9999171242100902,
+  "prediction_records": 48261,
+  "prediction_records_unmapped": 0,
+  "prediction_unique_identifiers": 48261,
+  "reference_cds_records": 48265,
   "reference_cds_records_unmapped": 4,
-  "frame_failures": 35,
-  "internal_stop_records": 37,
+  "reference_cds_unique_identifiers": 48265,
+  "rna_missing": 0,
+  "schema_version": "1.0.0",
+  "sequence_mismatches": 1,
+  "species": "arabidopsis",
+  "study_interpretation": "Same-assembly reconstruction/consistency check against NCBI annotation; not independent experimental validation or proof of biological correctness.",
+  "transcript_gene_relationship_mismatches": 0,
   "translation_protein_mismatches": 70,
-  "crosswalk_exceptions": 115,
-  "crosswalk_exception_counts": {
-    "reference_rna_fasta_unresolved": 114,
-    "noncanonical_gff3_trans_splicing_interval": 1
-  }
+  "unique_one_to_one_mappings": 48261
 }

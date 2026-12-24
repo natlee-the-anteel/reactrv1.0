@@ -1,0 +1,42 @@
+{
+  "archived_workflow_cds_comparison": {
+    "identical": true,
+    "left_records": 42575,
+    "mismatch_examples": [],
+    "missing_from_left": 0,
+    "missing_from_left_examples": [],
+    "missing_from_right": 0,
+    "missing_from_right_examples": [],
+    "right_records": 42575,
+    "sequence_mismatches": 0,
+    "shared_record_ids": 42575
+  },
+  "created_at_utc": "2026-12-24T00:44:50.968469+00:00",
+  "inputs": {
+    "archive-inspection/20261223T040010Z/work/data/genome/target/annotation.filtered.gff3": {
+      "bytes": 91387872,
+      "sha256": "7a2a2fdbfc29b383abb5d69f2d773f2c72c1044d8c63da7df6f43aae65c55f11"
+    },
+    "archive-inspection/20261223T040010Z/work/data/genome/target/cds.fasta": {
+      "bytes": 63048457,
+      "sha256": "ddb175450aa3c6fb736e1f417d4c932083299ff6fc5ee719abfe05dcdeabbb43"
+    },
+    "archive-inspection/20261223T040010Z/work/data/genome/target/genome.fna": {
+      "bytes": 379109349,
+      "sha256": "9410fd4f65d64314cc3e48fc8620172ad0713eaef9f5cdf9dcf92929407d23ff"
+    }
+  },
+  "interpretation": "Computational CDS reconstruction from the archived genome and filtered GFF3. Same-assembly reference concordance is a consistency check, not independent experimental validation or proof of biological correctness.",
+  "method": "scripts.cds_reconstruction.reconstruct_cds_records (same shared algorithm as REACTR CDS extraction)",
+  "out_of_bounds_exclusions": 1,
+  "output": {
+    "bytes": 63048457,
+    "path": "/home/runner/work/reactrv1.0/reactrv1.0/archive-inspection/sequence/rice_reconstructed_cds.fasta",
+    "sha256": "ddb175450aa3c6fb736e1f417d4c932083299ff6fc5ee719abfe05dcdeabbb43"
+  },
+  "reconstructed_cds_records": 42575,
+  "schema_version": "1.0.0",
+  "species": "rice",
+  "strand_conflict_exclusions": 4,
+  "unique_genome_records": 58
+}
