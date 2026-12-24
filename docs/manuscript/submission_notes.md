@@ -1,6 +1,6 @@
 # Submission notes
 
-The manuscript is intentionally journal-neutral. The maintainer has not selected a target journal or article type. Do not impose Application Note-specific word, page, figure or supplementary-material limits before a venue is chosen.
+The manuscript is intentionally journal-neutral. The maintainer has not selected a target journal or article type. Do not impose venue-specific word, page, figure or supplementary-material limits before a venue is chosen.
 
 ## Author revision
 
