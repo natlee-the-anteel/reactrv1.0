@@ -18,7 +18,7 @@ The purpose of REACTR is to organize and document a reproducible analysis path, 
 
 ## Software design and implementation
 
-REACTR is implemented in Snakemake (Köster and Rahmann 2012) and uses a directed acyclic graph to schedule data preparation and gene-family analyses. The recommended entry point is \`workflow/Snakefile\`; the root \`Snakefile\` and stage-specific entry points remain available for compatibility. Workflow configuration is provided in YAML, and rule-specific Conda environments are maintained under \`workflow/envs/\`. A Docker build recipe and an Apptainer definition are also provided.
+REACTR is implemented in Snakemake (Köster and Rahmann 2012) and uses a directed acyclic graph to schedule data preparation and gene-family analyses. The recommended entry point is `workflow/Snakefile`; the root `Snakefile` and stage-specific entry points remain available for compatibility. Workflow configuration is provided in YAML, and rule-specific Conda environments are maintained under `workflow/envs/`. A Docker build recipe and an Apptainer definition are also provided.
 
 The workflow has four functional layers:
 
@@ -33,7 +33,7 @@ The architecture separates the data-preparation stage from query-specific analys
 
 | Module | Principal input | Main operation | Representative output |
 | --- | --- | --- | --- |
-| Dataset acquisition and preparation | NCBI Assembly accessions; genome, proteome and annotation packages | Download, checksum, parse GFF3, reconstruct CDS, prepare databases and identifiers | \`data/genome/{group}/\`, \`data/proteome/{group}/\`, provenance manifests |
+| Dataset acquisition and preparation | NCBI Assembly accessions; genome, proteome and annotation packages | Download, checksum, parse GFF3, reconstruct CDS, prepare databases and identifiers | `data/genome/{group}/`, `data/proteome/{group}/`, provenance manifests |
 | Similarity and domain search | Query protein FASTA; prepared proteomes; Pfam HMM library | Protein similarity search and profile-HMM domain detection | Query-scoped BLAST/DIAMOND tables, domain FASTA files and status records |
 | Alignment and phylogeny | Domain-filtered protein FASTA | Multiple-sequence alignment and tree inference | Aligned FASTA, tree files and tool logs |
 | Comparative genomic context | Gene annotations, protein similarities and species maps | Within- and between-species synteny/collinearity analysis | MCScanX tables, collinearity files and gene-classification outputs |
@@ -44,11 +44,11 @@ The architecture separates the data-preparation stage from query-specific analys
 
 A normal reproducible run requires explicit NCBI Assembly accessions for the base and target species and one or more named protein FASTA queries. Users may additionally specify taxonomy identifiers, an isoform policy, search thresholds, database versions, resource settings and optional phylogeny parameters. Network access is required for initial retrieval of NCBI datasets and external assets; previously prepared resources may be reused where the documented paths and checksums match.
 
-The recommended configuration file is \`config/config.yaml\`. Users should replace the example species selectors and query records with those for their study, then validate the edited configuration before launching a full run. Explicit accessions are recommended because taxonomy-based discovery can be ambiguous when multiple assemblies are available.
+The recommended configuration file is `config/config.yaml`. Users should replace the example species selectors and query records with those for their study, then validate the edited configuration before launching a full run. Explicit accessions are recommended because taxonomy-based discovery can be ambiguous when multiple assemblies are available.
 
 A typical installation and execution sequence is:
 
-\`\`\`bash
+```bash
 git clone https://github.com/natlee-the-anteel/reactrv1.0.git
 cd reactrv1.0
 bash setup.sh
@@ -56,18 +56,18 @@ source "$HOME/miniforge3/etc/profile.d/conda.sh"
 conda activate reactr
 snakemake -s workflow/Snakefile --use-conda --conda-frontend mamba --cores 8 --dry-run
 snakemake -s workflow/Snakefile --use-conda --conda-frontend mamba --cores 8
-\`\`\`
+```
 
 The installer creates the controller environment and provisions the pinned external assets described in the installation documentation. Snakemake creates the focused rule environments when required. For a clean offline check that does not download genomes or external databases, users can run:
 
-\`\`\`bash
+```bash
 snakemake -s .test/fixture/Snakefile -c 1 -d .test/fixture --forceall
 cat .test/fixture/results/summary.txt
-\`\`\`
+```
 
 This small fixture verifies deterministic workflow execution and is not a substitute for a full biological analysis. The repository also contains unit-test fixtures for sequence mapping, reference comparisons and configuration handling. The user manual and test instructions are provided with the source package.
 
-Principal outputs are organized by species under \`data/genome/{group}/\` and \`data/proteome/{group}/\`, and by query under \`output/{query}/\`. Genome directories contain downloaded and processed annotations, reconstructed CDS, indexes and provenance records. Query directories contain enabled similarity, domain, alignment, tree, annotation, visualization, primer and other analysis outputs. A run report can be generated after both assembly provenance manifests are present. Output filenames and the availability of optional artifacts depend on configuration and installed tools.
+Principal outputs are organized by species under `data/genome/{group}/` and `data/proteome/{group}/`, and by query under `output/{query}/`. Genome directories contain downloaded and processed annotations, reconstructed CDS, indexes and provenance records. Query directories contain enabled similarity, domain, alignment, tree, annotation, visualization, primer and other analysis outputs. A run report can be generated after both assembly provenance manifests are present. Output filenames and the availability of optional artifacts depend on configuration and installed tools.
 
 ## Demonstration using Arabidopsis and rice
 
@@ -93,7 +93,7 @@ The archived full-study run records NCBI Datasets CLI 18.30.1, whereas the separ
 
 ## Software availability
 
-REACTR source code is publicly available at [https://github.com/natlee-the-anteel/reactrv1.0](https://github.com/natlee-the-anteel/reactrv1.0) under the MIT License. The repository includes the Snakemake workflow, installation and configuration documentation, a user manual, test code and deterministic test datasets. The public source tree and release records provide access to the software package for evaluation and reuse. The repository's \`CITATION.cff\` lists Zenodo DOI [10.5281/zenodo.18306541](https://doi.org/10.5281/zenodo.18306541); the exact correspondence between the live Zenodo record, archived source revision and files/checksums remains to be confirmed before the DOI is cited as the archive of this specific manuscript version.
+REACTR source code is publicly available at [https://github.com/natlee-the-anteel/reactrv1.0](https://github.com/natlee-the-anteel/reactrv1.0) under the MIT License. The repository includes the Snakemake workflow, installation and configuration documentation, a user manual, test code and deterministic test datasets. The public source tree and release records provide access to the software package for evaluation and reuse. The repository's `CITATION.cff` lists Zenodo DOI [10.5281/zenodo.18306541](https://doi.org/10.5281/zenodo.18306541); the exact correspondence between the live Zenodo record, archived source revision and files/checksums remains to be confirmed before the DOI is cited as the archive of this specific manuscript version.
 
 ## Declarations
 
@@ -123,7 +123,7 @@ Kuznetsov D, Tegenfeldt F, Manni M, Seppey M, Berkeley M, Kriventseva EV et al. 
 
 Mistry J, Chuguransky S, Williams L, Qureshi M, Salazar GA, Sonnhammer ELL et al. (2021) Pfam: the protein families database in 2021. Nucleic Acids Res 49:D412–D419. https://doi.org/10.1093/nar/gkaa913
 
-O'Leary, N. A., Cox, E., Holmes, J. B., Anderson, W., Falk, R., Hem, V., Tsuchiya, M. T. N., Schneider, V. A., Svart, G., Ward, M., Karsch-Mizrachi, I., & Pruitt, K. D. (2024). Exploring and retrieving sequence and metadata for species across the tree of life with NCBI Datasets. *Scientific Data, 11*, 732. https://doi.org/10.1038/s41597-024-03571-y
+O'Leary NA, Cox E, Holmes JB, Anderson WR, Falk R, Hem V et al. (2024) Exploring and retrieving sequence and metadata for species across the tree of life with NCBI Datasets. Sci Data 11:732. https://doi.org/10.1038/s41597-024-03571-y
 
 Wang Y, Tang H, DeBarry JD, Tan X, Li J, Wang X et al. (2012) MCScanX: a toolkit for detection and evolutionary analysis of gene synteny and collinearity. Nucleic Acids Res 40:e49. https://doi.org/10.1093/nar/gkr1293
 
