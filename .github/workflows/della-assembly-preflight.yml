@@ -1,0 +1,307 @@
+name: DELLA case-study assembly preflight
+
+on:
+  push:
+    branches:
+      - main
+      - study/della-vaccinium-darrowii-20261225
+    paths:
+      - .github/workflows/della-assembly-preflight.yml
+      - config.yaml
+      - config/config.yaml
+      - study/case_studies/vaccinium_darrowii_della/README.md
+      - .test/config.yaml
+      - workflow/envs/controller.yaml
+      - .github/workflows/test-linux-full-pipeline.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  assembly-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the pinned case-study branch
+        uses: actions/checkout@v4
+
+      - name: Install pinned NCBI Datasets CLI
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: datasets-preflight
+          cache-environment: true
+          create-args: >-
+            -c conda-forge
+            -c bioconda
+            ncbi-datasets-cli=18.44.1
+            openpyxl=3.1.5
+
+      - name: Download and inspect each frozen assembly package
+        shell: bash -l {0}
+        run: |
+          set -uo pipefail
+          mkdir -p preflight/packages
+          {
+            echo "NCBI Datasets CLI:"
+            datasets version || true
+            echo
+            echo "Source commit: $GITHUB_SHA"
+            echo "Run URL: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } | tee preflight/runtime.txt
+
+          download_one() {
+            local label="$1"
+            local accession="$2"
+            local archive="preflight/packages/${label}.zip"
+            echo "### ${label}: ${accession}" | tee -a preflight/commands.log
+            if datasets download genome accession "$accession" \
+                --include genome,protein,gff3 --no-progressbar \
+                --filename "$archive" >>preflight/commands.log 2>&1; then
+              echo "DOWNLOAD_STATUS=success" >> preflight/commands.log
+            else
+              echo "DOWNLOAD_STATUS=failed" >> preflight/commands.log
+              rm -f "$archive"
+            fi
+          }
+
+          download_one arabidopsis GCA_000001735.2
+          download_one vaccinium_darrowii GCA_020921065.1
+
+          python - <<'PY'
+          import hashlib
+          import zipfile
+          from pathlib import Path
+
+          root = Path("preflight")
+          report = [
+              "# DELLA case-study assembly preflight",
+              "",
+              f"- Source commit: {__import__('os').environ.get('GITHUB_SHA', 'unknown')}",
+              f"- Run: {__import__('os').environ.get('GITHUB_SERVER_URL', '')}/{__import__('os').environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{__import__('os').environ.get('GITHUB_RUN_ID', '')}",
+              "",
+              "This preflight tests NCBI Datasets package availability only. It is not a REACTR analysis run.",
+              "",
+              "| Assembly | Archive downloaded | Genome FASTA | Protein FASTA | GFF3/GFF | Package bytes | Package SHA-256 |",
+              "|---|---:|---:|---:|---:|---:|---|",
+          ]
+          overall = True
+          for label, accession in [
+              ("Arabidopsis", "GCA_000001735.2"),
+              ("Vaccinium darrowii", "GCA_020921065.1"),
+          ]:
+              archive = root / "packages" / f"{'arabidopsis' if label == 'Arabidopsis' else 'vaccinium_darrowii'}.zip"
+              found = {"genome": False, "protein": False, "gff": False}
+              sha = "not downloaded"
+              catalogs = []
+              reports = []
+              was_downloaded = archive.is_file()
+              archive_bytes = 0
+              if was_downloaded:
+                  digest = hashlib.sha256()
+                  with archive.open('rb') as handle:
+                      for chunk in iter(lambda: handle.read(1024 * 1024), b''):
+                          digest.update(chunk)
+                  sha = digest.hexdigest()
+                  archive_bytes = archive.stat().st_size
+                  with zipfile.ZipFile(archive) as zf:
+                      for name in zf.namelist():
+                          low = name.lower()
+                          if low.endswith((".fna", ".fasta", ".fa")):
+                              found["genome"] = True
+                          if low.endswith((".faa", ".pep")):
+                              found["protein"] = True
+                          if low.endswith((".gff", ".gff3")):
+                              found["gff"] = True
+                          if low.endswith("dataset_catalog.json"):
+                              catalogs.append(zf.read(name).decode("utf-8", "replace"))
+                          if low.endswith("assembly_data_report.jsonl"):
+                              reports.append(zf.read(name).decode("utf-8", "replace"))
+                  (root / f"{'arabidopsis' if label == 'Arabidopsis' else 'vaccinium_darrowii'}_catalog.json.txt").write_text(
+                      "\n".join(catalogs), encoding="utf-8"
+                  )
+                  (root / f"{'arabidopsis' if label == 'Arabidopsis' else 'vaccinium_darrowii'}_assembly_report.jsonl").write_text(
+                      "\n".join(reports), encoding="utf-8"
+                  )
+              # Keep package checksum and metadata; do not upload full genome ZIPs.
+              if was_downloaded:
+                  archive.unlink()
+              ok = was_downloaded and all(found.values())
+              overall = overall and ok
+              report.append(
+                  f"| {label} ({accession}) | {'yes' if was_downloaded else 'no'} | "
+                  f"{'yes' if found['genome'] else 'no'} | {'yes' if found['protein'] else 'no'} | "
+                  f"{'yes' if found['gff'] else 'no'} | {archive_bytes} | {sha} |"
+              )
+          report += [
+              "",
+              f"**Overall status: {'PASS' if overall else 'BLOCKED'}.**",
+              "",
+              "A full biological run must not start unless both assemblies provide all three requested data types or a separately sourced, versioned and checksum-verified annotation/proteome plan has been approved and documented.",
+          ]
+          (root / "assembly-preflight.md").write_text("\n".join(report) + "\n", encoding="utf-8")
+          print("\n".join(report))
+          PY
+
+      - name: Retrieve and inspect published DELLA sequence supplement
+        continue-on-error: true
+        shell: bash -l {0}
+        run: |
+          set -euo pipefail
+          mkdir -p preflight/literature
+          supplement_name="12864_2024_10721_MOESM1_ESM.xlsx"
+          workbook="preflight/literature/$supplement_name"
+          supplement_zip="preflight/literature/europepmc-supplementary.zip"
+          europepmc_url="https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11360860/supplementaryFiles"
+          pmc_url="https://pmc.ncbi.nlm.nih.gov/articles/instance/11360860/bin/$supplement_name"
+          springer_url="https://static-content.springer.com/esm/art%3A10.1186%2Fs12864-024-10721-4/MediaObjects/$supplement_name"
+
+          {
+            echo "Article: Zhou H, Wang Y, Wang X, Cheng R, Zhang H, Yang L. BMC Genomics 25, 815 (2024)."
+            echo "DOI: https://doi.org/10.1186/s12864-024-10721-4"
+            echo "Supplement: Supplementary Material 1; Table S1 protein sequences used for phylogenetic analysis; Table S2 primers."
+            echo "License: article states CC BY-NC-ND 4.0. Original workbook retained unmodified with attribution; do not redistribute adapted versions."
+            echo "Europe PMC supplementaryFiles API: $europepmc_url"
+            echo "Fallback PMC URL: $pmc_url"
+            echo "Fallback Springer static-content URL: $springer_url"
+          } > preflight/literature/source.txt
+
+          extracted=0
+          if curl --fail --location --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 180 \
+              -H "User-Agent: REACTR research workflow; supplementary-file retrieval" \
+              "$europepmc_url" --output "$supplement_zip"; then
+            if python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, is_zipfile
+          source = Path("preflight/literature/europepmc-supplementary.zip")
+          destination = Path("preflight/literature/12864_2024_10721_MOESM1_ESM.xlsx")
+          if not is_zipfile(source):
+              print("Europe PMC supplementaryFiles response is not a ZIP archive")
+              raise SystemExit(1)
+          with ZipFile(source) as archive:
+              matches = [name for name in archive.namelist() if name.endswith("12864_2024_10721_MOESM1_ESM.xlsx")]
+              if len(matches) != 1:
+                  print(f"Expected one matching supplement, found: {matches}")
+                  raise SystemExit(1)
+              destination.write_bytes(archive.read(matches[0]))
+              print(f"Extracted {matches[0]} -> {destination}")
+          PY
+            then
+              if python -c 'import zipfile,sys; sys.exit(0 if zipfile.is_zipfile(sys.argv[1]) else 1)' "$workbook"; then
+                extracted=1
+                echo "SUPPLEMENT_SOURCE=Europe PMC supplementaryFiles API" > preflight/literature/status.txt
+              else
+                echo "Europe PMC archive did not contain a valid XLSX workbook." >> preflight/literature/download-attempts.txt
+                rm -f "$workbook"
+              fi
+            else
+              echo "Europe PMC supplementaryFiles archive did not contain the expected workbook." >> preflight/literature/download-attempts.txt
+            fi
+          else
+            echo "Europe PMC supplementaryFiles API download failed." >> preflight/literature/download-attempts.txt
+          fi
+
+          if [[ "$extracted" == "0" ]]; then
+            for candidate in "$springer_url" "$pmc_url"; do
+              rm -f "$workbook"
+              if curl --fail --location --retry 2 --retry-delay 2 --connect-timeout 20 --max-time 120 \
+                  -H "User-Agent: REACTR research workflow; supplementary-file retrieval" \
+                  "$candidate" --output "$workbook"; then
+                if python -c 'import zipfile,sys; sys.exit(0 if zipfile.is_zipfile(sys.argv[1]) else 1)' "$workbook"; then
+                  extracted=1
+                  echo "SUPPLEMENT_SOURCE=$candidate" > preflight/literature/status.txt
+                  break
+                fi
+                echo "Rejected $candidate response: not a valid XLSX ZIP container." >> preflight/literature/download-attempts.txt
+              else
+                echo "Download failed from $candidate." >> preflight/literature/download-attempts.txt
+              fi
+            done
+          fi
+
+          if [[ "$extracted" == "0" || ! -s "$workbook" ]]; then
+            rm -f "$workbook"
+            echo "SUPPLEMENT_STATUS=unavailable" >> preflight/literature/status.txt
+            echo "Supplementary workbook could not be retrieved as an XLSX archive from Europe PMC or publisher endpoints. This does not block NCBI package preflight, but the published protein sequence crosswalk remains pending." | tee preflight/literature/workbook-inspection.txt
+            exit 0
+          fi
+
+          if ! micromamba run -n datasets-preflight python - <<'PY'
+          from pathlib import Path
+          import hashlib
+          import json
+          from openpyxl import load_workbook
+
+          path = Path("preflight/literature/12864_2024_10721_MOESM1_ESM.xlsx")
+          with path.open("rb") as handle:
+              if handle.read(4) != b"PK\\x03\\x04":
+                  raise SystemExit("Supplement response is not a valid XLSX ZIP container")
+          digest = hashlib.sha256(path.read_bytes()).hexdigest()
+          workbook = load_workbook(path, read_only=True, data_only=True)
+          rows_out = [
+              f"Workbook: {path.name}",
+              f"Bytes: {path.stat().st_size}",
+              f"SHA-256: {digest}",
+              f"Sheets: {', '.join(workbook.sheetnames)}",
+              "",
+          ]
+          hits = 0
+          sequence_rows = []
+          for sheet in workbook.worksheets:
+              rows_out.append(f"## Sheet: {sheet.title} ({sheet.max_row} rows x {sheet.max_column} columns)")
+              for row_number, row in enumerate(sheet.iter_rows(values_only=True), start=1):
+                  values = ["" if value is None else str(value) for value in row]
+                  joined = " | ".join(values)
+                  if row_number <= 5 or any(token in joined for token in ("VdDELLA", "Vadar_g")):
+                      summarized = [
+                          f"[long cell: {len(value)} characters; starts {value[:45]!r}]"
+                          if len(value) > 100 else value
+                          for value in values
+                      ]
+                      rows_out.append(f"row {row_number}: " + " | ".join(summarized))
+                  if any(token in joined for token in ("VdDELLA", "Vadar_g")):
+                      hits += 1
+                      sequence_rows.append({"sheet": sheet.title, "row": row_number, "values": values})
+              rows_out.append("")
+          rows_out.append(f"Rows containing VdDELLA/Vadar_g identifiers: {hits}")
+          Path("preflight/literature/workbook-inspection.txt").write_text(
+              "\\n".join(rows_out) + "\\n", encoding="utf-8"
+          )
+          Path("preflight/literature/published-della-rows.json").write_text(
+              json.dumps(sequence_rows, indent=2) + "\\n", encoding="utf-8"
+          )
+          status_path = Path("preflight/literature/status.txt")
+          source_line = status_path.read_text(encoding="utf-8").splitlines()[0]
+          status_path.write_text(
+              source_line + f"\\nSUPPLEMENT_STATUS=downloaded\\nSHA256={digest}\\nBYTES={path.stat().st_size}\\n",
+              encoding="utf-8",
+          )
+          print("\\n".join(rows_out))
+          PY
+          then
+            echo "SUPPLEMENT_STATUS=downloaded_but_parse_failed" >> preflight/literature/status.txt
+            echo "Valid XLSX was retrieved, but the preflight parser could not inspect it. The crosswalk remains pending." > preflight/literature/workbook-inspection.txt
+            rm -f preflight/literature/published-della-rows.json
+          fi
+      - name: Upload assembly preflight evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reactr-della-assembly-preflight-${{ github.sha }}
+          path: preflight/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Require all packages before starting biological analysis
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Fq "**Overall status: PASS.**" preflight/assembly-preflight.md
+
+  run-full-della-analysis:
+    needs: assembly-preflight
+    if: ${{ github.ref == 'refs/heads/main' }}
+    uses: ./.github/workflows/test-linux-full-pipeline.yml
+    with:
+      preflight_run_id: ${{ github.run_id }}

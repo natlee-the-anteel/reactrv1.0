@@ -1,5 +1,5 @@
 taxon_ids:
-  target: 2229202  #blueberry
+  target: 229202  #Vaccinium darrowii
   base: 3702    #Arabidopsis thaliana
 
 # Assembly accessions (if specified, these take precedence over taxon_ids)
@@ -14,7 +14,8 @@ phylogeny:
   outgroup: ""
 
 allow_taxon_discovery: false  # set true only for exploratory runs without an explicit accession
-database_versions: {}  # e.g. { pfam: '39.0' }
+database_versions:
+  pfam: '39.0'
 
 # MULTI-QUERY SUPPORT
 # Define multiple queries as a dictionary. Each query has a name and sequence content.
