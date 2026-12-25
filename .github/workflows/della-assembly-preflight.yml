@@ -198,13 +198,6 @@ jobs:
             else
               echo "Europe PMC supplementaryFiles archive did not contain the expected workbook." >> preflight/literature/download-attempts.txt
             fi
-            if python -c 'import zipfile,sys; sys.exit(0 if zipfile.is_zipfile(sys.argv[1]) else 1)' "$workbook"; then
-              extracted=1
-              echo "SUPPLEMENT_SOURCE=Europe PMC supplementaryFiles API" > preflight/literature/status.txt
-            else
-              echo "Europe PMC archive did not contain a valid XLSX workbook." >> preflight/literature/download-attempts.txt
-              rm -f "$workbook"
-            fi
           else
             echo "Europe PMC supplementaryFiles API download failed." >> preflight/literature/download-attempts.txt
           fi
