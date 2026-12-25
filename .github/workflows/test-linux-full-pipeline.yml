@@ -7,38 +7,41 @@ name: Test Linux Full Pipeline
 
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows:
-      - DELLA case-study assembly preflight
-    types:
-      - completed
-    branches:
-      - main
+    inputs:
+      preflight_run_id:
+        description: "Preflight run ID (leave blank for a manual rerun)"
+        required: false
+        type: string
+  workflow_call:
+    inputs:
+      preflight_run_id:
+        description: "Successful assembly-preflight run ID"
+        required: true
+        type: string
 
 permissions:
   contents: read
   actions: read
 
 concurrency:
-  group: reactr-della-full-pipeline-${{ github.event.workflow_run.id || github.run_id }}
+  group: reactr-della-full-pipeline-${{ inputs.preflight_run_id || github.run_id }}
   cancel-in-progress: false
 
 jobs:
   full-pipeline-test:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     env:
-      PREFLIGHT_RUN_ID: ${{ github.event.workflow_run.id || 'manual-dispatch' }}
+      PREFLIGHT_RUN_ID: ${{ inputs.preflight_run_id || 'manual-dispatch' }}
     defaults:
       run:
         shell: bash -l {0}
 
     steps:
-      - name: Check out the preflighted source revision
+      - name: Check out the caller's source revision
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
 
       - name: Record run source and configuration
         run: |
@@ -51,7 +54,7 @@ jobs:
             > case-study-provenance/source-checksums.sha256
           cp config.yaml config/config.yaml .test/config.yaml workflow/envs/controller.yaml \
             study/case_studies/vaccinium_darrowii_della/README.md case-study-provenance/
-          echo "Preflight workflow run: ${{ github.event.workflow_run.id || 'manual-dispatch' }}" \
+          echo "Preflight workflow run: ${{ inputs.preflight_run_id || 'manual-dispatch' }}" \
             > case-study-provenance/preflight-run.txt
           df -h
 
@@ -182,7 +185,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: reactr-della-case-study-${{ github.event.workflow_run.head_sha || github.sha }}-${{ github.run_id }}
+          name: reactr-della-case-study-${{ github.sha }}-${{ github.run_id }}
           path: |
             output/
             data/genome/base/genome.fna
