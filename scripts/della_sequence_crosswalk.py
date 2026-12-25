@@ -306,7 +306,7 @@ def build_crosswalk(
                         "query_coverage_percent": 100.0,
                         "subject_coverage_percent": 100.0,
                         "sequence_match_status": sequence_status,
-                        "locus_mapping_status": mapping.get("mapping_status", mapping_status),
+                        "locus_mapping_status": mapping_status,
                     })
 
         unique_gene_ids = {
@@ -423,7 +423,7 @@ def build_crosswalk(
         else:
             report.append(
                 f"| {row['published_name']} | {row['table_s1_length_aa']} "
-                "| — | — | — | — | — | — | {row['sequence_match_status']} |"
+                f"| — | — | — | — | — | — | {row['sequence_match_status']} |"
             )
     (output_dir / "crosswalk_status.md").write_text("\n".join(report) + "\n", encoding="utf-8")
     return summary
