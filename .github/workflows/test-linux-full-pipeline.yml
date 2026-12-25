@@ -43,17 +43,35 @@ jobs:
         with:
           ref: ${{ github.sha }}
 
+      - name: Download successful assembly-preflight evidence
+        if: ${{ inputs.preflight_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: reactr-della-assembly-preflight-${{ github.sha }}
+          path: case-study-provenance/preflight
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.preflight_run_id }}
+
       - name: Record run source and configuration
         run: |
           set -euo pipefail
-          mkdir -p case-study-provenance
+          mkdir -p \
+            case-study-provenance/config \
+            case-study-provenance/.test \
+            case-study-provenance/workflow/envs \
+            case-study-provenance/study/case_studies/vaccinium_darrowii_della
           printf '%s\n' "$(git rev-parse HEAD)" > case-study-provenance/source-commit.txt
           printf '%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > case-study-provenance/run-started-utc.txt
           sha256sum config.yaml config/config.yaml .test/config.yaml workflow/envs/controller.yaml \
             study/case_studies/vaccinium_darrowii_della/README.md \
             > case-study-provenance/source-checksums.sha256
-          cp config.yaml config/config.yaml .test/config.yaml workflow/envs/controller.yaml \
-            study/case_studies/vaccinium_darrowii_della/README.md case-study-provenance/
+          cp config.yaml case-study-provenance/config.yaml
+          cp config/config.yaml case-study-provenance/config/config.yaml
+          cp .test/config.yaml case-study-provenance/.test/config.yaml
+          cp workflow/envs/controller.yaml case-study-provenance/workflow/envs/controller.yaml
+          cp study/case_studies/vaccinium_darrowii_della/README.md \
+            case-study-provenance/study/case_studies/vaccinium_darrowii_della/README.md
           echo "Preflight workflow run: ${{ inputs.preflight_run_id || 'manual-dispatch' }}" \
             > case-study-provenance/preflight-run.txt
           df -h
@@ -89,14 +107,14 @@ jobs:
           export PATH="$GITHUB_WORKSPACE/bin:$GITHUB_WORKSPACE/preset:$PATH"
           snakemake -s scripts/LoadDatasets.smk --use-conda --conda-frontend mamba --cores 4
 
-      - name: Run MainPipeline.smk (pass 1 — job/time estimate)
+      - name: Run MainPipeline.smk (pass 1 — execute requested DAG)
         run: |
           source "$CONDA_BASE/etc/profile.d/conda.sh"
           conda activate reactr
           export PATH="$GITHUB_WORKSPACE/bin:$GITHUB_WORKSPACE/preset:$PATH"
           snakemake -s scripts/MainPipeline.smk --use-conda --conda-frontend mamba --cores 4
 
-      - name: Run MainPipeline.smk (pass 2 — full analysis)
+      - name: Run MainPipeline.smk (pass 2 — verify outputs are up to date)
         run: |
           source "$CONDA_BASE/etc/profile.d/conda.sh"
           conda activate reactr
