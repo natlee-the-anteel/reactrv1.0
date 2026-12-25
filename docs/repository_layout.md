@@ -88,8 +88,9 @@ technical guides live under `docs/`.
   manifest.
 - **Detailed documentation:** installation, troubleshooting, methods,
   validation, release, operations, and manuscript materials belong under `docs/`.
-  The journal-neutral research article and evidence package live in
-  `docs/manuscript/`; supplementary outputs and raw study evidence live under
+  The Heredity Computer Note and evidence package live in
+  `docs/manuscript/` (the earlier research-article draft is retained as an archive);
+  supplementary outputs and raw study evidence live under
   `study/results/` and in the linked durable GitHub Releases. Add new guides to
   `docs/README.md`.
 
