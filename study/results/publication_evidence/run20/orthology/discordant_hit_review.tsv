@@ -1,0 +1,33 @@
+group_id	query_accession	rice_protein_accession	rice_gene_id	identity_percent	query_coverage_percent	alignment_length_aa	rice_protein_annotation	review_category
+100096at33090	NP_849290.1	XP_015625526.1	LOC4328963	48.571	30.5	140	bZIP transcription factor RISBZ3-like isoform X1	related_family_member
+100096at33090	NP_849290.1	XP_015625527.1	LOC4328963	48.571	30.5	140	bZIP transcription factor RISBZ3-like isoform X2	related_family_member
+100096at33090	NP_849290.1	XP_015623253.1	LOC4328469	46.429	30.5	140	bZIP transcription factor RISBZ4-like isoform X2	related_family_member
+100096at33090	NP_849290.1	XP_015623252.1	LOC4328469	46.429	30.5	140	bZIP transcription factor RISBZ4-like isoform X1	related_family_member
+100197at33090	NP_176677.1	XP_015630743.1	LOC4331540	27.236	70.4	246	24-methylenesterol C-methyltransferase 2	shared_domain_remote_homology
+100197at33090	NP_176677.1	XP_015629020.1	LOC9269350	27.976	48.3	168	cycloartenol-C-24-methyltransferase 1-like isoform X1	shared_domain_remote_homology
+100197at33090	NP_176677.1	XP_015629017.1	LOC9269350	27.976	48.3	168	cycloartenol-C-24-methyltransferase 1-like isoform X1	shared_domain_remote_homology
+100197at33090	NP_176677.1	XP_015646875.1	LOC4342690	28.824	48.9	170	cycloartenol-C-24-methyltransferase 1	shared_domain_remote_homology
+100206at33090	NP_974125.1	XP_015622522.2	LOC4325549	50.000	86.2	336	GDSL esterase/lipase At5g45670	related_family_member
+100206at33090	NP_974125.1	XP_015631828.1	LOC9267846	47.238	93.0	362	GDSL esterase/lipase At5g45670	related_family_member
+100206at33090	NP_974125.1	XP_015638407.1	LOC4339334	46.547	85.2	333	GDSL esterase/lipase At5g45670	related_family_member
+100343at33090	NP_199924.1	XP_015614938.1	LOC4327862	35.833	54.1	120	pterin-4-alpha-carbinolamine dehydratase 2, mitochondrial	related_family_member
+100359at33090	NP_201479.1	XP_015628939.1	LOC4333949	55.263	62.0	76	hapless 2 isoform X2	unresolved_short_match
+100426at33090	NP_001077704.1	XP_015628010.1	LOC4333805	42.105	58.6	133	uncharacterized protein LOC4333805 isoform X2	annotation_isoform_duplicate
+100426at33090	NP_001077704.1	XP_015646877.1	LOC4342691	34.286	60.4	140	uncharacterized protein LOC4342691	unresolved_partial_match
+100466at33090	NP_174164.2	XP_015639401.1	LOC4339610	44.848	83.3	1543	homeobox-DDT domain protein RLT2 isoform X2	related_family_member
+100466at33090	NP_174164.2	XP_015616425.1	LOC4325898	46.023	70.3	1295	homeobox-DDT domain protein RLT2 isoform X2	related_family_member
+100466at33090	NP_174164.2	XP_015616421.1	LOC4325898	46.023	70.3	1295	homeobox-DDT domain protein RLT2 isoform X2	related_family_member
+10050at33090	NP_849734.1	XP_015651232.1	LOC4347838	31.551	46.9	187	NADPH-cytochrome P450 reductase	shared_domain_remote_homology
+100595at33090	NP_001117409.1	XP_015643473.1	LOC4324772	62.308	74.6	260	uncharacterized protein LOC4324772 isoform X2	annotation_isoform_duplicate
+100595at33090	NP_001117409.1	XP_015632194.1	LOC4332131	28.866	53.3	194	uncharacterized protein LOC4332131 isoform X2	unresolved_partial_match
+100595at33090	NP_001117409.1	XP_015632193.1	LOC4332131	30.061	46.4	163	uncharacterized protein LOC4332131 isoform X1	unresolved_partial_match
+100614at33090	NP_196286.1	XP_015637782.1	LOC4337843	22.757	58.5	602	gamma-tubulin complex component 4	shared_domain_remote_homology
+100614at33090	NP_196286.1	XP_015618215.1	LOC4352744	26.459	28.5	257	gamma-tubulin complex component 5	shared_domain_remote_homology
+100614at33090	NP_196286.1	XP_015626637.1	LOC4329507	25.391	28.5	256	gamma-tubulin complex component 5 isoform X3	shared_domain_remote_homology
+100838at33090	NP_194464.3	XP_015626532.1	LOC9271157	40.433	44.1	277	tRNA guanine-37 N1-methyltransferase	related_family_member
+10104at33090	NP_191971.1	XP_015651372.1	LOC4346746	60.000	70.8	255	bifunctional protein FolD 1, mitochondrial isoform X2	annotation_isoform_duplicate
+101288at33090	NP_567002.1	XP_015612470.1	LOC4347782	42.254	12.5	71	bromodomain-containing protein 4A isoform X1	shared_domain_remote_homology
+101288at33090	NP_567002.1	XP_025876130.1	LOC4347782	37.500	15.5	88	bromodomain-containing protein 4A isoform X2	shared_domain_remote_homology
+1012at33090	NP_187884.1	XP_015622294.2	LOC9268592	75.770	99.0	487	LOW QUALITY protein phosphoglycerate kinase, chloroplastic	reference_annotation_exception
+1012at33090	NP_187884.1	XP_025876591.1	LOC4348728	31.068	83.6	412	uncharacterized protein LOC4348728 isoform X2	unresolved_partial_match
+10135at33090	NP_001327513.1	XP_015626660.1	LOC4328812	29.040	80.4	396	citrate synthase 3, peroxisomal	related_family_member
