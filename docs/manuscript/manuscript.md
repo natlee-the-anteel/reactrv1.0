@@ -115,6 +115,8 @@ Camacho C, Coulouris G, Avagyan V, Ma N, Papadopoulos J, Bealer K et al. (2009) 
 
 Eddy SR (2011) Accelerated profile HMM searches. PLoS Comput Biol 7:e1002195. https://doi.org/10.1371/journal.pcbi.1002195
 
+Edgar RC (2022) Muscle5: high-accuracy alignment ensembles enable unbiased assessments of sequence homology and phylogeny. Nat Commun 13:6968. https://doi.org/10.1038/s41467-022-34630-w
+
 Köster J, Rahmann S (2012) Snakemake—a scalable bioinformatics workflow engine. Bioinformatics 28:2520–2522. https://doi.org/10.1093/bioinformatics/bts480
 
 Kuznetsov D, Tegenfeldt F, Manni M, Seppey M, Berkeley M, Kriventseva EV et al. (2023) OrthoDB v11: annotation of orthologs in the widest sampling of organismal diversity. Nucleic Acids Res 51:D445–D451. https://doi.org/10.1093/nar/gkac998
@@ -124,3 +126,5 @@ Mistry J, Chuguransky S, Williams L, Qureshi M, Salazar GA, Sonnhammer ELL et al
 O'Leary, N. A., Cox, E., Holmes, J. B., Anderson, W., Falk, R., Hem, V., Tsuchiya, M. T. N., Schneider, V. A., Svart, G., Ward, M., Karsch-Mizrachi, I., & Pruitt, K. D. (2024). Exploring and retrieving sequence and metadata for species across the tree of life with NCBI Datasets. *Scientific Data, 11*, 732. https://doi.org/10.1038/s41597-024-03571-y
 
 Wang Y, Tang H, DeBarry JD, Tan X, Li J, Wang X et al. (2012) MCScanX: a toolkit for detection and evolutionary analysis of gene synteny and collinearity. Nucleic Acids Res 40:e49. https://doi.org/10.1093/nar/gkr1293
+
+Wong TKF, Ly-Trong N, Ren H, Demotte P, Baños H, Roger AJ et al. (2026) IQ-TREE 3: phylogenomic inference software using complex evolutionary models. Mol Biol Evol 43:msag117. https://doi.org/10.1093/molbev/msag117
