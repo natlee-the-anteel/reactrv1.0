@@ -10,7 +10,7 @@ Comparative gene-family analysis requires researchers to combine genome assembli
 
 ## Background and aim
 
-Gene-family characterization is a recurring task in molecular evolution, functional genomics and crop genetics. A typical analysis begins with one or more protein sequences and proceeds through the retrieval of genome assemblies and annotations, homolog searches, protein-domain identification, multiple-sequence alignment, phylogenetic analysis and inspection of gene structure or genomic context. Depending on the biological question, investigators may also examine duplication history, promoter regions, physicochemical properties, primer candidates or genome-editing targets.
+Gene-family characterization is a recurring task in molecular evolution, functional genomics and crop genetics. A typical analysis begins with one or more protein sequences and proceeds through the retrieval of genome assemblies and annotations, homolog searches, protein-domain identification, multiple-sequence alignment, phylogenetic analysis and inspection of gene structure or genomic context. Common sequence-search and profile-HMM approaches are implemented in widely used tools such as BLAST+ (Camacho et al. 2009), DIAMOND (Buchfink et al. 2021) and HMMER (Eddy 2011), while Pfam provides curated protein-family models (Mistry et al. 2021). Depending on the biological question, investigators may also examine duplication history, promoter regions, physicochemical properties, primer candidates or genome-editing targets.
 
 Although mature programs are available for most individual steps, combining them across species requires careful management of assembly selection, sequence identifiers, file formats, parameters and intermediate results. This coordination can become difficult to reproduce when analyses are distributed across scripts and interactive sessions. REACTR was developed to provide a configurable workflow for comparative gene-family exploration, with explicit target/base species roles and machine-readable records of the inputs and execution state.
 
@@ -18,13 +18,13 @@ The purpose of REACTR is to organize and document a reproducible analysis path, 
 
 ## Software design and implementation
 
-REACTR is implemented in Snakemake and uses a directed acyclic graph to schedule data preparation and gene-family analyses. The recommended entry point is \`workflow/Snakefile\`; the root \`Snakefile\` and stage-specific entry points remain available for compatibility. Workflow configuration is provided in YAML, and rule-specific Conda environments are maintained under \`workflow/envs/\`. A Docker build recipe and an Apptainer definition are also provided.
+REACTR is implemented in Snakemake (Köster and Rahmann 2012) and uses a directed acyclic graph to schedule data preparation and gene-family analyses. The recommended entry point is \`workflow/Snakefile\`; the root \`Snakefile\` and stage-specific entry points remain available for compatibility. Workflow configuration is provided in YAML, and rule-specific Conda environments are maintained under \`workflow/envs/\`. A Docker build recipe and an Apptainer definition are also provided.
 
 The workflow has four functional layers:
 
-1. **Reference-data preparation.** For each configured species, REACTR retrieves genome, proteome and annotation resources from NCBI, records resolved assembly metadata, processes GFF3 annotations, reconstructs coding sequences, prepares protein-search databases and creates species-scoped identifiers and synteny inputs. Explicit assembly accessions take precedence over taxonomy identifiers. Taxonomy-based assembly discovery is disabled by default and must be enabled explicitly for exploratory runs.
-2. **Query-family search and filtering.** Users provide named protein FASTA query families. REACTR coordinates protein-similarity searches against the configured base and target proteomes and profile-HMM searches using Pfam. Query- and domain-associated outputs are retained separately so that the sequence evidence used by downstream analyses can be inspected.
-3. **Gene-family characterization.** Depending on the enabled rules, available dependencies and input data, the workflow can produce multiple-sequence alignments, phylogenetic trees, motif results, gene annotations and structure summaries, synteny/collinearity analyses, promoter sequences and motifs, physicochemical summaries, primer candidates, codon-based comparisons and CRISPR guide candidates. These analyses are optional or conditional; their absence from a run is not evidence of a biological negative.
+1. **Reference-data preparation.** For each configured species, REACTR retrieves genome, proteome and annotation resources from NCBI Datasets (O'Leary et al. 2024), records resolved assembly metadata, processes GFF3 annotations, reconstructs coding sequences, prepares protein-search databases and creates species-scoped identifiers and synteny inputs. Explicit assembly accessions take precedence over taxonomy identifiers. Taxonomy-based assembly discovery is disabled by default and must be enabled explicitly for exploratory runs.
+2. **Query-family search and filtering.** Users provide named protein FASTA query families. REACTR coordinates protein-similarity searches against the configured base and target proteomes using BLAST+ and/or DIAMOND (Camacho et al. 2009; Buchfink et al. 2021), and profile-HMM searches using HMMER (Eddy 2011) and Pfam models (Mistry et al. 2021). Query- and domain-associated outputs are retained separately so that the sequence evidence used by downstream analyses can be inspected.
+3. **Gene-family characterization.** Depending on the enabled rules, available dependencies and input data, the workflow can produce multiple-sequence alignments, phylogenetic trees, motif results, gene annotations and structure summaries, synteny/collinearity analyses with MCScanX (Wang et al. 2012), promoter sequences and motifs, physicochemical summaries, primer candidates, codon-based comparisons and CRISPR guide candidates. These analyses are optional or conditional; their absence from a run is not evidence of a biological negative.
 4. **Provenance and reporting.** Dataset-preparation rules record source accessions and checksums. The workflow can generate schema-versioned provenance manifests containing assembly and input information, file sizes and checksums, workflow revision, software/database metadata and redacted configuration fields. Logs, status markers and query-scoped output directories make it possible to distinguish completed, skipped and failed stages.
 
 The architecture separates the data-preparation stage from query-specific analysis while retaining compatibility entry points for existing users. The main pipeline consumes prepared species datasets and schedules downstream tasks by query and domain. The implementation is intended for local workstations and high-performance computing environments; users can adapt the provided local and Slurm profiles to their own execution systems.
@@ -71,13 +71,17 @@ Principal outputs are organized by species under \`data/genome/{group}/\` and \`
 
 ## Demonstration using Arabidopsis and rice
 
-The workflow was demonstrated with *A. thaliana* as the base/reference species (NCBI taxonomy identifier 3702; RefSeq assembly GCF_000001735.4) and *O. sativa* subsp. *japonica* as the target species (taxonomy identifier 39947; assembly GCF_001433935.1). The study used explicit assembly accessions and a frozen OrthoDB v11.0 reference context. The full Snakemake execution completed 2,456 of 2,456 scheduled steps. Its input manifests, logs, environment records and output archives are linked from the project documentation and supplementary-material map.
+The workflow was demonstrated with *A. thaliana* as the base/reference species (NCBI taxonomy identifier 3702; RefSeq assembly GCF_000001735.4) and *O. sativa* subsp. *japonica* as the target species (taxonomy identifier 39947; assembly GCF_001433935.1). The study used explicit assembly accessions and a frozen OrthoDB v11.0 reference context (Kuznetsov et al. 2023). The full Snakemake execution completed 2,456 of 2,456 scheduled steps. Its input manifests, logs, environment records and output archives are linked from the project documentation and supplementary-material map.
 
 For a pilot reference comparison, 20 qualifying groups were selected from 26 inspected OrthoDB candidates. The selection was deterministic and lexicographic, not random or exhaustive. REACTR-derived rice-side results contained 69 distinct family/protein predictions, each of which mapped uniquely to the checksum-verified rice proteome. Against the selected OrthoDB membership set, the comparison contained 37 true positives, 32 false positives and four false negatives (micro-precision 0.536, recall 0.902 and F1 0.673; macro-F1 0.698). These values describe concordance with the selected computational reference subset. They are not estimates of general orthology accuracy, and OrthoDB membership is not treated as experimental ground truth.
 
 A separate consistency analysis compared reconstructed coding sequences with NCBI CDS records from the same specified assemblies. All 90,836 reconstructed CDS predictions mapped uniquely to matching-assembly NCBI records; 90,835 were exact nucleotide matches (99.9989%). The remaining mismatch and mapping exceptions were retained in the source tables. Because the comparison uses records from the same assemblies, it assesses reconstruction consistency rather than independent biological correctness.
 
 A controlled execution benchmark evaluated 1-, 5- and 20-family workloads, with three four-core replicates per workload. All nine replicates completed their scheduled steps. Median timed execution was 79.0, 112.7 and 192.4 min, respectively. These measurements are descriptive: runs used GitHub-hosted Ubuntu runners whose underlying CPU models varied, and external-asset cache state differed between the small and larger workloads. The measurements should not be interpreted as hardware-controlled scaling estimates or as performance guarantees for other systems.
+
+## Use of generative AI tools
+
+During preparation of this Computer Note, ChatGPT (OpenAI) was used to inspect and summarize repository documentation and archived workflow-evidence records and to assist with restructuring and editing manuscript prose. It did not generate sequence data, execute REACTR analyses, or create the reported computational outputs. The author remains responsible for verifying every statement, citation and interpretation and for the final submitted text. The author should confirm that this statement accurately reflects the use of the tool before submission.
 
 ## Limitations and appropriate interpretation
 
@@ -103,20 +107,20 @@ REACTR source code is publicly available at [https://github.com/natlee-the-antee
 
 ## References
 
-Bailey, T. L., Johnson, J., Grant, C. E., & Noble, W. S. (2015). The MEME Suite. *Nucleic Acids Research, 43*(W1), W39–W49. https://doi.org/10.1093/nar/gkv416
+Bailey TL, Johnson J, Grant CE, Noble WS (2015) The MEME Suite. Nucleic Acids Res 43:W39–W49. https://doi.org/10.1093/nar/gkv416
 
-Buchfink, B., Reuter, K., & Drost, H.-G. (2021). Sensitive protein alignments at tree-of-life scale using DIAMOND. *Nature Methods, 18*, 366–368. https://doi.org/10.1038/s41592-021-01101-x
+Buchfink B, Reuter K, Drost H-G (2021) Sensitive protein alignments at tree-of-life scale using DIAMOND. Nat Methods 18:366–368. https://doi.org/10.1038/s41592-021-01101-x
 
-Camacho, C., Coulouris, G., Avagyan, V., Ma, N., Papadopoulos, J., Bealer, K., & Madden, T. L. (2009). BLAST+: Architecture and applications. *BMC Bioinformatics, 10*, 421. https://doi.org/10.1186/1471-2105-10-421
+Camacho C, Coulouris G, Avagyan V, Ma N, Papadopoulos J, Bealer K et al. (2009) BLAST+: architecture and applications. BMC Bioinformatics 10:421. https://doi.org/10.1186/1471-2105-10-421
 
-Eddy, S. R. (2011). Accelerated profile HMM searches. *PLoS Computational Biology, 7*(10), e1002195. https://doi.org/10.1371/journal.pcbi.1002195
+Eddy SR (2011) Accelerated profile HMM searches. PLoS Comput Biol 7:e1002195. https://doi.org/10.1371/journal.pcbi.1002195
 
-Köster, J., & Rahmann, S. (2012). Snakemake—a scalable bioinformatics workflow engine. *Bioinformatics, 28*(19), 2520–2522. https://doi.org/10.1093/bioinformatics/bts480
+Köster J, Rahmann S (2012) Snakemake—a scalable bioinformatics workflow engine. Bioinformatics 28:2520–2522. https://doi.org/10.1093/bioinformatics/bts480
 
-Kuznetsov, D., Tegenfeldt, F., Manni, M., Seppey, M., Berkeley, M., Kriventseva, E. V., & Zdobnov, E. M. (2023). OrthoDB v11: Annotation of orthologs in the widest sampling of organismal diversity. *Nucleic Acids Research, 51*(D1), D445–D451. https://doi.org/10.1093/nar/gkac998
+Kuznetsov D, Tegenfeldt F, Manni M, Seppey M, Berkeley M, Kriventseva EV et al. (2023) OrthoDB v11: annotation of orthologs in the widest sampling of organismal diversity. Nucleic Acids Res 51:D445–D451. https://doi.org/10.1093/nar/gkac998
 
-Mistry, J., Chuguransky, S., Williams, L., Qureshi, M., Salazar, G. A., Sonnhammer, E. L. L., Tosatto, S. C. E., Paladin, L., Raj, S., Richardson, L. J., Finn, R. D., & Bateman, A. (2021). Pfam: The protein families database in 2021. *Nucleic Acids Research, 49*(D1), D412–D419. https://doi.org/10.1093/nar/gkaa913
+Mistry J, Chuguransky S, Williams L, Qureshi M, Salazar GA, Sonnhammer ELL et al. (2021) Pfam: the protein families database in 2021. Nucleic Acids Res 49:D412–D419. https://doi.org/10.1093/nar/gkaa913
 
 O'Leary, N. A., Cox, E., Holmes, J. B., Anderson, W., Falk, R., Hem, V., Tsuchiya, M. T. N., Schneider, V. A., Svart, G., Ward, M., Karsch-Mizrachi, I., & Pruitt, K. D. (2024). Exploring and retrieving sequence and metadata for species across the tree of life with NCBI Datasets. *Scientific Data, 11*, 732. https://doi.org/10.1038/s41597-024-03571-y
 
-Wang, Y., Tang, H., DeBarry, J. D., Tan, X., Li, J., Wang, X., et al. (2012). MCScanX: A toolkit for detection and evolutionary analysis of gene synteny and collinearity. *Nucleic Acids Research, 40*(7), e49. https://doi.org/10.1093/nar/gkr1293
+Wang Y, Tang H, DeBarry JD, Tan X, Li J, Wang X et al. (2012) MCScanX: a toolkit for detection and evolutionary analysis of gene synteny and collinearity. Nucleic Acids Res 40:e49. https://doi.org/10.1093/nar/gkr1293
