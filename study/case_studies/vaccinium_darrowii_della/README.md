@@ -50,7 +50,7 @@ The three published DELLA loci are a curated, published family-membership refere
 
 ## Running the preflight
 
-The dedicated workflow is `.github/workflows/della-assembly-preflight.yml`. It is an availability and metadata check, not a whole REACTR analysis. After the workflow file has landed on the default branch, use **Actions → DELLA case-study assembly preflight → Run workflow**. Select the branch containing the corrected DELLA configuration. It uses NCBI Datasets CLI 18.44.1 and requests the exact pinned accessions. The evidence artifact retains package SHA-256 values, byte counts, file-type presence checks, package catalogs and assembly reports; the large downloaded ZIP bundles are removed before upload.
+The dedicated workflow is `.github/workflows/della-assembly-preflight.yml`. It is an availability and metadata check, not a whole REACTR analysis. **Merging the corrected configuration/workflow to `main` triggers the preflight automatically.** For a repeat check, use **Actions → DELLA case-study assembly preflight → Run workflow** and select the branch containing the corrected configuration. It uses NCBI Datasets CLI 18.44.1 and requests the exact pinned accessions. The evidence artifact retains package SHA-256 values, byte counts, file-type presence checks, package catalogs and assembly reports; the large downloaded ZIP bundles are removed before upload.
 
 A **PASS** requires both accessions to provide genome FASTA, protein FASTA and GFF3. A BLOCKED result means the full run must not start against an incomplete NCBI bundle. In that case, a separately sourced annotation/proteome bundle needs a primary-provider URL, release/version, checksum, coordinate compatibility check and license/attribution record.
 
