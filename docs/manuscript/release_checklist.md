@@ -10,7 +10,7 @@ A checked item means the stated evidence or operation exists for the named sourc
 - [x] Complete CDS reconstruction and exact NCBI crosswalk/comparison for both species, retaining mismatch and crosswalk exceptions.
 - [x] Complete corrected target-side gene-model QC; describe flags as heuristic diagnostics.
 - [x] Complete nine controlled 1/5/20-family benchmark replicates (three per workload; four cores); preserve raw records, logs, environment/cache metadata, summaries and plots.
-- [x] Verify all 61 frozen OrthoDB raw API payloads against the provenance manifest and publish the permanent checksummed release \`reactr-orthodb-v11-raw-51658154662-1\` (archive SHA-256 \`1cf7635a889aef11d6e890183a958921fbf7032267d6a8f1424082e78abc17cd\`).
+- [x] Verify all 61 frozen OrthoDB raw API payloads against the provenance manifest and publish the permanent checksummed release `reactr-orthodb-v11-raw-51658154662-1` (archive SHA-256 `1cf7635a889aef11d6e890183a958921fbf7032267d6a8f1424082e78abc17cd`).
 - [x] Reconcile manuscript quantitative claims against the committed OrthoDB, CDS and benchmark source summaries and the generated source-linked evidence inventory.
 - [x] Preserve the prior journal-neutral research-article draft separately; reframe the active manuscript as a Computer Note.
 - [x] Add a standalone user manual and maintain deterministic test data/fixtures in the public source repository.
@@ -18,20 +18,20 @@ A checked item means the stated evidence or operation exists for the named sourc
 
 ## Current-main build evidence (base revision before the Computer Note PR)
 
-**Source commit:** \`b2146a3f294e603ed59ca55b7d66eecb26dc31ff\`
+**Source commit:** `b2146a3f294e603ed59ca55b7d66eecb26dc31ff`
 
 - [x] Fast validation succeeded on this exact main commit: [workflow run #51665357631](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51665357631).
 - [x] Container build and digest smoke test succeeded on this exact main commit: [workflow run #51665357617](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51665357617).
-- [x] Immutable Linux/amd64 OCI image recorded: \`ghcr.io/natlee-the-anteel/reactrv1.0@sha256:1f614ca9ae9d7f4b1c127d11985ed7144b87103a1101c6374a8b84a82d7fb6d6\`.
-- [x] Digest-manifest artifact captured (Actions artifact 17801332292; ZIP SHA-256 \`1be57f234f42f91b7d552c9b5bb3d15501751229a884749458532e423a064d1b\`).
-- [x] SPDX SBOM captured (artifact 17800519820; ZIP SHA-256 \`26b3fcdfd142d4a4ab81520323d6a656aff1d8158250c3213407e9eeb030e52b\`; 283 package records).
-- [x] CycloneDX SBOM captured (artifact 17800503292; ZIP SHA-256 \`825c3cf81958247cc19e480d29be06f7f6481c96e07a3d4f5b72779daef0a934\`; 3,141 components).
+- [x] Immutable Linux/amd64 OCI image recorded: `ghcr.io/natlee-the-anteel/reactrv1.0@sha256:1f614ca9ae9d7f4b1c127d11985ed7144b87103a1101c6374a8b84a82d7fb6d6`.
+- [x] Digest-manifest artifact captured (Actions artifact 17801332292; ZIP SHA-256 `1be57f234f42f91b7d552c9b5bb3d15501751229a884749458532e423a064d1b`).
+- [x] SPDX SBOM captured (artifact 17800519820; ZIP SHA-256 `26b3fcdfd142d4a4ab81520323d6a656aff1d8158250c3213407e9eeb030e52b`; 283 package records).
+- [x] CycloneDX SBOM captured (artifact 17800503292; ZIP SHA-256 `825c3cf81958247cc19e480d29be06f7f6481c96e07a3d4f5b72779daef0a934`; 3,141 components).
 
 **Important revision boundary:** the digest and SBOMs above identify the pre-Computer-Note main commit only. They must not be cited as the final software package once this Computer Note PR merges. Trigger and archive new fast validation, OCI digest smoke test, SPDX and CycloneDX SBOMs for the exact post-merge main commit.
 
 ## Remaining before public software release
 
-- [ ] Complete component-level license and attribution review for the actual enabled tools, optional tools, external databases/assets, and resolved/transitive dependencies. The SPDX inventory records \`licenseConcluded: NOASSERTION\` for 273/283 package records; SBOM generation is not license clearance.
+- [ ] Complete component-level license and attribution review for the actual enabled tools, optional tools, external databases/assets, and resolved/transitive dependencies. The SPDX inventory records `licenseConcluded: NOASSERTION` for 273/283 package records; SBOM generation is not license clearance.
 - [ ] Inspect the live Zenodo record: confirm DOI type (concept/version), metadata, archived source revision, files, checksums and license. The resolver is reported to work, but source-archive correspondence has not yet been verified.
 - [ ] Generate the final revision's immutable OCI digest and fresh SBOMs after the Computer Note merge.
 - [ ] Reconcile the final Git commit, DOI/Zenodo record, release archive, image digest, license notices and citation metadata.
