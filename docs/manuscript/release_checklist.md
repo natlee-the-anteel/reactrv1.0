@@ -35,7 +35,7 @@ A checked item means the stated evidence or operation exists for the named sourc
 ## Remaining before public software release
 
 - [ ] Complete component-level license and attribution review for the actual enabled tools, optional tools, external databases/assets, and resolved/transitive dependencies. The SPDX inventory records `licenseConcluded: NOASSERTION` for 273/283 package records; SBOM generation is not license clearance.
-- [ ] Inspect the live Zenodo record: confirm DOI type (concept/version), metadata, archived source revision, files, checksums and license. The resolver is reported to work, but source-archive correspondence has not yet been verified.
+- [ ] Reconcile both DOI identifiers seen in repository history (`10.5281/zenodo.18306541` in current `CITATION.cff`; `10.5281/zenodo.21432121` in an older README snapshot). Inspect live Zenodo record metadata, DOI type (concept/version), archived source revision, files, checksums and license. Do not assume either ID is the correct version DOI until verified.
 - [ ] Generate the final revision's immutable OCI digest and fresh SBOMs after the Computer Note merge.
 - [ ] Reconcile the final Git commit, DOI/Zenodo record, release archive, image digest, license notices and citation metadata.
 - [ ] Tag and publish a semantic software release only after the above items are reconciled.
