@@ -241,7 +241,7 @@ Start with the [documentation index](docs/README.md) and [repository layout guid
 | `tests/` | Unit/regression tests and small synthetic fixtures |
 | `docs/` | Installation, methods, input/output, validation, operations and manuscript documentation |
 | `docs/validation/` | Validation summary document and supporting materials |
-| `docs/manuscript/` | Journal-neutral research-article draft, evidence matrix, software inventory and supplementary-data map |
+| `docs/manuscript/` | Heredity Computer Note draft, user manual, evidence matrix, software inventory and supplementary-data map; prior research draft archived |
 | `dev/` | Pinned development and validation dependencies |
 | `benchmarks/` | Controlled benchmark protocol, generated workloads and replicate records |
 | `docs/diagrams/` | Dataset-preparation and main-workflow diagrams |
