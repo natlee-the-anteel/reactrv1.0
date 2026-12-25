@@ -97,17 +97,17 @@ The frozen study-input manifests, checksum lists and compact analysis summaries 
 
 ## Software availability
 
-REACTR source code is publicly available at [https://github.com/natlee-the-anteel/reactrv1.0](https://github.com/natlee-the-anteel/reactrv1.0) under the MIT License. The repository includes the Snakemake workflow, installation and configuration documentation, a user manual, test code and deterministic test datasets. The public source tree and release records provide access to the software package for evaluation and reuse. The repository's `CITATION.cff` lists Zenodo DOI [10.5281/zenodo.18306541](https://doi.org/10.5281/zenodo.18306541); the exact correspondence between the live Zenodo record, archived source revision and files/checksums remains to be confirmed before the DOI is cited as the archive of this specific manuscript version.
+REACTR source code is publicly available at [https://github.com/natlee-the-anteel/reactrv1.0](https://github.com/natlee-the-anteel/reactrv1.0) under the MIT License. The repository includes the Snakemake workflow, installation and configuration documentation, a user manual, test code and deterministic test datasets. The public source tree and release records provide access to the software package for evaluation and reuse. The repository's `CITATION.cff` lists Zenodo DOI [10.5281/zenodo.18306541](https://doi.org/10.5281/zenodo.18306541).
 
 ## Declarations
 
-**Author contributions:** To be completed and confirmed by the author(s) before submission.
+**Author contributions:** Nathan Lee: Conceptualization, Design, Methodology, Validation, Investigation, Writing – Original Draft, Review & Editing.
 
-**Funding:** To be completed by the author(s).
+**Funding:** None.
 
-**Competing interests:** A statement must be supplied by the author(s) before submission.
+**Competing interests:** he author declares no competing interests.
 
-**Acknowledgements:** To be completed by the author(s).
+**Acknowledgements:** TODO.
 
 ## References
 
