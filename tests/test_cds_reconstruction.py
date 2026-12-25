@@ -160,24 +160,27 @@ def test_unknown_gff3_strand_is_strict_by_default_and_audited_when_requested(
 
 
 def test_trans_spliced_rps12_style_mixed_unknown_strand_is_quarantined(tmp_path):
-    # NCBI TAIR10 chloroplast rps12 has one '-' CDS part plus two '?' parts.
-    # Its transcript order/orientation must not be fabricated.
+    # NCBI TAIR10.1 has BAA84409.1 with one '-' and two '?' parts, while the
+    # alternative BAA84432.1 record at the same gene has three consistently '-' parts.
+    # Exclude only the unorientable protein; preserve the reconstructable alternative.
     gff = tmp_path / "trans-spliced-rps12.gff3"
     write_gff(gff, [
-        cds("chrC", 10, 12, "-", 0, "Parent=gene-rps12;protein_id=rps12"),
-        cds("chrC", 20, 22, "?", 0, "Parent=gene-rps12;protein_id=rps12"),
-        cds("chrC", 30, 32, "?", 0, "Parent=gene-rps12;protein_id=rps12"),
-        cds("chrC", 40, 42, "+", 0, "Parent=other;protein_id=good"),
+        cds("chrC", 10, 12, "-", 0, "Parent=gene-rps12;protein_id=BAA84409.1"),
+        cds("chrC", 30, 32, "?", 0, "Parent=gene-rps12;protein_id=BAA84409.1"),
+        cds("chrC", 40, 42, "?", 0, "Parent=gene-rps12;protein_id=BAA84409.1"),
+        cds("chrC", 10, 12, "-", 0, "Parent=gene-rps12;protein_id=BAA84432.1"),
+        cds("chrC", 30, 32, "-", 0, "Parent=gene-rps12;protein_id=BAA84432.1"),
+        cds("chrC", 40, 42, "-", 0, "Parent=gene-rps12;protein_id=BAA84432.1"),
     ])
     conflicts = []
     records = reconstruct_cds_records(
         {"chrC": "A" * 50}, gff, strand_conflicts=conflicts
     )
     assert [(record.identifier, record.sequence) for record in records] == [
-        ("good", "AAA")
+        ("BAA84432.1", "TTTTTTTTT")
     ]
     assert len(conflicts) == 1
-    assert conflicts[0]["identifier"] == "rps12"
+    assert conflicts[0]["identifier"] == "BAA84409.1"
     assert conflicts[0]["strands"] == ["-", "?"]
     assert conflicts[0]["unsupported_strands"] == ["?"]
     assert [feature["line_number"] for feature in conflicts[0]["features"]] == [2, 3, 4]
