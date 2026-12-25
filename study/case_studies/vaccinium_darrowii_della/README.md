@@ -55,3 +55,10 @@ The dedicated workflow is `.github/workflows/della-assembly-preflight.yml`. It i
 A **PASS** requires both accessions to provide genome FASTA, protein FASTA and GFF3. A BLOCKED result means the full run must not start against an incomplete NCBI bundle. In that case, a separately sourced annotation/proteome bundle needs a primary-provider URL, release/version, checksum, coordinate compatibility check and license/attribution record.
 
 After a PASS, use the existing **Test Linux Full Pipeline** workflow (manual dispatch only) to execute the configured workflow. It uploads the `output/` tree for limited retention. Preserve a separate checksum manifest for the relevant `data/` inputs, provenance records and complete output package before treating the run as a durable publication archive.
+
+
+## Verified NCBI preflight result
+
+The first preflight completed with **PASS** on 2026-12-25. The versioned report is in [`preflight/README.md`](preflight/README.md). Run [#51842720447](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51842720447) used NCBI Datasets CLI 18.44.1. The Arabidopsis package (`GCA_000001735.2`) was 67,540,449 bytes with SHA-256 `bdffd3dae64eef4e713a29e35c9fb8f80341c12e73f0075e3823ab4627c5e804`; the *V. darrowii* package (`GCA_020921065.1`) was 197,625,390 bytes with SHA-256 `b7f33c34fbeb33c2d4542b4f358906b8bf0bef3937c480c24d8a53e90c73c11e`. Genome FASTA, protein FASTA and GFF3 were present in both packages.
+
+**Biological identity caveat:** the selected NCBI *V. darrowii* assembly is an F1 hybrid (NJ 8807/NJ 8810), annotated by Hulse-KempLab (annotation release 2021-11-22). The 2024 paper's experimental material was cultivar ‘O’Neal’, while its reported VdDELLA gene IDs are Phytozome-style identifiers. The case study will therefore compare the three published reference proteins to the NCBI bundle by sequence and coordinates, recording exact, unique, partial, multiple and no-hit outcomes. The same-species label is not treated as proof of identical genotype or annotation.
