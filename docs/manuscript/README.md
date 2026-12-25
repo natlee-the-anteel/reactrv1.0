@@ -1,6 +1,6 @@
 # REACTR Heredity Computer Note and evidence package
 
-The active manuscript, \`manuscript.md\`, is framed as a **Computer Note for *Heredity***. It describes REACTR as a software package for comparative gene-family characterization, explains its design and use, identifies inputs and outputs, and demonstrates the workflow on a pinned Arabidopsis–rice case study.
+The active manuscript, `manuscript.md`, is framed as a **Computer Note for *Heredity***. It describes REACTR as a software package for comparative gene-family characterization, explains its design and use, identifies inputs and outputs, and demonstrates the workflow on a pinned Arabidopsis–rice case study.
 
 ## Submission package
 
