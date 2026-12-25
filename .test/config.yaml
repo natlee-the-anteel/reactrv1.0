@@ -14,7 +14,8 @@ phylogeny:
   outgroup: ""
 
 allow_taxon_discovery: false  # set true only for exploratory runs without an explicit accession
-database_versions: {}  # e.g. { pfam: '39.0' }
+database_versions:
+  pfam: '39.0'
 
 # MULTI-QUERY SUPPORT
 # Define multiple queries as a dictionary. Each query has a name and sequence content.
