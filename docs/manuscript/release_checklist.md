@@ -32,13 +32,20 @@ A checked item means the stated evidence or operation exists for the named sourc
 
 **Important revision boundary:** the digest and SBOMs above identify the pre-Computer-Note main commit only. They must not be cited as the final software package once this Computer Note PR merges. Trigger and archive new fast validation, OCI digest smoke test, SPDX and CycloneDX SBOMs for the exact post-merge main commit.
 
+## Verified version and archive inventory
+
+- [x] Inspect current GitHub tags/releases: the published semantic version is `v1.0.0` (tag commit `c3488876f21627c69ed835a97d08080d1099fafb`, 2026-01-19); it has no manually attached assets and predates `CITATION.cff`. The current source has moved to main commit `713dcd6d5b19afcba165cce6740f6b1554201630` after PR #131.
+- [x] Create a release provenance ledger that separates workflow source revisions, full-study/evaluation/benchmark data releases, OCI images and semantic software tags.
+- [x] Reconcile the benchmark release asset checksum: the Release asset SHA-256 is `d5d38e37c8b3304cecae1dde22eecb1407a51048a6aa778534ede7444c1ccd4a`; `fb7f46...` is the large-replicate-3 Actions artifact ZIP checksum, not the combined Release asset checksum.
+- [x] Point the supplementary-materials map at the later OrthoDB evaluation release attempt `51473356590`, preserving the earlier attempts as historical archives.
+
 ## Remaining before public software release
 
 - [ ] Complete component-level license and attribution review for the actual enabled tools, optional tools, external databases/assets, and resolved/transitive dependencies. The SPDX inventory records `licenseConcluded: NOASSERTION` for 273/283 package records; SBOM generation is not license clearance.
 - [ ] Reconcile both DOI identifiers seen in repository history (`10.5281/zenodo.18306541` in current `CITATION.cff`; `10.5281/zenodo.21432121` in an older README snapshot). Inspect live Zenodo record metadata, DOI type (concept/version), archived source revision, files, checksums and license. Do not assume either ID is the correct version DOI until verified.
 - [ ] Generate the final revision's immutable OCI digest and fresh SBOMs after the final manuscript/evidence changes merge.
 - [ ] Reconcile the final Git commit, DOI/Zenodo record, release archive, image digest, license notices and citation metadata.
-- [ ] Tag and publish a semantic software release only after the above items are reconciled.
+- [ ] Choose the next semantic version (the existing `v1.0.0` tag must not be moved or overwritten) and publish a new software release only after the above items are reconciled.
 - [ ] Prune confirmed stale branches after merge and CI review. Do not delete historical study/evaluation tags or releases that preserve provenance. The connected GitHub interface does not currently expose branch/tag/package deletion actions.
 
 ## Additional scientific evaluation still required
