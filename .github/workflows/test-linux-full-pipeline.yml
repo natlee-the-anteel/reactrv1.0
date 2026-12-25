@@ -60,11 +60,13 @@ jobs:
             case-study-provenance/config \
             case-study-provenance/.test \
             case-study-provenance/workflow/envs \
-            case-study-provenance/study/case_studies/vaccinium_darrowii_della
+            case-study-provenance/study/case_studies/vaccinium_darrowii_della \
+            case-study-provenance/scripts
           printf '%s\n' "$(git rev-parse HEAD)" > case-study-provenance/source-commit.txt
           printf '%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > case-study-provenance/run-started-utc.txt
           sha256sum config.yaml config/config.yaml .test/config.yaml workflow/envs/controller.yaml \
             study/case_studies/vaccinium_darrowii_della/README.md \
+            scripts/cds_reconstruction.py scripts/della_sequence_crosswalk.py \
             > case-study-provenance/source-checksums.sha256
           cp config.yaml case-study-provenance/config.yaml
           cp config/config.yaml case-study-provenance/config/config.yaml
@@ -72,6 +74,8 @@ jobs:
           cp workflow/envs/controller.yaml case-study-provenance/workflow/envs/controller.yaml
           cp study/case_studies/vaccinium_darrowii_della/README.md \
             case-study-provenance/study/case_studies/vaccinium_darrowii_della/README.md
+          cp scripts/cds_reconstruction.py scripts/della_sequence_crosswalk.py \
+            case-study-provenance/scripts/
           echo "Preflight workflow run: ${{ inputs.preflight_run_id || 'manual-dispatch' }}" \
             > case-study-provenance/preflight-run.txt
           df -h
@@ -106,6 +110,52 @@ jobs:
           conda activate reactr
           export PATH="$GITHUB_WORKSPACE/bin:$GITHUB_WORKSPACE/preset:$PATH"
           snakemake -s scripts/LoadDatasets.smk --use-conda --conda-frontend mamba --cores 4
+
+      - name: Crosswalk published DELLA proteins to target NCBI gene models
+        if: always()
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          output_dir="output/DELLA/study_reference_crosswalk"
+          workbook="case-study-provenance/preflight/literature/12864_2024_10721_MOESM1_ESM.xlsx"
+          proteome="data/proteome/target/proteins.faa"
+          annotation="data/genome/target/annotation.gff3"
+          mkdir -p "$output_dir"
+
+          conda_base="${CONDA_BASE:-}"
+          if [[ -z "$conda_base" || ! -f "$conda_base/etc/profile.d/conda.sh" ]]; then
+            echo "CROSSWALK_STATUS=SKIPPED: controller environment unavailable." > "$output_dir/execution_status.txt"
+            exit 0
+          fi
+          if [[ ! -s "$workbook" ]]; then
+            echo "CROSSWALK_STATUS=SKIPPED: published Table S1 workbook unavailable in preflight evidence." > "$output_dir/execution_status.txt"
+            exit 0
+          fi
+          if [[ ! -s "$proteome" || ! -s "$annotation" ]]; then
+            echo "CROSSWALK_STATUS=SKIPPED: target proteome or GFF3 unavailable after dataset loading." > "$output_dir/execution_status.txt"
+            exit 0
+          fi
+
+          source "$conda_base/etc/profile.d/conda.sh"
+          conda activate reactr
+          set +e
+          python scripts/della_sequence_crosswalk.py \
+            --workbook "$workbook" \
+            --proteome "$proteome" \
+            --gff3 "$annotation" \
+            --target-assembly GCA_020921065.1 \
+            --target-taxid 229202 \
+            --annotation-provider Hulse-KempLab \
+            --annotation-release 2021-11-22 \
+            --expected-workbook-md5 d1d59ab93b7b574dab328d89912562a0 \
+            --output-dir "$output_dir"
+          crosswalk_exit_code=$?
+          set -e
+          printf 'CROSSWALK_SCRIPT_EXIT_CODE=%s\n' "$crosswalk_exit_code" > "$output_dir/execution_status.txt"
+          if [[ "$crosswalk_exit_code" -ne 0 ]]; then
+            echo "Crosswalk execution failed; see the workflow log. This diagnostic step does not block the main pipeline." \
+              >> "$output_dir/execution_status.txt"
+          fi
 
       - name: Run MainPipeline.smk (pass 1 — execute requested DAG)
         run: |
