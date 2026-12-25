@@ -31,9 +31,9 @@ Use this index to find the user guide and technical references.
 - [Benchmark methodology and results](benchmarks.md) — frozen 1/5/20-family design, measured medians/ranges, runner caveats and reproduction.
 - [Batch manifests](batch_manifests.md) — multi-species and comparison manifest behavior.
 
-## Research manuscript and publication evidence
+## Heredity Computer Note and publication evidence
 
-- [Research article and evidence package](manuscript/README.md) — journal-neutral manuscript, evidence status, claim matrix, software inventory, supplementary data and release checklist.
+- [Heredity Computer Note and evidence package](manuscript/README.md) — Computer Note manuscript, standalone user manual, author-input checklist, evidence matrix, software inventory, supplementary data and release gates.
 - [Third-party notices](../THIRD_PARTY_NOTICES.md) and [detailed license review](optional_tools_and_licenses.md) — preliminary upstream terms and outstanding release audit.
 
 ## Development and release
