@@ -1,44 +1,59 @@
-# Research article and software release checklist
+# Heredity Computer Note and software-release checklist
 
-A checked item indicates that evidence exists or a project decision has been recorded. It does not imply independent or biological validation.
+A checked item means the stated evidence or operation exists for the named source revision. It does not imply independent biological validation, legal clearance, author approval, or journal acceptance.
 
-## Completed study evidence
+## Completed scientific and software evidence
 
-- [x] Freeze and checksum the two NCBI assemblies (Arabidopsis base GCF_000001735.4; rice target GCF_001433935.1).
+- [x] Freeze and checksum the Arabidopsis base/reference assembly (GCF_000001735.4) and rice target assembly (GCF_001433935.1).
 - [x] Complete the pinned two-species study run (#51241420309; 2,456/2,456 Snakemake steps).
-- [x] Freeze the OrthoDB v11 pilot subset and preserve compact mapping/reference/query outputs, provenance and source hashes.
-- [x] Complete OrthoDB pilot concordance evaluation with denominators, exclusions and mapping exceptions.
-- [x] Complete CDS reconstruction, exact NCBI crosswalk and same-assembly comparison for both species; preserve mismatches and exceptions.
-- [x] Complete corrected target-side gene-model QC; describe flags as heuristic diagnostics only.
-- [x] Complete nine controlled 1/5/20-family benchmark replicates (three per workload; four cores); preserve raw records, logs, environment/cache metadata and generated summaries/plots in release `reactr-benchmarks-51492873066-1`.
-- [x] Add the journal-neutral research-article draft, evidence status, claim/evidence matrix, software inventory and supplementary-data map.
-- [x] Record the maintainer's decision not to commission an independent review. No independent audit/report exists; this is a limitation, not a completed review.
-- [x] Retain DOI `10.5281/zenodo.18306541` in `CITATION.cff`; the maintainer confirms the DOI resolver works.
+- [x] Freeze and evaluate the OrthoDB v11 pilot, retaining the 20/26 inspected-group denominator, exclusions, mappings and exceptions.
+- [x] Complete CDS reconstruction and exact NCBI crosswalk/comparison for both species, retaining mismatch and crosswalk exceptions.
+- [x] Complete corrected target-side gene-model QC; describe flags as heuristic diagnostics.
+- [x] Complete nine controlled 1/5/20-family benchmark replicates (three per workload; four cores); preserve raw records, logs, environment/cache metadata, summaries and plots.
+- [x] Verify all 61 frozen OrthoDB raw API payloads against the provenance manifest and publish the permanent checksummed release \`reactr-orthodb-v11-raw-51658154662-1\` (archive SHA-256 \`1cf7635a889aef11d6e890183a958921fbf7032267d6a8f1424082e78abc17cd\`).
+- [x] Reconcile manuscript quantitative claims against the committed OrthoDB, CDS and benchmark source summaries and the generated source-linked evidence inventory.
+- [x] Preserve the prior journal-neutral research-article draft separately; reframe the active manuscript as a Computer Note.
+- [x] Add a standalone user manual and maintain deterministic test data/fixtures in the public source repository.
+- [x] Record the maintainer's decision not to commission an independent audit. No independent audit/report exists; this remains an explicit limitation.
+
+## Current-main build evidence (base revision before the Computer Note PR)
+
+**Source commit:** \`b2146a3f294e603ed59ca55b7d66eecb26dc31ff\`
+
+- [x] Fast validation succeeded on this exact main commit: [workflow run #51665357631](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51665357631).
+- [x] Container build and digest smoke test succeeded on this exact main commit: [workflow run #51665357617](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51665357617).
+- [x] Immutable Linux/amd64 OCI image recorded: \`ghcr.io/natlee-the-anteel/reactrv1.0@sha256:1f614ca9ae9d7f4b1c127d11985ed7144b87103a1101c6374a8b84a82d7fb6d6\`.
+- [x] Digest-manifest artifact captured (Actions artifact 17801332292; ZIP SHA-256 \`1be57f234f42f91b7d552c9b5bb3d15501751229a884749458532e423a064d1b\`).
+- [x] SPDX SBOM captured (artifact 17800519820; ZIP SHA-256 \`26b3fcdfd142d4a4ab81520323d6a656aff1d8158250c3213407e9eeb030e52b\`; 283 package records).
+- [x] CycloneDX SBOM captured (artifact 17800503292; ZIP SHA-256 \`825c3cf81958247cc19e480d29be06f7f6481c96e07a3d4f5b72779daef0a934\`; 3,141 components).
+
+**Important revision boundary:** the digest and SBOMs above identify the pre-Computer-Note main commit only. They must not be cited as the final software package once this Computer Note PR merges. Trigger and archive new fast validation, OCI digest smoke test, SPDX and CycloneDX SBOMs for the exact post-merge main commit.
 
 ## Remaining before public software release
 
-- [x] Verify all 61 frozen OrthoDB payloads against the provenance manifest and publish the permanent checksummed Release `reactr-orthodb-v11-raw-51658154662-1` (archive SHA-256 `1cf7635a889aef11d6e890183a958921fbf7032267d6a8f1424082e78abc17cd`).
-- [ ] Build and smoke-test OCI/Apptainer images for the exact release commit; record immutable image digest(s).
-- [ ] Inspect the live Zenodo record metadata and archive contents; identify whether the DOI is concept/version-specific and verify source revision, files, checksums and license before claiming it archives this exact release.
-- [x] Explicitly qualify the NCBI Datasets CLI provenance discrepancy: the original full-study run manifest reports 18.30.1; the dataset specification and later reference downloader report 18.44.1. The manuscript/software inventory preserve all three records and do not claim a single version for all stages.
-- [x] Explicitly qualify the MEME Suite version: 5.5.9 is declared in the annotation environment, but the historical full-study executable version was not captured; it is not presented as an observed runtime version.
-- [ ] Complete component-level license/attribution review for the exact enabled tools and datasets.
-- [x] Build the source-linked manuscript evidence inventory and reconcile manuscript claims/tables against committed OrthoDB, CDS and benchmark summaries. PR #127 re-hashed all nine original benchmark artifact ZIPs and embedded `benchmark-record.json` files (18/18 SHA-256 checks matched); the merged-commit quick-validation artifact was independently downloaded and checked (10/10 PASS, 0 FAIL/WARN/SKIP; artifact ZIP and embedded report hashes are recorded in `docs/manuscript/generated/`). The inventory preserves the separate source revision/artifact provenance for each evidence class rather than implying every analysis ran on the manuscript/release commit.
-- [ ] Tag and publish the semantic software release only after source revision, image digest, archive/DOI mapping, license notices and reproducibility instructions are reconciled.
+- [ ] Complete component-level license and attribution review for the actual enabled tools, optional tools, external databases/assets, and resolved/transitive dependencies. The SPDX inventory records \`licenseConcluded: NOASSERTION\` for 273/283 package records; SBOM generation is not license clearance.
+- [ ] Inspect the live Zenodo record: confirm DOI type (concept/version), metadata, archived source revision, files, checksums and license. The resolver is reported to work, but source-archive correspondence has not yet been verified.
+- [ ] Generate the final revision's immutable OCI digest and fresh SBOMs after the Computer Note merge.
+- [ ] Reconcile the final Git commit, DOI/Zenodo record, release archive, image digest, license notices and citation metadata.
+- [ ] Tag and publish a semantic software release only after the above items are reconciled.
+- [ ] Prune confirmed stale branches after merge and CI review. Do not delete historical study/evaluation tags or releases that preserve provenance. The connected GitHub interface does not currently expose branch/tag/package deletion actions.
 
 ## Remaining before journal submission
 
-- [ ] Author revision and approval of the draft, numerical claims, references, figures and tables.
-- [ ] Complete funding, author contributions, competing interests, acknowledgements and other journal-required declarations.
-- [ ] Select a target journal and verify its current scope, article type, length, formatting, figure, supplementary-data, reference and AI-disclosure requirements.
-- [ ] Reformat the journal-neutral draft and export figures to accepted submission formats.
-- [ ] Verify that manuscript, software citation, repository README, DOI metadata and release notes agree.
+- [ ] Author revision and approval of every technical description, result, citation, interpretation and figure/table.
+- [ ] Verify references against primary sources and confirm bibliographic metadata, including the corrected OrthoDB v11 DOI (10.1093/nar/gkac998).
+- [ ] Complete author/title-page information and statements: author order, affiliations, corresponding-author details, contributions, funding, competing interests and acknowledgements.
+- [ ] Confirm the Computer Note's current journal fit and final manuscript length/figure count; current draft abstract is 195 words and the body is below the 7,000-word limit.
+- [ ] Export a submission copy to Word or LaTeX in a recognized double-spaced format with line numbers and a separate abstract page.
+- [ ] Prepare files consistent with *Heredity*'s default double-anonymized peer review; resolve the conflict between anonymization and the author-identifying public software repository URL or arrange a reviewer-access route.
+- [ ] Confirm the AI-use statement is accurate and retained in the Methods or a suitable alternative section as required by the current author instructions.
+- [ ] Submit the source package, manual and test dataset with a stable public/reviewer-accessible release.
 
 ## Scientific wording guardrails
 
 - Software tests and successful workflow completion establish tested execution behavior, not biological correctness.
 - Same-assembly NCBI comparison establishes reconstruction consistency for the specified assemblies, not independent experimental validation.
-- OrthoDB results are concordance with a small lexicographic pilot subset, not biological ground truth.
-- Benchmark values are descriptive on heterogeneous GitHub-hosted runner hardware; they are not a hardware-controlled or universal scaling law.
-- The project proceeded without an independent audit by maintainer decision; do not imply independent review.
+- OrthoDB results are concordance with a small lexicographic pilot subset, not biological ground truth or an unbiased accuracy estimate.
+- Benchmark values are descriptive on heterogeneous GitHub-hosted runner hardware; they are not hardware-controlled or universal scaling estimates.
+- The project proceeded without an independent audit by maintainer decision; do not imply independent review or third-party reproduction.
 - No wet-lab or experimental functional validation is claimed.
