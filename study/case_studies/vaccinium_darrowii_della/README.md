@@ -18,6 +18,21 @@ Reference:
 | Base / query | *Arabidopsis thaliana* | 3702 | GCA_000001735.2 | TAIR10 GenBank assembly; explicitly pinned in both config.yaml copies. |
 | Target | *Vaccinium darrowii* | 229202 | GCA_020921065.1 | USDA_Vadar_1.0_pri, primary assembly; explicitly pinned in both config.yaml copies. |
 
+## Arabidopsis query reference mapping
+
+The five query proteins embedded in `config.yaml` are the same Arabidopsis DELLA family members cited by Zhou et al. (2024). Their UniProt FASTA accessions are mapped below to the TAIR gene identifiers listed in that article's Data availability statement.
+
+| Config FASTA header | DELLA name | TAIR locus | Role in published comparison |
+| --- | --- | --- | --- |
+| `Q9LQT8.1` | AtGAI | `At1g14920` | Arabidopsis query |
+| `Q9SLH3.1` | AtRGA | `At2g01570` | Arabidopsis query |
+| `Q9C8Y3.1` | AtRGL1 | `At1g66350` | Arabidopsis query |
+| `Q8GXW1.2` | AtRGL2 | `At3g03450` | Arabidopsis query |
+| `Q9LF53.1` | AtRGL3 | `At5g17490` | Arabidopsis query |
+
+These mappings document query identity; they do not establish one-to-one orthology with a particular Vaccinium candidate. Candidate-level conclusions require the target BLAST, domain and sequence-crosswalk evidence described below.
+
+
 The target taxon identifier in the existing configuration was 2229202, which does not match the taxonomy ID reported for *V. darrowii*. It has been corrected to 229202 in both config.yaml and config/config.yaml. Assembly accessions take precedence in the download rule, but the taxon field is still written to the per-assembly provenance record and must be accurate.
 
 **Assembly/annotation crosswalk:** the 2021 *V. darrowii* reference-genome paper describes clone NJ8810/NJ8807, and the preflighted GenBank accession GCA_020921065.1 is the corresponding `USDA_Vadar_1.0_pri` primary assembly. The 2024 DELLA article uses Phytozome-style gene IDs (Vadar_g...). Even if the genome assembly is the same, the annotation release, transcript models and sequence exports may differ. The selected NCBI package reports Hulse-KempLab annotation release 2021-11-22. Do not assume a Vadar_g... identifier occurs verbatim in the GenBank GFF3; map each published sequence to the current protein/CDS and gene/transcript models, and retain exact, unique, partial, multiple and no-hit outcomes.
@@ -71,7 +86,7 @@ The dedicated workflow is `.github/workflows/della-assembly-preflight.yml`. It c
 
 A **PASS** requires both accessions to provide genome FASTA, protein FASTA and GFF3. A BLOCKED result means the full run must not start against an incomplete NCBI bundle. In that case, a separately sourced annotation/proteome bundle needs a primary-provider URL, release/version, checksum, coordinate compatibility check and license/attribution record.
 
-After a PASS, use the existing **Test Linux Full Pipeline** workflow (manual dispatch only) to execute the configured workflow. It uploads the `output/` tree for limited retention. Preserve a separate checksum manifest for the relevant `data/` inputs, provenance records and complete output package before treating the run as a durable publication archive.
+After a PASS on `main`, the assembly-preflight workflow automatically calls the reusable **Test Linux Full Pipeline** workflow from the same commit. The full-pipeline workflow also supports `workflow_dispatch` for controlled reruns; manual dispatch is not the only route for the initial case-study run. Its Actions artifact retains `output/`, selected primary genome/proteome/annotation/CDS files, provenance manifests and logs for 90 days. This is temporary run evidence, not a durable publication archive; preserve a checksum-verified copy of the complete result package and its metadata before the Actions artifact expires.
 
 
 ## Verified NCBI preflight result
