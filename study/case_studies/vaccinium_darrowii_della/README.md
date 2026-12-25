@@ -46,3 +46,12 @@ The table values are transcribed from the published Table 1. The article's adjac
 The first operational gate is to verify that NCBI Datasets can supply genome, protein FASTA and GFF3 for both pinned GenBank accessions. NCBI notes that GenBank (GCA) assemblies can lack annotation, unlike RefSeq (GCF) assemblies; the availability of all requested files cannot be inferred from the accession alone. If the target NCBI bundle lacks protein or GFF3, stop rather than silently substituting an untracked Genome Warehouse/Phytozome file. A separately sourced annotation can be supported only after its provider, release, checksum, genome coordinate compatibility and license/attribution are explicitly frozen.
 
 The three published DELLA loci are a curated, published family-membership reference, but they are not a complete benchmark of all REACTR use cases. Family-level sensitivity/precision, a larger random OrthoDB sample, and the independent orthology comparison remain separate acceptance items tracked in Issue #132.
+
+
+## Running the preflight
+
+The dedicated workflow is `.github/workflows/della-assembly-preflight.yml`. It is an availability and metadata check, not a whole REACTR analysis. After the workflow file has landed on the default branch, use **Actions → DELLA case-study assembly preflight → Run workflow**. Select the branch containing the corrected DELLA configuration. It uses NCBI Datasets CLI 18.44.1 and requests the exact pinned accessions. The evidence artifact retains package SHA-256 values, byte counts, file-type presence checks, package catalogs and assembly reports; the large downloaded ZIP bundles are removed before upload.
+
+A **PASS** requires both accessions to provide genome FASTA, protein FASTA and GFF3. A BLOCKED result means the full run must not start against an incomplete NCBI bundle. In that case, a separately sourced annotation/proteome bundle needs a primary-provider URL, release/version, checksum, coordinate compatibility check and license/attribution record.
+
+After a PASS, use the existing **Test Linux Full Pipeline** workflow (manual dispatch only) to execute the configured workflow. It uploads the `output/` tree for limited retention. Preserve a separate checksum manifest for the relevant `data/` inputs, provenance records and complete output package before treating the run as a durable publication archive.
