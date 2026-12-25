@@ -19,7 +19,7 @@ A checked item means the stated evidence or operation exists for the named sourc
 - [x] Add a standalone user manual and maintain deterministic test data/fixtures in the public source repository.
 - [x] Record the maintainer's decision not to commission an independent audit. No independent audit/report exists; this remains an explicit limitation.
 
-## Current-main build evidence (base revision before the Computer Note PR)
+## Previous verified container build (historical pre-Computer-Note revision)
 
 **Source commit:** `b2146a3f294e603ed59ca55b7d66eecb26dc31ff`
 
@@ -36,7 +36,7 @@ A checked item means the stated evidence or operation exists for the named sourc
 
 - [ ] Complete component-level license and attribution review for the actual enabled tools, optional tools, external databases/assets, and resolved/transitive dependencies. The SPDX inventory records `licenseConcluded: NOASSERTION` for 273/283 package records; SBOM generation is not license clearance.
 - [ ] Reconcile both DOI identifiers seen in repository history (`10.5281/zenodo.18306541` in current `CITATION.cff`; `10.5281/zenodo.21432121` in an older README snapshot). Inspect live Zenodo record metadata, DOI type (concept/version), archived source revision, files, checksums and license. Do not assume either ID is the correct version DOI until verified.
-- [ ] Generate the final revision's immutable OCI digest and fresh SBOMs after the Computer Note merge.
+- [ ] Generate the final revision's immutable OCI digest and fresh SBOMs after the final manuscript/evidence changes merge.
 - [ ] Reconcile the final Git commit, DOI/Zenodo record, release archive, image digest, license notices and citation metadata.
 - [ ] Tag and publish a semantic software release only after the above items are reconciled.
 - [ ] Prune confirmed stale branches after merge and CI review. Do not delete historical study/evaluation tags or releases that preserve provenance. The connected GitHub interface does not currently expose branch/tag/package deletion actions.
