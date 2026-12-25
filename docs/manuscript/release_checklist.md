@@ -30,7 +30,22 @@ A checked item means the stated evidence or operation exists for the named sourc
 - [x] SPDX SBOM captured (artifact 17800519820; ZIP SHA-256 `26b3fcdfd142d4a4ab81520323d6a656aff1d8158250c3213407e9eeb030e52b`; 283 package records).
 - [x] CycloneDX SBOM captured (artifact 17800503292; ZIP SHA-256 `825c3cf81958247cc19e480d29be06f7f6481c96e07a3d4f5b72779daef0a934`; 3,141 components).
 
-**Important revision boundary:** the digest and SBOMs above identify the pre-Computer-Note main commit only. They must not be cited as the final software package once this Computer Note PR merges. Trigger and archive new fast validation, OCI digest smoke test, SPDX and CycloneDX SBOMs for the exact post-merge main commit.
+**Revision boundary:** the digest and SBOMs above identify the earlier pre-Computer-Note main commit only. They are historical evidence and must not be cited as evidence for the current release.
+
+## Verified post-PR #131 container build
+
+**Source commit:** `713dcd6d5b19afcba165cce6740f6b1554201630`
+
+- [x] Fast validation passed: [workflow run #51840633814](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51840633814).
+- [x] Container build and immutable digest smoke test passed: [workflow run #51840633775](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51840633775).
+- [x] Immutable Linux/amd64 image: `ghcr.io/natlee-the-anteel/reactrv1.0@sha256:135852e1e8d3d5752e19fdd7633bc92f6d817464a978780abf0f844c44b5c04f`.
+- [x] Digest manifest Actions artifact #17870276887; ZIP SHA-256 `12bace08e1f45e1d2ce4e64e219abc213d0e20b69542b816e2292b0269ae2acb`.
+- [x] SPDX artifact #17869852737; ZIP SHA-256 `b661b92b8e0949abcecdc0bc8624a5f5fe80af3d864f376b14684de457458fce`; 283 package records, 273 `licenseConcluded: NOASSERTION`.
+- [x] CycloneDX artifact #17868954904; ZIP SHA-256 `8dbf56e512368a5a6b1225fadd543988c2ae844403b3ee130792352ca8b81050`; 3,141 components.
+- [ ] Preserve the digest manifest and SBOM artifacts in a durable release/archive before Actions artifact retention expires (2027-03-25).
+- [ ] Repeat build and SBOM generation after the remaining biological case-study and provenance documentation PRs are merged, then bind that final digest to the new semantic software release.
+
+**Important revision boundary:** this successful build is for the PR #131 merge commit only. It is not the image for subsequent PR #133 or #134, and it is not yet a final semantic software release. SBOMs are inventories, not license clearance.
 
 ## Verified version and archive inventory
 
