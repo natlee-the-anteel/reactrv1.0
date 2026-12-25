@@ -12,6 +12,9 @@ A checked item means the stated evidence or operation exists for the named sourc
 - [x] Complete nine controlled 1/5/20-family benchmark replicates (three per workload; four cores); preserve raw records, logs, environment/cache metadata, summaries and plots.
 - [x] Verify all 61 frozen OrthoDB raw API payloads against the provenance manifest and publish the permanent checksummed release `reactr-orthodb-v11-raw-51658154662-1` (archive SHA-256 `1cf7635a889aef11d6e890183a958921fbf7032267d6a8f1424082e78abc17cd`).
 - [x] Reconcile manuscript quantitative claims against the committed OrthoDB, CDS and benchmark source summaries and the generated source-linked evidence inventory.
+- [x] Add a feature-level novelty comparison covering PlantTribes2, PangenePro, PhytoFam and GWIscan; avoid claiming first or best gene-family pipeline.
+- [x] Review the 32 OrthoDB-discordant protein accessions against archived BLAST HSPs and rice annotations; add accession- and gene-level summaries with explicit provisional categories.
+- [x] Report both prediction-to-reference and reference-to-prediction CDS denominators, including the nine unmatched NCBI reference records.
 - [x] Preserve the prior journal-neutral research-article draft separately; reframe the active manuscript as a Computer Note.
 - [x] Add a standalone user manual and maintain deterministic test data/fixtures in the public source repository.
 - [x] Record the maintainer's decision not to commission an independent audit. No independent audit/report exists; this remains an explicit limitation.
@@ -37,6 +40,13 @@ A checked item means the stated evidence or operation exists for the named sourc
 - [ ] Reconcile the final Git commit, DOI/Zenodo record, release archive, image digest, license notices and citation metadata.
 - [ ] Tag and publish a semantic software release only after the above items are reconciled.
 - [ ] Prune confirmed stale branches after merge and CI review. Do not delete historical study/evaluation tags or releases that preserve provenance. The connected GitHub interface does not currently expose branch/tag/package deletion actions.
+
+## Additional scientific evaluation still required
+
+- [ ] Complete one curated, literature-backed gene-family case study through executed REACTR MSA, phylogeny, MCScanX synteny/duplication and gene-structure outputs, then compare membership and topology/context with published sources.
+- [ ] Run a larger, randomly sampled OrthoDB group evaluation with a recorded seed and a separate comparator (for example OrthoFinder, or a prespecified BLASTP baseline distinct from the current target-BLASTP-only screen).
+- [ ] If claiming advantage over named software, perform a head-to-head run of REACTR and available comparators on a common pinned dataset and harmonized resource limits. The current manuscript comparison is a literature/documentation feature matrix, not a performance benchmark.
+- [ ] Validate promoter, primer, CRISPR and synteny outputs against suitable independent or published expectations, or narrow those module claims further.
 
 ## Remaining before journal submission
 
