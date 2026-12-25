@@ -1,0 +1,140 @@
+name: DELLA case-study assembly preflight
+
+on:
+  push:
+    branches:
+      - study/della-vaccinium-darrowii-20261225
+    paths:
+      - .github/workflows/della-assembly-preflight.yml
+      - config.yaml
+      - config/config.yaml
+      - study/case_studies/vaccinium_darrowii_della/README.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assembly-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the pinned case-study branch
+        uses: actions/checkout@v4
+
+      - name: Install pinned NCBI Datasets CLI
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-name: datasets-preflight
+          cache-environment: true
+          create-args: >-
+            -c conda-forge
+            -c bioconda
+            ncbi-datasets-cli=18.44.1
+
+      - name: Download and inspect each frozen assembly package
+        shell: bash -l {0}
+        run: |
+          set -uo pipefail
+          mkdir -p preflight/packages
+          {
+            echo "NCBI Datasets CLI:"
+            datasets version || true
+            echo
+            echo "Source commit: $GITHUB_SHA"
+            echo "Run URL: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } | tee preflight/runtime.txt
+
+          download_one() {
+            local label="$1"
+            local accession="$2"
+            local archive="preflight/packages/${label}.zip"
+            echo "### ${label}: ${accession}" | tee -a preflight/commands.log
+            if datasets download genome accession "$accession" \
+                --include genome,protein,gff3 --no-progressbar \
+                --filename "$archive" >>preflight/commands.log 2>&1; then
+              echo "DOWNLOAD_STATUS=success" >> preflight/commands.log
+            else
+              echo "DOWNLOAD_STATUS=failed" >> preflight/commands.log
+              rm -f "$archive"
+            fi
+          }
+
+          download_one arabidopsis GCA_000001735.2
+          download_one vaccinium_darrowii GCA_020921065.1
+
+          python - <<'PY'
+          import hashlib
+          import json
+          import zipfile
+          from pathlib import Path
+
+          root = Path("preflight")
+          report = [
+              "# DELLA case-study assembly preflight",
+              "",
+              f"- Source commit: {__import__('os').environ.get('GITHUB_SHA', 'unknown')}",
+              f"- Run: {__import__('os').environ.get('GITHUB_SERVER_URL', '')}/{__import__('os').environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{__import__('os').environ.get('GITHUB_RUN_ID', '')}",
+              "",
+              "This preflight tests NCBI Datasets package availability only. It is not a REACTR analysis run.",
+              "",
+              "| Assembly | Archive downloaded | Genome FASTA | Protein FASTA | GFF3/GFF | Package SHA-256 |",
+              "|---|---:|---:|---:|---:|---|",
+          ]
+          overall = True
+          for label, accession in [
+              ("Arabidopsis", "GCA_000001735.2"),
+              ("Vaccinium darrowii", "GCA_020921065.1"),
+          ]:
+              archive = root / "packages" / f"{'arabidopsis' if label == 'Arabidopsis' else 'vaccinium_darrowii'}.zip"
+              found = {"genome": False, "protein": False, "gff": False}
+              sha = "not downloaded"
+              catalogs = []
+              reports = []
+              if archive.is_file():
+                  blob = archive.read_bytes()
+                  sha = hashlib.sha256(blob).hexdigest()
+                  with zipfile.ZipFile(archive) as zf:
+                      for name in zf.namelist():
+                          low = name.lower()
+                          if low.endswith((".fna", ".fasta", ".fa")):
+                              found["genome"] = True
+                          if low.endswith((".faa", ".pep")):
+                              found["protein"] = True
+                          if low.endswith((".gff", ".gff3")):
+                              found["gff"] = True
+                          if low.endswith("dataset_catalog.json"):
+                              catalogs.append(zf.read(name).decode("utf-8", "replace"))
+                          if low.endswith("assembly_data_report.jsonl"):
+                              reports.append(zf.read(name).decode("utf-8", "replace"))
+                  (root / f"{'arabidopsis' if label == 'Arabidopsis' else 'vaccinium_darrowii'}_catalog.json.txt").write_text(
+                      "\n".join(catalogs), encoding="utf-8"
+                  )
+                  (root / f"{'arabidopsis' if label == 'Arabidopsis' else 'vaccinium_darrowii'}_assembly_report.jsonl").write_text(
+                      "\n".join(reports), encoding="utf-8"
+                  )
+              ok = archive.is_file() and all(found.values())
+              overall = overall and ok
+              report.append(
+                  f"| {label} ({accession}) | {'yes' if archive.is_file() else 'no'} | "
+                  f"{'yes' if found['genome'] else 'no'} | {'yes' if found['protein'] else 'no'} | "
+                  f"{'yes' if found['gff'] else 'no'} | {sha} |"
+              )
+          report += [
+              "",
+              f"**Overall status: {'PASS' if overall else 'BLOCKED'}.**",
+              "",
+              "A full biological run must not start unless both assemblies provide all three requested data types or a separately sourced, versioned and checksum-verified annotation/proteome plan has been approved and documented.",
+          ]
+          (root / "assembly-preflight.md").write_text("\n".join(report) + "\n", encoding="utf-8")
+          print("\n".join(report))
+          PY
+
+      - name: Upload assembly preflight evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reactr-della-assembly-preflight-${{ github.sha }}
+          path: preflight/
+          if-no-files-found: warn
+          retention-days: 90
