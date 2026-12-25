@@ -150,59 +150,87 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p preflight/literature
-          workbook="preflight/literature/12864_2024_10721_MOESM1_ESM.xlsx"
-          tmp="${workbook}.tmp"
-          pmc_url="https://pmc.ncbi.nlm.nih.gov/articles/instance/11360860/bin/12864_2024_10721_MOESM1_ESM.xlsx"
-          springer_url="https://static-content.springer.com/esm/art%3A10.1186%2Fs12864-024-10721-4/MediaObjects/12864_2024_10721_MOESM1_ESM.xlsx"
+          supplement_name="12864_2024_10721_MOESM1_ESM.xlsx"
+          workbook="preflight/literature/$supplement_name"
+          supplement_zip="preflight/literature/europepmc-supplementary.zip"
+          europepmc_url="https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11360860/supplementaryFiles"
+          pmc_url="https://pmc.ncbi.nlm.nih.gov/articles/instance/11360860/bin/$supplement_name"
+          springer_url="https://static-content.springer.com/esm/art%3A10.1186%2Fs12864-024-10721-4/MediaObjects/$supplement_name"
 
           {
             echo "Article: Zhou H, Wang Y, Wang X, Cheng R, Zhang H, Yang L. BMC Genomics 25, 815 (2024)."
             echo "DOI: https://doi.org/10.1186/s12864-024-10721-4"
             echo "Supplement: Supplementary Material 1; Table S1 protein sequences used for phylogenetic analysis; Table S2 primers."
-            echo "License: article states CC BY-NC-ND 4.0. The retrieved workbook is preserved unmodified with source attribution; do not redistribute adapted versions."
-            echo "Expected PMC URL: $pmc_url"
-            echo "Expected publisher static-content URL: $springer_url"
+            echo "License: article states CC BY-NC-ND 4.0. Original workbook retained unmodified with attribution; do not redistribute adapted versions."
+            echo "Europe PMC supplementaryFiles API: $europepmc_url"
+            echo "Fallback PMC URL: $pmc_url"
+            echo "Fallback Springer static-content URL: $springer_url"
           } > preflight/literature/source.txt
 
-          download_candidate() {
-            local url="$1"
-            local name="$2"
-            rm -f "$tmp"
-            if curl --fail --location --retry 2 --retry-delay 2 \
-                --connect-timeout 20 --max-time 120 \
-                -H "User-Agent: REACTR research workflow (supplementary data retrieval)" \
-                "$url" --output "$tmp"; then
-              if python -c 'import zipfile,sys; sys.exit(0 if zipfile.is_zipfile(sys.argv[1]) else 1)' "$tmp"; then
-                mv "$tmp" "$workbook"
-                echo "SUPPLEMENT_SOURCE=$name" > preflight/literature/status.txt
-                return 0
-              fi
-              echo "Rejected $name response: not a valid XLSX ZIP container." >> preflight/literature/download-attempts.txt
+          extracted=0
+          if curl --fail --location --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 180 \
+              -H "User-Agent: REACTR research workflow; supplementary-file retrieval" \
+              "$europepmc_url" --output "$supplement_zip"; then
+            python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, is_zipfile
+          source = Path("preflight/literature/europepmc-supplementary.zip")
+          destination = Path("preflight/literature/12864_2024_10721_MOESM1_ESM.xlsx")
+          if not is_zipfile(source):
+              raise SystemExit("Europe PMC supplementaryFiles response is not a ZIP archive")
+          with ZipFile(source) as archive:
+              matches = [name for name in archive.namelist() if name.endswith("12864_2024_10721_MOESM1_ESM.xlsx")]
+              if len(matches) != 1:
+                  raise SystemExit(f"Expected one matching supplement, found: {matches}")
+              destination.write_bytes(archive.read(matches[0]))
+              print(f"Extracted {matches[0]} -> {destination}")
+          PY
+            if python -c 'import zipfile,sys; sys.exit(0 if zipfile.is_zipfile(sys.argv[1]) else 1)' "$workbook"; then
+              extracted=1
+              echo "SUPPLEMENT_SOURCE=Europe PMC supplementaryFiles API" > preflight/literature/status.txt
             else
-              echo "Download failed from $name." >> preflight/literature/download-attempts.txt
+              echo "Europe PMC archive did not contain a valid XLSX workbook." >> preflight/literature/download-attempts.txt
+              rm -f "$workbook"
             fi
-            rm -f "$tmp"
-            return 1
-          }
-
-          if ! download_candidate "$springer_url" "Springer static content"; then
-            download_candidate "$pmc_url" "PubMed Central" || true
+          else
+            echo "Europe PMC supplementaryFiles API download failed." >> preflight/literature/download-attempts.txt
           fi
 
-          if [[ ! -s "$workbook" ]]; then
+          if [[ "$extracted" == "0" ]]; then
+            for candidate in "$springer_url" "$pmc_url"; do
+              rm -f "$workbook"
+              if curl --fail --location --retry 2 --retry-delay 2 --connect-timeout 20 --max-time 120 \
+                  -H "User-Agent: REACTR research workflow; supplementary-file retrieval" \
+                  "$candidate" --output "$workbook"; then
+                if python -c 'import zipfile,sys; sys.exit(0 if zipfile.is_zipfile(sys.argv[1]) else 1)' "$workbook"; then
+                  extracted=1
+                  echo "SUPPLEMENT_SOURCE=$candidate" > preflight/literature/status.txt
+                  break
+                fi
+                echo "Rejected $candidate response: not a valid XLSX ZIP container." >> preflight/literature/download-attempts.txt
+              else
+                echo "Download failed from $candidate." >> preflight/literature/download-attempts.txt
+              fi
+            done
+          fi
+
+          if [[ "$extracted" == "0" || ! -s "$workbook" ]]; then
+            rm -f "$workbook"
             echo "SUPPLEMENT_STATUS=unavailable" >> preflight/literature/status.txt
-            echo "No valid XLSX workbook was available from PMC or the publisher endpoint. This does not block NCBI package preflight, but the published protein sequence crosswalk remains pending." | tee preflight/literature/workbook-inspection.txt
+            echo "Supplementary workbook could not be retrieved as an XLSX archive from Europe PMC or publisher endpoints. This does not block NCBI package preflight, but the published protein sequence crosswalk remains pending." | tee preflight/literature/workbook-inspection.txt
             exit 0
           fi
 
           micromamba run -n datasets-preflight python - <<'PY'
           from pathlib import Path
           import hashlib
+          import json
           from openpyxl import load_workbook
 
           path = Path("preflight/literature/12864_2024_10721_MOESM1_ESM.xlsx")
-          if not path.is_file() or not path.read_bytes().startswith(b"PK\\x03\\x04"):
-              raise SystemExit("Supplement response is not a valid XLSX archive")
+          with path.open("rb") as handle:
+              if handle.read(4) != b"PK\\x03\\x04":
+                  raise SystemExit("Supplement response is not a valid XLSX ZIP container")
           digest = hashlib.sha256(path.read_bytes()).hexdigest()
           workbook = load_workbook(path, read_only=True, data_only=True)
           rows_out = [
@@ -216,7 +244,6 @@ jobs:
           sequence_rows = []
           for sheet in workbook.worksheets:
               rows_out.append(f"## Sheet: {sheet.title} ({sheet.max_row} rows x {sheet.max_column} columns)")
-              first_rows = []
               for row_number, row in enumerate(sheet.iter_rows(values_only=True), start=1):
                   values = ["" if value is None else str(value) for value in row]
                   joined = " | ".join(values)
@@ -236,10 +263,12 @@ jobs:
               "\\n".join(rows_out) + "\\n", encoding="utf-8"
           )
           Path("preflight/literature/published-della-rows.json").write_text(
-              __import__("json").dumps(sequence_rows, indent=2) + "\\n", encoding="utf-8"
+              json.dumps(sequence_rows, indent=2) + "\\n", encoding="utf-8"
           )
-          Path("preflight/literature/status.txt").write_text(
-              f"SUPPLEMENT_STATUS=downloaded\\nSHA256={digest}\\nBYTES={path.stat().st_size}\\n",
+          status_path = Path("preflight/literature/status.txt")
+          source_line = status_path.read_text(encoding="utf-8").splitlines()[0]
+          status_path.write_text(
+              source_line + f"\\nSUPPLEMENT_STATUS=downloaded\\nSHA256={digest}\\nBYTES={path.stat().st_size}\\n",
               encoding="utf-8",
           )
           print("\\n".join(rows_out))
