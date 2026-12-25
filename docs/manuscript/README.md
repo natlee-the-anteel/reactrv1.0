@@ -27,6 +27,6 @@ No wet-lab or experimental functional validation is claimed. The project did not
 
 ## Current preparation state
 
-The manuscript has been reframed to the Computer Note format and the software manual is included in the source tree. The current main-branch source commit has a successful fast-validation workflow and a digest-smoke-tested Linux/amd64 OCI image. A fresh image and SBOM capture will be required after the Computer Note pull request is merged, because the existing digest identifies the preceding main commit only.
+The manuscript has been reframed to the Computer Note format and the software manual is included in the source tree. The last fully recorded container/SBOM build is for pre-Computer-Note commit `b2146a3f294e603ed59ca55b7d66eecb26dc31ff`; that digest does not identify the later merged Computer Note, declaration updates or PR #131 evidence revision. A fresh fast-validation run, container digest smoke test and SBOM capture are required for the final release commit.
 
 This is an author-review draft, not a declaration that a journal submission is complete. Author approval, declarations, final reference checking, anonymous-review files, final Word/LaTeX formatting, live DOI metadata verification, and full component/data licensing review remain required.
