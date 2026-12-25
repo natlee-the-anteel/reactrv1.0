@@ -72,8 +72,14 @@ def parse_cds_features(path: str | Path) -> dict[str, list[CDSFeature]]:
                 raise ValueError(f"GFF3 CDS line {line_no}: invalid coordinates") from exc
             if start < 1 or end < start:
                 raise ValueError(f"GFF3 CDS line {line_no}: invalid 1-based interval {start}..{end}")
-            if strand not in {"+", "-"}:
-                raise ValueError(f"GFF3 CDS line {line_no}: strand must be '+' or '-'")
+            # GFF3 permits '.' (not stranded) and '?' (strand unknown).
+            # Keep these syntactically valid values so reconstruction can record
+            # and exclude the affected CDS instead of aborting the entire dataset.
+            if strand not in {"+", "-", ".", "?"}:
+                raise ValueError(
+                    f"GFF3 CDS line {line_no}: invalid strand symbol {strand!r}; "
+                    "expected '+', '-', '.', or '?'"
+                )
             if raw_phase not in {"0", "1", "2"}:
                 raise ValueError(
                     f"GFF3 CDS line {line_no}: phase must be 0, 1, or 2; got {raw_phase!r}"
@@ -137,14 +143,29 @@ def reconstruct_cds_records(
                 f"CDS {identifier!r} spans multiple genomic seqids {sorted(seqids)}; "
                 "trans-spliced ordering must be resolved explicitly"
             )
-        if len(strands) != 1:
+        unsupported_strands = sorted(
+            strand for strand in strands if strand not in {"+", "-"}
+        )
+        inconsistent_strands = len(strands) != 1
+        if unsupported_strands or inconsistent_strands:
             if strand_conflicts is None:
+                if unsupported_strands:
+                    raise ValueError(
+                        f"CDS {identifier!r} has unsupported strand values "
+                        f"{unsupported_strands}; orientation cannot be inferred"
+                    )
                 raise ValueError(f"CDS {identifier!r} has inconsistent strand values")
             # Do not invent a strand or emit a potentially chimeric sequence.
+            reason = (
+                "unsupported strand values; orientation cannot be inferred"
+                if unsupported_strands
+                else "inconsistent strand values"
+            )
             strand_conflicts.append({
                 "identifier": identifier,
-                "reason": "inconsistent strand values",
+                "reason": reason,
                 "strands": sorted(strands),
+                "unsupported_strands": unsupported_strands,
                 "features": [
                     {"seqid": f.seqid, "start": f.start, "end": f.end,
                      "strand": f.strand, "line_number": f.line_number}
