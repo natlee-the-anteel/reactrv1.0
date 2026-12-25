@@ -4,7 +4,7 @@ This manual accompanies the REACTR Computer Note and provides a minimal route fr
 
 ## Requirements
 
-REACTR is a Snakemake workflow. The supported installation path uses Miniforge/Conda and Mamba. A normal analysis requires network access to retrieve NCBI datasets and required external assets, adequate disk space for genome/annotation files and derived databases, and compute resources appropriate to the configured analyses. The repository provides Docker and Apptainer build recipes. The published CI container currently targets Linux/amd64.
+REACTR is a Snakemake workflow. The supported installation path uses Miniforge/Conda and Mamba. A normal analysis requires network access to retrieve NCBI datasets and required external assets, adequate disk space for genome/annotation files and derived databases, and compute resources appropriate to the configured analyses. The repository provides Docker and Apptainer build recipes. The published CI container currently targets Linux/amd64. The setup script supports Linux x86_64/aarch64 and macOS Intel/Apple Silicon; on Windows, use WSL2. The OCI image tested by CI is narrower (Linux/amd64).
 
 ## Install
 
@@ -17,6 +17,8 @@ conda activate reactr
 ```
 
 The installer bootstraps Miniforge when Conda is not available, creates the controller environment, prepares rule environments and installs pinned external assets. It does not modify shell startup files. If Miniforge is installed in another location, source that installation's Conda shell hook instead.
+
+This clone command checks out the current default branch and is not an immutable version pin. For exact source recovery of the archived full study, check out commit `1e9e0d17b9a357dac9a4b14425139aa04ea67a1a`; the controlled benchmark was run from commit `c270ec0dc9923c104bb9ebb516c0866c1867ffc3`. These are separate evidence revisions, not a semantic release tag. A final semantic release and matching Zenodo archive remain pending.
 
 ## Configure a study
 
@@ -73,6 +75,10 @@ snakemake -s workflow/Snakefile --profile profiles/local --use-conda --conda-fro
 
 For a cluster, adapt the supplied Slurm profile to local account, partition, scratch and executor requirements. See [resource profiles](../resources.md).
 
+## Platforms and resource planning
+
+The documented setup targets Linux (x86_64 and aarch64) and macOS (Intel and Apple Silicon); Windows users should use WSL2. There is no single measured minimum RAM or disk requirement across all workflows and reference genomes. Rule-level resource requests are scheduler starting values, not whole-run requirements; see [resource profiles and resource semantics](../resources.md). In the controlled 1/5/20-family benchmark, median sampled peak aggregate RSS was 7.66, 8.33 and 8.59 GiB. The 20-family output footprint was 0.519 GB, while approximately 7.411 GB of staged reference data was present in the full work directory. Allow additional scratch space for downloaded assemblies, annotation databases, search indexes, temporary files and output growth.
+
 ## Inspect outputs
 
 The main output groups are:
@@ -94,7 +100,7 @@ snakemake -s .test/fixture/Snakefile -c 1 -d .test/fixture --forceall
 cat .test/fixture/results/summary.txt
 ```
 
-The expected output is `2`, representing the two synthetic records in the fixture. This confirms that the small local Snakemake fixture can execute; it is not a biological validation.
+The expected output is `2`, representing the two synthetic records in the fixture. The fixture's only rule counts non-header lines in `data/sequences.tsv`; it does not call BLASTP, HMMER, DIAMOND, MUSCLE, IQ-TREE, MCScanX or other REACTR biological modules. It is a small Snakemake execution smoke test, not a test of the biological analysis rules or a biological validation.
 
 Run the full offline test suite with:
 

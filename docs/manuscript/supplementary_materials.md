@@ -16,14 +16,15 @@ The original raw-response transport artifact came from [live-freeze workflow #50
 - Reference freeze: `study/data/processed/orthodb_provenance.json` and `benchmarks/reference/manifest.json`.
 - Evaluation archive: [reactr-orthodb-evaluation-51241420309-1-51470064884](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-evaluation-51241420309-1-51470064884), SHA-256 `61e13f8c61e0b183b29b451c80e872c68d3d2e7b479ff8271f485e8cd0292a6e`.
 - Compact per-group and aggregate results, exclusions and reference exceptions: `study/results/publication_evidence/run20/orthology/`.
+- Post hoc accession-level discordance annotations: `study/results/publication_evidence/run20/orthology/discordant_hit_review.tsv`; per-family gene-level sensitivity: `study/results/publication_evidence/run20/orthology/gene_level_metrics.tsv`; interpretation: [OrthoDB discordance review](orthodb_discordance_review.md).
 - Selection limitation: 20 qualifying groups selected after 26 of 8,559 candidate groups were inspected; 8,533 remained unexamined.
 
 ## CDS reconstruction and NCBI consistency
 
 - Workflow: [archive-inspection run #51473356590](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51473356590).
-- Durable archive: [reactr-study-evaluation-51241420309-1-workflow-51473356590](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590).
+- Durable archive: [reactr-study-evaluation-51241420309-1-workflow-51473356590](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590). This is the CDS crosswalk/comparison package; the similarly numbered [OrthoDB-only evaluation release](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-evaluation-51241420309-1-51473356590) is a separate archive containing OrthoDB prediction/HSP results.
 - Compact summaries: `study/results/publication_evidence/run20/sequence/`.
-- Reported result: 90,835/90,836 mapped predictions were exact nucleotide matches; 275 crosswalk relationship exceptions and overlapping sequence/translation flags are retained.
+- Prediction-to-reference direction: 90,836/90,836 reconstructed CDS predictions mapped uniquely; 90,835/90,836 were exact nucleotide matches. Reference-to-prediction direction: nine NCBI records were unmatched (four Arabidopsis, five rice). 275 crosswalk relationship exceptions and overlapping sequence/translation flags are retained.
 
 ## Controlled benchmark
 
@@ -34,4 +35,4 @@ The original raw-response transport artifact came from [live-freeze workflow #50
 
 ## Software citation
 
-The repository's `CITATION.cff` includes DOI `10.5281/zenodo.18306541`. The maintainer confirms the DOI resolver works. The live record metadata and exact relationship between that archive and the commit/results above have not been inspected here; do not claim that the DOI is a verified archive of every linked result package until that correspondence is checked.
+The current `CITATION.cff` includes DOI `10.5281/zenodo.18306541`; an older README snapshot dated 23 October cited `10.5281/zenodo.21432121`. The maintainer reports that the current DOI resolver works, but the resolver and live Zenodo record metadata could not be independently inspected in this audit environment. The two identifiers have not been reconciled. Do not claim that either DOI is a verified archive of the exact evaluated commit or every linked result package until the record type, metadata, source revision, files, checksums and license are checked.

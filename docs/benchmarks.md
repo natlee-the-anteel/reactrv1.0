@@ -29,6 +29,10 @@ Conda cache was hit in all nine replicates. External bioinformatics asset cache 
 
 All nine jobs used the `ubuntu-24.04` runner label, four logical CPUs and approximately 16 GiB RAM. The actual CPU models varied between replicate VMs (AMD EPYC 7763, EPYC 9V74, EPYC 9V45, Intel Xeon 6975P-C and Xeon Platinum 8573C). Therefore the results are descriptive measurements on this hosted-runner class; they are not a strict hardware-controlled scaling experiment. Do not infer linear scaling, a general cross-hardware runtime estimate, or performance for other workloads.
 
+## Interpreting the 1- versus 20-family runtime
+
+The 1-, 5- and 20-family workloads were nested query sets that reused the same staged Arabidopsis and rice reference assemblies, annotation and proteome inputs. The timed Snakemake DAG therefore contains shared reference-preparation work once per run, while family-specific search and downstream work grows with the number of queries. This design is consistent with why the median increased from 79.0 min (one family) to 192.4 min (20 families), rather than increasing twenty-fold. The benchmark did not isolate or separately time every shared versus query-specific rule, so this explanation is an interpretation of the nested DAG and workload design, not a measured causal decomposition. The input staging and external-asset installation were excluded from the timer.
+
 ## Measurement semantics and limitations
 
 - Process-tree CPU time and peak aggregate RSS are sampled every 200 ms; short-lived processes may be missed.

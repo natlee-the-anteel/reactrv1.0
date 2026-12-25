@@ -83,7 +83,7 @@ See [methods and module reference](docs/methods.md) for the workflow-stage map a
 - **CRISPR output is not yet a genome-locus-validated design.** The current FlashFry rule consumes spliced CDS sequence, which omits introns and therefore is not, by itself, a suitable genomic reference for validating guide locations or genomic off-targets. Treat these outputs as exploratory only; independently validate guides against the genomic locus and the appropriate whole-genome reference before experimental use.
 - **DeepLoc2 is optional and license-restricted.** It is not part of the default run.
 - **A no-hit, skipped, and failed result are different states.** Inspect the relevant status artifacts and logs rather than interpreting every missing downstream file as a biological negative.
-- **Automated tests are not biological validation.** The offline suite exercises parsers, transformations, configuration, provenance, safety checks, and small workflow fixtures. It does not prove accuracy across representative real genomes or replace a full end-to-end study.
+- **Automated tests are not biological validation.** The offline suite exercises parsers, transformations, configuration, provenance, safety checks, and small workflow fixtures. It does not prove accuracy across representative real genomes or replace a full end-to-end study. The tiny `.test/fixture/` workflow only counts synthetic TSV rows and does not execute REACTR's BLASTP, HMMER, alignment, phylogeny or synteny modules.
 - **Measured performance is workload- and host-specific.** Nine controlled four-core replicates are archived for nested 1/5/20-family Arabidopsis–rice workloads. Median timed wall times were 79.0, 112.7 and 192.4 minutes. Hosted-runner CPU models varied and external-asset cache state differed; these are descriptive observations, not a portable scaling law. See [benchmark methodology and results](docs/benchmarks.md).
 
 ## Installation
@@ -105,6 +105,8 @@ conda activate reactr
 ```
 
 The installer bootstraps Miniforge when Conda is not available at the configured location, creates or updates the `reactr` environment, downloads the pinned FlashFry and MCScanX assets, downloads Pfam 39.0 and verifies its published checksum before decompression, checks controller imports and executables, parses the workflow, and creates the declared Snakemake rule environments. It does not modify shell startup files and is designed to be rerunnable.
+
+**Version pinning for published analyses:** the commands above clone the current default branch and are a convenient installation path, not an immutable code version. The archived full Arabidopsis–rice study used source commit `1e9e0d17b9a357dac9a4b14425139aa04ea67a1a`; the controlled 1/5/20-family benchmark used `c270ec0dc9923c104bb9ebb516c0866c1867ffc3`. To inspect/reproduce the exact full-study source, run `git checkout 1e9e0d17b9a357dac9a4b14425139aa04ea67a1a` after cloning. These historical evidence runs used different revisions. A new semantic release and Zenodo record matched to one final revision remain publication gates.
 
 Useful setup overrides:
 
@@ -248,7 +250,7 @@ Start with the [documentation index](docs/README.md) and [repository layout guid
 
 ## Citation and licensing
 
-GitHub's **Cite this repository** interface reads the repository's `CITATION.cff`. Please cite REACTR and the underlying tools/databases used in an analysis. The citation metadata lists [Zenodo DOI 10.5281/zenodo.18306541](https://doi.org/10.5281/zenodo.18306541); the maintainer confirms that the DOI resolver works. See [release and citation notes](docs/release_and_citation.md) for the distinction between a resolving identifier and a verified match to a particular source revision.
+GitHub's **Cite this repository** interface reads the repository's `CITATION.cff`. Please cite REACTR and the underlying tools/databases used in an analysis. The current `CITATION.cff` lists [Zenodo DOI 10.5281/zenodo.18306541](https://doi.org/10.5281/zenodo.18306541). An older README snapshot from 23 October cited `10.5281/zenodo.21432121`; these identifiers have not yet been reconciled against live Zenodo record metadata. Do not treat either DOI as a verified archive of the exact study revision until that check is complete. See [release and citation notes](docs/release_and_citation.md).
 
 The repository code is distributed under the [MIT License](LICENSE). Third-party software, databases, and restricted tools retain their own terms; see [third-party notices](THIRD_PARTY_NOTICES.md) and the [optional tools/license review](docs/optional_tools_and_licenses.md).
 

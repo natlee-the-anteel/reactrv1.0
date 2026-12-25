@@ -16,6 +16,9 @@ The source artifact is GitHub Actions artifact `17723183335` (ZIP SHA-256 `73ee9
 - `orthology/comparison_summary.json`: aggregate micro/macro precision, recall, F1, exclusions and reference-mapping exceptions.
 - `orthology/per_group_metrics.tsv`: exact 20-row archived family-level TP/FP/FN, precision, recall and F1.
 - `orthology/excluded_groups.tsv` and `orthology/reference_exceptions.tsv`: six excluded groups and nine unresolved reference-member mappings.
+- `orthology/discordant_hit_review.tsv`: post hoc record-level annotation/alignment review of all 32 rice protein accessions outside their selected OrthoDB groups (provisional categories; not independently established orthology calls).
+- `orthology/gene_level_metrics.tsv`: per-family sensitivity analysis after collapsing prediction/reference accessions to rice GFF3 gene IDs (TP=37, FP=20, FN=4; precision=0.649, recall=0.902, F1=0.755).
+
 - `orthology/group_summary.tsv`: distribution summary for per-group F1.
 - `plots/orthodb_per_group_f1.svg`: per-group F1 plot; source generator is `study/scripts/plot_publication_evidence.py`.
 - `evidence_manifest.json`: archive and study-run provenance.
@@ -34,4 +37,4 @@ The figure is derived from the archived per-group metrics table; it can be regen
 
 ## Interpretation limits
 
-The OrthoDB v11 reference set consists of 20 qualifying groups selected lexicographically from 26 frozen candidates; six checked candidates were excluded because complete unique mappings were unavailable in both species. This is computational-reference concordance, not biological ground truth. The NCBI CDS comparison uses the same assembly versions as the reconstruction inputs and is a reconstruction-consistency check, not independent experimental validation. Frame, stop-codon, translation and crosswalk exception categories can overlap and must not be summed as mutually exclusive failures.
+The OrthoDB v11 reference set consists of 20 qualifying groups selected lexicographically from 26 frozen candidates; six checked candidates were excluded because complete unique mappings were unavailable in both species. This is computational-reference concordance, not biological ground truth. The 32 protein-accession disagreements were reviewed against archived BLAST HSPs and rice GFF3 annotations: 13 related-family/probable-paralog, 10 shared-domain/remote-homology, three extra isoform records at reference-represented loci, one apparent family member omitted because its OrthoDB reference sequence was incomplete, four unresolved partial matches, and one unresolved short hit. Collapsing accessions to gene IDs changes the counts to TP=37, FP=20, FN=4; this is a counting-unit sensitivity analysis on the same pilot, not an independent accuracy benchmark. The NCBI CDS comparison uses the same assembly versions as the reconstruction inputs and is a reconstruction-consistency check, not independent experimental validation. Frame, stop-codon, translation and crosswalk exception categories can overlap and must not be summed as mutually exclusive failures.
