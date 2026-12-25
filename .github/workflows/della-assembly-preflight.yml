@@ -10,6 +10,9 @@ on:
       - config.yaml
       - config/config.yaml
       - study/case_studies/vaccinium_darrowii_della/README.md
+      - .test/config.yaml
+      - workflow/envs/controller.yaml
+      - .github/workflows/test-linux-full-pipeline.yml
   workflow_dispatch:
 
 permissions:
