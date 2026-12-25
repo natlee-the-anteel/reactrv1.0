@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   assembly-preflight:
@@ -147,3 +148,10 @@ jobs:
           path: preflight/
           if-no-files-found: warn
           retention-days: 90
+
+  run-full-della-analysis:
+    needs: assembly-preflight
+    if: ${{ github.ref == 'refs/heads/main' }}
+    uses: ./.github/workflows/test-linux-full-pipeline.yml
+    with:
+      preflight_run_id: ${{ github.run_id }}
