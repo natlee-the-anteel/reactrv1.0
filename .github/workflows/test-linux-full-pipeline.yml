@@ -116,7 +116,7 @@ jobs:
         continue-on-error: true
         run: |
           set -euo pipefail
-          output_dir="output/DELLA/study_reference_crosswalk"
+          output_dir="case-study-provenance/published-della-crosswalk"
           workbook="case-study-provenance/preflight/literature/12864_2024_10721_MOESM1_ESM.xlsx"
           proteome="data/proteome/target/proteins.faa"
           annotation="data/genome/target/annotation.gff3"
