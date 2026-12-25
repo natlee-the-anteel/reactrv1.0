@@ -78,7 +78,7 @@ jobs:
               "",
               "This preflight tests NCBI Datasets package availability only. It is not a REACTR analysis run.",
               "",
-              "| Assembly | Archive downloaded | Genome FASTA | Protein FASTA | GFF3/GFF | Package SHA-256 |",
+              "| Assembly | Archive downloaded | Genome FASTA | Protein FASTA | GFF3/GFF | Package bytes | Package SHA-256 |",
               "|---|---:|---:|---:|---:|---|",
           ]
           overall = True
@@ -91,7 +91,9 @@ jobs:
               sha = "not downloaded"
               catalogs = []
               reports = []
-              if archive.is_file():
+              was_downloaded = archive.is_file()
+              archive_bytes = 0
+              if was_downloaded:
                   blob = archive.read_bytes()
                   sha = hashlib.sha256(blob).hexdigest()
                   with zipfile.ZipFile(archive) as zf:
@@ -116,9 +118,9 @@ jobs:
               ok = archive.is_file() and all(found.values())
               overall = overall and ok
               report.append(
-                  f"| {label} ({accession}) | {'yes' if archive.is_file() else 'no'} | "
+                  f"| {label} ({accession}) | {'yes' if was_downloaded else 'no'} | "
                   f"{'yes' if found['genome'] else 'no'} | {'yes' if found['protein'] else 'no'} | "
-                  f"{'yes' if found['gff'] else 'no'} | {sha} |"
+                  f"{'yes' if found['gff'] else 'no'} | {archive_bytes} | {sha} |"
               )
           report += [
               "",
