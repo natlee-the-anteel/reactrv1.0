@@ -292,47 +292,53 @@ jobs:
                 # If metadata media_urls is absent or differently structured,
                 # list only this version's objects and match the exact workbook.
                 if [[ -z "$media_url" ]]; then
-                  object_xml="preflight/literature/$version-objects.xml"
-                  object_list_url="$pmc_s3_base/?list-type=2&prefix=$version%2F"
-                  if curl --fail --location --retry 2 --retry-delay 2 --connect-timeout 20 --max-time 90 \
-                      "$object_list_url" --output "$object_xml"; then
-                    media_url="$(python - "$object_xml" "$pmc_s3_base" "$supplement_name" <<'PY'
-          import sys
-          import xml.etree.ElementTree as ET
-          from urllib.parse import quote, unquote
-          source, base, wanted = sys.argv[1:4]
-          root = ET.parse(source).getroot()
-          def local(tag):
-              return tag.rsplit("}", 1)[-1]
-          keys = [
-              node.text.strip() for node in root.iter()
-              if local(node.tag) == "Key" and node.text
-          ]
-          matches = [key for key in keys if unquote(key.rsplit("/", 1)[-1]) == wanted]
-          if len(matches) == 1:
-              print(base.rstrip("/") + "/" + quote(matches[0], safe="/"))
-          PY
-                    )"
-                  fi
-                fi
-
-                if [[ -z "$media_url" ]]; then
                   echo "No $supplement_name listed for $version (license_code=$license_code)." >> preflight/literature/download-attempts.txt
                   continue
                 fi
+
+                # NCBI JSON metadata stores media_urls as s3:// URIs. curl
+                # cannot read the s3:// scheme, so translate it to the documented
+                # anonymous HTTPS endpoint while preserving the md5 query value.
+                media_url="$(python - "$media_url" <<'PY'
+          import sys
+          from urllib.parse import urlparse, urlunparse
+          parsed = urlparse(sys.argv[1])
+          if parsed.scheme == "s3":
+              host = f"{parsed.netloc}.s3.amazonaws.com"
+              print(urlunparse(("https", host, parsed.path, "", parsed.query, "")))
+          else:
+              print(sys.argv[1])
+          PY
+                )"
+                expected_md5="$(python - "$media_url" <<'PY'
+          import sys
+          from urllib.parse import parse_qs, urlparse
+          print(parse_qs(urlparse(sys.argv[1]).query).get("md5", [""])[0])
+          PY
+                )"
+
                 rm -f "$workbook"
                 if curl --fail --location --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 180 \
                     "$media_url" --output "$workbook" &&
                    python -c 'import zipfile,sys; sys.exit(0 if zipfile.is_zipfile(sys.argv[1]) else 1)' "$workbook"; then
+                  if [[ -n "$expected_md5" ]]; then
+                    actual_md5="$(md5sum "$workbook" | cut -d ' ' -f 1)"
+                    if [[ "$actual_md5" != "$expected_md5" ]]; then
+                      echo "MD5 mismatch for $supplement_name from $version: expected $expected_md5, got $actual_md5." >> preflight/literature/download-attempts.txt
+                      rm -f "$workbook"
+                      continue
+                    fi
+                  fi
                   extracted=1
                   {
                     echo "SUPPLEMENT_SOURCE=NCBI PMC Cloud Service"
                     echo "PMC_VERSION=$version"
                     echo "PMC_LICENSE_CODE=$license_code"
                     echo "SUPPLEMENT_URL=$media_url"
+                    echo "EXPECTED_MD5=$expected_md5"
                   } > preflight/literature/status.txt
-                  printf 'PMC_VERSION=%s\nPMC_LICENSE_CODE=%s\nSUPPLEMENT_URL=%s\n' \
-                    "$version" "$license_code" "$media_url" \
+                  printf 'PMC_VERSION=%s\nPMC_LICENSE_CODE=%s\nSUPPLEMENT_URL=%s\nEXPECTED_MD5=%s\n' \
+                    "$version" "$license_code" "$media_url" "$expected_md5" \
                     > preflight/literature/pmc-article-metadata.txt
                   break
                 fi
