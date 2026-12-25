@@ -25,7 +25,8 @@ REACTR's own source code is distributed under the [MIT License](LICENSE). The fo
 - Review EMBOSS, GMAP, bedtools, SAMtools, gffutils, bcbio-gff, pandas, PyYAML, matplotlib, pygenomeviz, dna-features-viewer, Snakemake, mamba, and all transitive dependencies.
 - Confirm the exact MEME Suite terms for the package/release used and the intended use. A declared Conda pin is not proof of the exact version in the historical full-study environment.
 - Confirm the license/attribution files accompanying the exact OrthoDB and Pfam data archives and the frozen NCBI assembly packages.
-- [ ] Run the new SPDX and CycloneDX generation steps successfully on a main/tag image push, then preserve the exact release-commit SBOM artifacts (each workflow artifact is retained for 90 days).
-- [ ] Preserve the exact release-commit SBOM files, source-image digest and build metadata in the semantic release, and complete the separate optional-tool/database and transitive license review.
+- [x] Run SPDX and CycloneDX generation successfully for main commit `713dcd6d5b19afcba165cce6740f6b1554201630` in workflow #51840633775. Exact image digest: `sha256:135852e1e8d3d5752e19fdd7633bc92f6d817464a978780abf0f844c44b5c04f`. SPDX artifact #17869852737 (283 package records; 273 `NOASSERTION`); CycloneDX artifact #17868954904 (3,141 components). Actions artifact checksums and expiry are recorded in `docs/release_provenance_ledger.md`.
+- [ ] Preserve these exact SBOM files, source-image digest and build metadata in a durable semantic release before Actions artifact retention expires; rerun for the final semantic-release commit.
+- [ ] Complete the separate optional-tool/database and transitive license review, including all upstream notices and restrictions; SBOM generation is inventory only, not license approval.
 
 The current [optional-tools/license review](docs/optional_tools_and_licenses.md) records the known restrictions and outstanding review work. Licensing is **not yet fully cleared** for a public release.

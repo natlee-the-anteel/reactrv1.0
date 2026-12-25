@@ -18,6 +18,7 @@
 - [Outputs and provenance](#outputs-and-provenance)
 - [Testing and validation](#testing-and-validation)
 - [Reference benchmarks](docs/reference_benchmarks.md)
+- [Version and archive provenance ledger](docs/release_provenance_ledger.md)
 - [Heredity Computer Note and evidence package](docs/manuscript/README.md)
 - [Controlled Arabidopsis–rice benchmark results](docs/benchmarks.md)
 - [REACTR user manual](docs/manuscript/user_manual.md)
