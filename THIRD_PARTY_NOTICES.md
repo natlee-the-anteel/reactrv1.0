@@ -4,7 +4,7 @@ REACTR's own source code is distributed under the [MIT License](LICENSE). The fo
 
 | Component | Version used or declared | Upstream terms / notice | Source |
 | --- | --- | --- | --- |
-| NCBI Datasets CLI | 18.30.1 observed/declared in controller; 18.44.1 declared in study dataset manifest/later validation download | U.S. Government Work / public domain software notice; cite NCBI. | [NCBI Datasets LICENSE.md](https://github.com/ncbi/datasets/blob/master/LICENSE.md) |
+| NCBI Datasets CLI | 18.30.1 recorded in the historical full-study manifest; 18.44.1 pinned in the current controller environment and reported by the 2026-12-25 study-branch preflight | U.S. Government Work / public domain software notice; cite NCBI. | [NCBI Datasets LICENSE.md](https://github.com/ncbi/datasets/blob/master/LICENSE.md) |
 | HMMER | 3.4 observed | BSD 3-Clause; Easel and bundled components carry separate notices. | [HMMER LICENSE](https://github.com/EddyRivasLab/hmmer/blob/master/LICENSE) |
 | MCScanX | Pinned upstream commit 80282092163088f1315e5bc9d45707771f30287d; patched for benchmark run | BSD 2-Clause. Retain upstream notice; document REACTR patch. | [MCScanX LICENSE](https://github.com/wyp1125/MCScanX/blob/master/LICENSE) |
 | FlashFry | 1.15 setup pin | GPL-3.0-or-later; source/distribution obligations apply if the JAR is redistributed. | [FlashFry license.txt](https://github.com/mckennalab/FlashFry/blob/main/license.txt) |
@@ -25,7 +25,7 @@ REACTR's own source code is distributed under the [MIT License](LICENSE). The fo
 - Review EMBOSS, GMAP, bedtools, SAMtools, gffutils, bcbio-gff, pandas, PyYAML, matplotlib, pygenomeviz, dna-features-viewer, Snakemake, mamba, and all transitive dependencies.
 - Confirm the exact MEME Suite terms for the package/release used and the intended use. A declared Conda pin is not proof of the exact version in the historical full-study environment.
 - Confirm the license/attribution files accompanying the exact OrthoDB and Pfam data archives and the frozen NCBI assembly packages.
-- [x] Run SPDX and CycloneDX generation successfully for main commit `713dcd6d5b19afcba165cce6740f6b1554201630` in workflow #51840633775. Exact image digest: `sha256:135852e1e8d3d5752e19fdd7633bc92f6d817464a978780abf0f844c44b5c04f`. SPDX artifact #17869852737 (283 package records; 273 `NOASSERTION`); CycloneDX artifact #17868954904 (3,141 components). Actions artifact checksums and expiry are recorded in `docs/release_provenance_ledger.md`.
+- [x] Run SPDX and CycloneDX generation successfully for main commit `713dcd6d5b19afcba165cce6740f6b1554201630` in workflow #51840633775. Exact image digest: `sha256:135852e1e8d3d5752e19fdd7633bc92f6d817464a978780abf0f844c44b5c04f`. SPDX artifact #17869852737 (283 package records; 273 `licenseConcluded=NOASSERTION`, while 106 have `licenseDeclared=NOASSERTION`; 96 have both); CycloneDX artifact #17868954904 (3,141 components). Payload and archive checksums plus expiry are recorded in `docs/release_provenance_ledger.md`.
 - [ ] Preserve these exact SBOM files, source-image digest and build metadata in a durable semantic release before Actions artifact retention expires; rerun for the final semantic-release commit.
 - [ ] Complete the separate optional-tool/database and transitive license review, including all upstream notices and restrictions; SBOM generation is inventory only, not license approval.
 
