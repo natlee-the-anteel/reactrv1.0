@@ -22,7 +22,7 @@ The original raw-response transport artifact came from [live-freeze workflow #50
 ## CDS reconstruction and NCBI consistency
 
 - Workflow: [archive-inspection run #51473356590](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51473356590).
-- Durable archive: [reactr-study-evaluation-51241420309-1-workflow-51473356590](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590).
+- Durable archive: [reactr-study-evaluation-51241420309-1-workflow-51473356590](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-study-evaluation-51241420309-1-workflow-51473356590). This is the CDS crosswalk/comparison package; the similarly numbered [OrthoDB-only evaluation release](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-evaluation-51241420309-1-51473356590) is a separate archive containing OrthoDB prediction/HSP results.
 - Compact summaries: `study/results/publication_evidence/run20/sequence/`.
 - Prediction-to-reference direction: 90,836/90,836 reconstructed CDS predictions mapped uniquely; 90,835/90,836 were exact nucleotide matches. Reference-to-prediction direction: nine NCBI records were unmatched (four Arabidopsis, five rice). 275 crosswalk relationship exceptions and overlapping sequence/translation flags are retained.
 
