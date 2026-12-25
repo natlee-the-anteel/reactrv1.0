@@ -149,6 +149,12 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
 
+      - name: Require all packages before starting biological analysis
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Fq "**Overall status: PASS.**" preflight/assembly-preflight.md
+
   run-full-della-analysis:
     needs: assembly-preflight
     if: ${{ github.ref == 'refs/heads/main' }}
