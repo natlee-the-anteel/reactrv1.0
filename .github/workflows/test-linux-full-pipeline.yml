@@ -214,6 +214,28 @@ jobs:
               if path.is_file():
                   external_assets[rel] = {"bytes": path.stat().st_size, "sha256": sha256(path)}
 
+          cds_reconstruction_reports = {}
+          for group in ("base", "target"):
+              for suffix in (".strand-conflicts.json", ".coordinate-conflicts.json"):
+                  rel = f"data/genome/{group}/cds_sequences.fasta{suffix}"
+                  path = root / rel
+                  if path.is_file():
+                      cds_reconstruction_reports[rel] = {
+                          "bytes": path.stat().st_size,
+                          "sha256": sha256(path),
+                      }
+
+          crosswalk_outputs = {}
+          crosswalk_dir = provenance / "published-della-crosswalk"
+          if crosswalk_dir.is_dir():
+              for path in sorted(crosswalk_dir.rglob("*")):
+                  if path.is_file():
+                      rel = str(path.relative_to(root))
+                      crosswalk_outputs[rel] = {
+                          "bytes": path.stat().st_size,
+                          "sha256": sha256(path),
+                      }
+
           metadata = {
               "schema_version": "1.0.0",
               "created_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -225,6 +247,8 @@ jobs:
               "platform": platform.platform(),
               "python": platform.python_version(),
               "inputs": inputs,
+              "cds_reconstruction_reports": cds_reconstruction_reports,
+              "crosswalk_outputs": crosswalk_outputs,
               "external_assets": external_assets,
               "configuration_sha256": sha256(root / "config.yaml") if (root / "config.yaml").is_file() else None,
               "interpretation": (
@@ -259,11 +283,15 @@ jobs:
             data/genome/base/genome.fna
             data/genome/base/annotation.gff3
             data/genome/base/cds_sequences.fasta
+            data/genome/base/cds_sequences.fasta.strand-conflicts.json
+            data/genome/base/cds_sequences.fasta.coordinate-conflicts.json
             data/genome/base/download_provenance.json
             data/genome/base/provenance_manifest.json
             data/genome/target/genome.fna
             data/genome/target/annotation.gff3
             data/genome/target/cds_sequences.fasta
+            data/genome/target/cds_sequences.fasta.strand-conflicts.json
+            data/genome/target/cds_sequences.fasta.coordinate-conflicts.json
             data/genome/target/download_provenance.json
             data/genome/target/provenance_manifest.json
             data/proteome/base/proteins.faa
