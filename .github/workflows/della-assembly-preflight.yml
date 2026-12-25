@@ -171,20 +171,33 @@ jobs:
           if curl --fail --location --retry 3 --retry-delay 2 --connect-timeout 20 --max-time 180 \
               -H "User-Agent: REACTR research workflow; supplementary-file retrieval" \
               "$europepmc_url" --output "$supplement_zip"; then
-            python - <<'PY'
+            if python - <<'PY'
           from pathlib import Path
           from zipfile import ZipFile, is_zipfile
           source = Path("preflight/literature/europepmc-supplementary.zip")
           destination = Path("preflight/literature/12864_2024_10721_MOESM1_ESM.xlsx")
           if not is_zipfile(source):
-              raise SystemExit("Europe PMC supplementaryFiles response is not a ZIP archive")
+              print("Europe PMC supplementaryFiles response is not a ZIP archive")
+              raise SystemExit(1)
           with ZipFile(source) as archive:
               matches = [name for name in archive.namelist() if name.endswith("12864_2024_10721_MOESM1_ESM.xlsx")]
               if len(matches) != 1:
-                  raise SystemExit(f"Expected one matching supplement, found: {matches}")
+                  print(f"Expected one matching supplement, found: {matches}")
+                  raise SystemExit(1)
               destination.write_bytes(archive.read(matches[0]))
               print(f"Extracted {matches[0]} -> {destination}")
           PY
+            then
+              if python -c 'import zipfile,sys; sys.exit(0 if zipfile.is_zipfile(sys.argv[1]) else 1)' "$workbook"; then
+                extracted=1
+                echo "SUPPLEMENT_SOURCE=Europe PMC supplementaryFiles API" > preflight/literature/status.txt
+              else
+                echo "Europe PMC archive did not contain a valid XLSX workbook." >> preflight/literature/download-attempts.txt
+                rm -f "$workbook"
+              fi
+            else
+              echo "Europe PMC supplementaryFiles archive did not contain the expected workbook." >> preflight/literature/download-attempts.txt
+            fi
             if python -c 'import zipfile,sys; sys.exit(0 if zipfile.is_zipfile(sys.argv[1]) else 1)' "$workbook"; then
               extracted=1
               echo "SUPPLEMENT_SOURCE=Europe PMC supplementaryFiles API" > preflight/literature/status.txt
@@ -221,7 +234,7 @@ jobs:
             exit 0
           fi
 
-          micromamba run -n datasets-preflight python - <<'PY'
+          if ! micromamba run -n datasets-preflight python - <<'PY'
           from pathlib import Path
           import hashlib
           import json
@@ -273,6 +286,11 @@ jobs:
           )
           print("\\n".join(rows_out))
           PY
+          then
+            echo "SUPPLEMENT_STATUS=downloaded_but_parse_failed" >> preflight/literature/status.txt
+            echo "Valid XLSX was retrieved, but the preflight parser could not inspect it. The crosswalk remains pending." > preflight/literature/workbook-inspection.txt
+            rm -f preflight/literature/published-della-rows.json
+          fi
       - name: Upload assembly preflight evidence
         if: always()
         uses: actions/upload-artifact@v4
