@@ -35,4 +35,4 @@ The original raw-response transport artifact came from [live-freeze workflow #50
 
 ## Software citation
 
-The repository's `CITATION.cff` includes DOI `10.5281/zenodo.18306541`. The maintainer confirms the DOI resolver works. The live record metadata and exact relationship between that archive and the commit/results above have not been inspected here; do not claim that the DOI is a verified archive of every linked result package until that correspondence is checked.
+The current `CITATION.cff` includes DOI `10.5281/zenodo.18306541`; an older README snapshot dated 23 October cited `10.5281/zenodo.21432121`. The maintainer reports that the current DOI resolver works, but the resolver and live Zenodo record metadata could not be independently inspected in this audit environment. The two identifiers have not been reconciled. Do not claim that either DOI is a verified archive of the exact evaluated commit or every linked result package until the record type, metadata, source revision, files, checksums and license are checked.
