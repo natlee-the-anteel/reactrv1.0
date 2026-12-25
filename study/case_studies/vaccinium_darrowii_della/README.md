@@ -68,6 +68,28 @@ Table S1 sequences have the following lengths and SHA-256 digests:
 These sequence lengths match the article's narrative range of 541–581 aa, but are one residue shorter than all three corresponding Table 1 lengths (562, 582 and 542 aa). For sequence matching and any length-based comparison, use the measured Table S1 sequence lengths and retain the Table 1 values as the separately reported publication values. Do not silently reconcile the one-residue discrepancy.
 
 
+## Verified published-protein to NCBI locus crosswalk
+
+A separate exact-sequence crosswalk was computed using the original Table S1 proteins and the pinned NCBI target files downloaded during partial full-run attempt [#51860265181](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51860265181). That run stopped during base-species CDS reconstruction before `MainPipeline.smk`; the target proteome and GFF3 had already been downloaded and are preserved in its diagnostic artifact. Therefore, this crosswalk is a sequence-based reference mapping against the pinned NCBI target inputs, **not** a claim that REACTR's full discovery/characterization pipeline has completed.
+
+| Published DELLA | Published locus ID | Table S1 length (aa) | NCBI protein ID | NCBI transcript ID | NCBI gene ID | NCBI locus tag | Chromosome accession | Gene coordinates (1-based inclusive) | Strand |
+|---|---|---:|---|---|---|---|---|---|---|
+| VdDELLA1 | `Vadar_g43345` | 561 | `KAH7834344.1` | `rna-Vadar_g43345` | `gene-Vadar_015073` | `Vadar_015073` | `CM037152.1` | 8,550,901–8,552,586 | + |
+| VdDELLA2 | `Vadar_g19556` | 581 | `KAH7851477.1` | `rna-Vadar_g19556` | `gene-Vadar_012174` | `Vadar_012174` | `CM037158.1` | 2,310,817–2,312,562 | + |
+| VdDELLA3 | `Vadar_g25664` | 541 | `KAH7850284.1` | `rna-Vadar_g25664` | `gene-Vadar_030397` | `Vadar_030397` | `CM037157.1` | 34,175,947–34,177,572 | - |
+
+All three published Table S1 proteins have **one exact, unique match** in the 34,806-record NCBI target proteome: 100% sequence identity with 100% query and subject coverage. Each matching protein ID resolves through CDS `protein_id` → transcript `Parent` → gene `Parent` to exactly one gene feature. The NCBI transcript IDs retain the published `Vadar_g...` identifier after the `rna-` prefix; the GFF3 `orig_transcript_id` values also contain those published IDs with the NCBI `gnl|WGS:JAFMTH|` prefix.
+
+Input identities for this preliminary crosswalk:
+
+- Published Table S1 workbook SHA-256: `d2d909e3e45b890b3111c301b34e700a38d4e515b41975d72e928111d08efd9c`.
+- NCBI target protein FASTA SHA-256: `56fd558e696244be4c70a3963e5ff86eee8d766aaf38fde53ef7e845c7100eb7`.
+- NCBI target GFF3 SHA-256: `731074b6abe8abc7cce72358d63864aa1f04a4e56603963a0f3155df42324cdb`.
+
+The reproducible implementation is `scripts/della_sequence_crosswalk.py`. Once dataset loading has made the target proteome and GFF3 available, the full-pipeline workflow runs it against the unchanged workbook downloaded in preflight and archives a TSV, JSON manifest and status report under `output/DELLA/study_reference_crosswalk/`. The script records a separate `EXACT_UNIQUE`/multiple/no-exact sequence status and a unique/ambiguous GFF3 locus status. A `REVIEW` result is retained as evidence and does not stop the main analysis.
+
+This confirms recovery/identity of the three **published reference proteins in the NCBI target dataset**. It does not replace the REACTR BLAST/HMMER evidence, MSA/tree, gene-structure, synteny or independent-orthology analyses still required below.
+
 ## Published reference method and comparison boundary
 
 The 2024 study's phylogeny contains DELLA proteins from ten species and divides them into four groups of 15, 10, 5 and 8 members. It places VdDELLA1 in Group I with *Lactuca sativa* LsDELLA1/2; VdDELLA2 in Group II with *Solanum lycopersicum* SlDELLA; and VdDELLA3 in Group IV with *Malus domestica* MdRGL3a/b. Its tree was inferred by neighbor-joining in MEGA 7.0 with 1,000 bootstrap replicates. REACTR's configured phylogeny uses IQ-TREE and ultrafast bootstrap replicates. The comparison should therefore focus on broad cluster membership and support patterns, not expect identical branch lengths or exact topology from different alignments, taxa and inference methods.
@@ -84,7 +106,7 @@ The 2024 study's phylogeny contains DELLA proteins from ten species and divides 
 
 **Plant-material distinction:** the article's gene-family identification is based on the *V. darrowii* genome resource. Its tissue-expression section separately identifies three-year-old ‘O’Neal’ plants as the qRT-PCR material. This case study compares reference gene/protein sequences and computational annotations; it does not treat those expression data as experimental validation in the NJ8810/NJ8807 reference-genome clone or in the NCBI-predicted loci.
 
-**CDS reconstruction caveat in the pinned TAIR10.1 annotation:** the NCBI GFF3 includes chloroplast `rps12` protein `BAA84409.1` as a trans-spliced CDS with one `-` segment and two `?` strand segments (GFF3 lines 185, 334 and 335 in this retrieved annotation). The strand is not inferable from those feature records, so REACTR must not synthesize a CDS by guessing. The shared reconstruction code now excludes this protein's CDS reconstruction, records all component lines and strand values in the strand-conflict JSON, and continues. This exclusion does not remove the protein from the downloaded proteome or from protein-level BLAST/HMMER analysis.
+**CDS reconstruction caveat in the pinned TAIR10.1 annotation:** the NCBI GFF3 includes chloroplast `rps12` protein `BAA84409.1` as a trans-spliced CDS with one `-` segment and two `?` strand segments (GFF3 lines 185, 334 and 335 in the retrieved annotation). Its orientation cannot be inferred from those records, so REACTR must not synthesize that CDS by guessing. The reconstruction code quarantines this protein and records all component lines and strand values in the strand-conflict report. The same GFF3 includes an alternative rps12 protein record, `BAA84432.1`, with three consistently `-` segments (lines 186, 244 and 245); that reconstructable alternative remains eligible for CDS extraction. Neither protein is removed from the downloaded proteome or from protein-level BLAST/HMMER analysis.
 
 ## Planned analyses and acceptance evidence
 
