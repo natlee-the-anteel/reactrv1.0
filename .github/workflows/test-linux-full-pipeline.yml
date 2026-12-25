@@ -28,6 +28,8 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    env:
+      PREFLIGHT_RUN_ID: ${{ github.event.workflow_run.id || 'manual-dispatch' }}
     defaults:
       run:
         shell: bash -l {0}
@@ -136,7 +138,7 @@ jobs:
                       inputs[rel] = {"bytes": path.stat().st_size, "sha256": sha256(path)}
 
           external_assets = {}
-          for rel in ("preset/pfam/Pfam-A.hmm", "preset/FlashFry.jar"):
+          for rel in ("preset/pfam/Pfam-A.hmm", "preset/FlashFry.jar", "preset/MCScanX", "preset/duplicate_gene_classifier"):
               path = root / rel
               if path.is_file():
                   external_assets[rel] = {"bytes": path.stat().st_size, "sha256": sha256(path)}
@@ -180,7 +182,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: reactr-della-case-study-${{ github.sha }}-${{ github.run_id }}
+          name: reactr-della-case-study-${{ github.event.workflow_run.head_sha || github.sha }}-${{ github.run_id }}
           path: |
             output/
             data/genome/base/genome.fna
