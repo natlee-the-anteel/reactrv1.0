@@ -47,6 +47,26 @@ The target taxon identifier in the existing configuration was 2229202, which doe
 
 The table values are transcribed from the published Table 1. The article's adjacent narrative gives a protein-length range of 541–581 aa, inconsistent with Table 1's 582-aa value for VdDELLA2. Supplementary Material 1 (Table S1) includes the protein sequences used for the article's phylogeny; derive lengths directly from those sequence records before final quantitative comparison. Treat Table 1 as a published summary, not a hard exclusion threshold for another annotation release.
 
+### Verified Supplementary Material 1 sequence records
+
+Supplementary Material 1 was retrieved unchanged from the NCBI PMC Article Datasets Cloud Service for article version `PMC11360860.1` (DOI `10.1186/s12864-024-10721-4`). The PMC metadata identifies the article as non-manuscript, in the Open Access subset, with license code `CC BY-NC-ND`. The original workbook is retained unchanged in the preflight Actions artifact; do not distribute modified copies of the workbook.
+
+- File: `12864_2024_10721_MOESM1_ESM.xlsx`
+- File size: 19,888 bytes
+- NCBI metadata MD5: `d1d59ab93b7b574dab328d89912562a0` (verified against the downloaded file)
+- SHA-256: `d2d909e3e45b890b3111c301b34e700a38d4e515b41975d72e928111d08efd9c`
+- Source: `https://pmc-oa-opendata.s3.amazonaws.com/PMC11360860.1/12864_2024_10721_MOESM1_ESM.xlsx?md5=d1d59ab93b7b574dab328d89912562a0`
+
+Table S1 sequences have the following lengths and SHA-256 digests:
+
+| Published protein | Table S1 length (aa) | Sequence SHA-256 |
+| --- | ---: | --- |
+| VdDELLA1 | 561 | `c8d4ca46882d856dfd169c2e72aa13b0884ac577f2411b8d147e65cf61c636d0` |
+| VdDELLA2 | 581 | `d29ee6a217dc5e5bd146f0e66229c715f59757a4cca1c992cd5c7b6d90aafe87` |
+| VdDELLA3 | 541 | `ff756863c7b74c0ec1bdf309cefc2ef0c1b91430fe51b84ef1c78f0fbb81fd4b` |
+
+These sequence lengths match the article's narrative range of 541–581 aa, but are one residue shorter than all three corresponding Table 1 lengths (562, 582 and 542 aa). For sequence matching and any length-based comparison, use the measured Table S1 sequence lengths and retain the Table 1 values as the separately reported publication values. Do not silently reconcile the one-residue discrepancy.
+
 
 ## Published reference method and comparison boundary
 
