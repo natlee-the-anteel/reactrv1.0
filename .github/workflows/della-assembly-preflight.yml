@@ -292,6 +292,30 @@ jobs:
                 # If metadata media_urls is absent or differently structured,
                 # list only this version's objects and match the exact workbook.
                 if [[ -z "$media_url" ]]; then
+                  object_xml="preflight/literature/$version-objects.xml"
+                  object_list_url="$pmc_s3_base/?list-type=2&prefix=$version%2F"
+                  if curl --fail --location --retry 2 --retry-delay 2 --connect-timeout 20 --max-time 90 \
+                      "$object_list_url" --output "$object_xml"; then
+                    media_url="$(python - "$object_xml" "$pmc_s3_base" "$supplement_name" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          from urllib.parse import quote, unquote
+          source, base, wanted = sys.argv[1:4]
+          root = ET.parse(source).getroot()
+          def local(tag):
+              return tag.rsplit("}", 1)[-1]
+          keys = [
+              node.text.strip() for node in root.iter()
+              if local(node.tag) == "Key" and node.text
+          ]
+          matches = [key for key in keys if unquote(key.rsplit("/", 1)[-1]) == wanted]
+          if len(matches) == 1:
+              print(base.rstrip("/") + "/" + quote(matches[0], safe="/"))
+          PY
+                    )"
+                  fi
+                fi
+                if [[ -z "$media_url" ]]; then
                   echo "No $supplement_name listed for $version (license_code=$license_code)." >> preflight/literature/download-attempts.txt
                   continue
                 fi
