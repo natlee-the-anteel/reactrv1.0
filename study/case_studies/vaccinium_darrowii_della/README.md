@@ -84,6 +84,8 @@ The 2024 study's phylogeny contains DELLA proteins from ten species and divides 
 
 **Plant-material distinction:** the article's gene-family identification is based on the *V. darrowii* genome resource. Its tissue-expression section separately identifies three-year-old ‘O’Neal’ plants as the qRT-PCR material. This case study compares reference gene/protein sequences and computational annotations; it does not treat those expression data as experimental validation in the NJ8810/NJ8807 reference-genome clone or in the NCBI-predicted loci.
 
+**CDS reconstruction caveat in the pinned TAIR10.1 annotation:** the NCBI GFF3 includes chloroplast `rps12` protein `BAA84409.1` as a trans-spliced CDS with one `-` segment and two `?` strand segments (GFF3 lines 185, 334 and 335 in this retrieved annotation). The strand is not inferable from those feature records, so REACTR must not synthesize a CDS by guessing. The shared reconstruction code now excludes this protein's CDS reconstruction, records all component lines and strand values in the strand-conflict JSON, and continues. This exclusion does not remove the protein from the downloaded proteome or from protein-level BLAST/HMMER analysis.
+
 ## Planned analyses and acceptance evidence
 
 1. **Input identity and provenance.** Record the actual NCBI Datasets CLI version, assembly data reports, package catalog, download timestamps, source URLs and SHA-256 digests for genome FASTA, protein FASTA and GFF3 of both assemblies. Verify that the requested GFF3 and protein files are present before launching the full DAG. Preserve the exact configuration and source commit.
