@@ -86,7 +86,7 @@ Input identities for this preliminary crosswalk:
 - NCBI target protein FASTA SHA-256: `56fd558e696244be4c70a3963e5ff86eee8d766aaf38fde53ef7e845c7100eb7`.
 - NCBI target GFF3 SHA-256: `731074b6abe8abc7cce72358d63864aa1f04a4e56603963a0f3155df42324cdb`.
 
-The reproducible implementation is `scripts/della_sequence_crosswalk.py`. Once dataset loading has made the target proteome and GFF3 available, the full-pipeline workflow runs it against the unchanged workbook downloaded in preflight and archives a TSV, JSON manifest and status report under `output/DELLA/study_reference_crosswalk/`. The script records a separate `EXACT_UNIQUE`/multiple/no-exact sequence status and a unique/ambiguous GFF3 locus status. A `REVIEW` result is retained as evidence and does not stop the main analysis.
+The reproducible implementation is `scripts/della_sequence_crosswalk.py`. Once dataset loading has made the target proteome and GFF3 available, the full-pipeline workflow runs it against the unchanged workbook downloaded in preflight and archives a TSV, JSON manifest and status report under `case-study-provenance/published-della-crosswalk/`. The script records a separate `EXACT_UNIQUE`/multiple/no-exact sequence status and a unique/ambiguous GFF3 locus status. A `REVIEW` result is retained as evidence and does not stop the main analysis.
 
 This confirms recovery/identity of the three **published reference proteins in the NCBI target dataset**. It does not replace the REACTR BLAST/HMMER evidence, MSA/tree, gene-structure, synteny or independent-orthology analyses still required below.
 
