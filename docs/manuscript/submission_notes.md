@@ -21,7 +21,7 @@ The journal is within broad genetics and includes molecular evolution, phylogene
 
 The journal asks that the software package include source code or executables for at least one computer platform, a user's manual, and one or more test datasets. At submission, the package should be publicly accessible or supplied with the Computer Note for referee assessment.
 
-The repository includes the source code, MIT license, [user manual](user_manual.md), and deterministic test fixtures under \`.test/\` and \`tests/fixtures/\`. The offline fixture can be run as documented in the manual. The source repository is public. Before submission, confirm that the exact submitted source revision is tagged/archived and that the reviewer-facing software package is stable and accessible. Do not substitute the current-main OCI digest for the post-merge digest of the final Computer Note revision.
+The repository includes the source code, MIT license, [user manual](user_manual.md), and deterministic test fixtures under `.test/` and `tests/fixtures/`. The offline fixture can be run as documented in the manual. The source repository is public. Before submission, confirm that the exact submitted source revision is tagged/archived and that the reviewer-facing software package is stable and accessible. Do not substitute the current-main OCI digest for the post-merge digest of the final Computer Note revision.
 
 ## Manuscript preparation and review files
 
