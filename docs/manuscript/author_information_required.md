@@ -8,7 +8,7 @@ The *Heredity* title page should contain:
 - Final title (150 characters or fewer).
 - Full names of all authors and their institutional affiliations.
 - Corresponding author's email address.
-- Main-text word count, excluding references, tables and figures.
+- Main-text word count, excluding abstract, references, tables and figures. The current Markdown draft is approximately 1,690 words by a simple token count after excluding the abstract, table rows and section headings; recalculate using the final submission file.
 
 Confirm author list and order, institutional affiliations, corresponding author and email. Additional contact information should be added only if requested by the submission system. Confirm whether all listed individuals meet the journal's authorship criteria.
 
