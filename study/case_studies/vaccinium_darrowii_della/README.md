@@ -1,6 +1,6 @@
 # Curated DELLA family case study: *Arabidopsis thaliana* → *Vaccinium darrowii*
 
-**Status: case selected; assembly preflight and end-to-end execution pending.** This document freezes the biological question and the external reference criteria. It does not claim that REACTR has yet recovered the family or reproduced the published analysis.
+**Status: case selected; NCBI assembly preflight passed; end-to-end biological execution pending.** This document freezes the biological question and the external reference criteria. It does not claim that REACTR has yet recovered the family or reproduced the published analysis.
 
 ## Why this family
 
@@ -9,7 +9,7 @@ A peer-reviewed study by Zhou et al. identified exactly three *V. darrowii* DELL
 Reference:
 - Zhou H, Wang Y, Wang X, Cheng R, Zhang H, Yang L. 2024. “Genome-wide characterization of DELLA gene family in blueberry (*Vaccinium darrowii*) and their expression profiles in development and response to abiotic stress.” *BMC Genomics* 25:815. DOI: [10.1186/s12864-024-10721-4](https://doi.org/10.1186/s12864-024-10721-4). PMID 39210263; PMCID PMC11360860.
 - The paper reports VdDELLA1–3 with both an N-terminal DELLA domain and C-terminal GRAS domain, distributed across chromosomes 2, 7 and 8. It assigns the three proteins to Groups I, II and IV respectively. Its Table 1 gene identifiers and length values are listed below.
-- Its Methods describe BLAST screening with five Arabidopsis DELLA proteins, HMMER3.0 against Pfam PF12041, domain confirmation and a neighbor-joining analysis with 1,000 bootstrap replicates. This is a published comparison, not an independent validation of the REACTR implementation.
+- Its genome-based discovery used five Arabidopsis DELLA proteins as BLAST queries against the *V. darrowii* Phytozome database, HMMER 3.0 with Pfam DELLA profile PF12041, and CDD domain confirmation, followed by manual redundancy removal. Its tree was generated from a multiple sequence alignment with neighbor-joining in MEGA 7.0 and 1,000 bootstrap replicates. These are published reference methods, not independent validation of the REACTR implementation.
 
 ## Frozen comparison design
 
@@ -20,7 +20,7 @@ Reference:
 
 The target taxon identifier in the existing configuration was 2229202, which does not match the taxonomy ID reported for *V. darrowii*. It has been corrected to 229202 in both config.yaml and config/config.yaml. Assembly accessions take precedence in the download rule, but the taxon field is still written to the per-assembly provenance record and must be accurate.
 
-**Important assembly/annotation caveat:** the 2024 DELLA paper labels its *V. darrowii* models with Phytozome-style IDs (Vadar_g...). Its paper links the underlying genome to the 2022 chromosome-level *V. darrowii* assembly publication. The current configuration uses the GenBank accession GCA_020921065.1; its annotation release, protein export and sequence correspondence to the older Phytozome model set must be checked from the downloaded bundle. Do not assume that a Vadar_g... identifier will occur verbatim in the current GFF3, or that the assembly/annotation are byte-identical to the paper's source files. Record crosswalks by sequence alignment and coordinates, and retain ambiguous/unmapped cases.
+**Assembly/annotation crosswalk:** the 2021 *V. darrowii* reference-genome paper describes clone NJ8810/NJ8807, and the preflighted GenBank accession GCA_020921065.1 is the corresponding `USDA_Vadar_1.0_pri` primary assembly. The 2024 DELLA article uses Phytozome-style gene IDs (Vadar_g...). Even if the genome assembly is the same, the annotation release, transcript models and sequence exports may differ. The selected NCBI package reports Hulse-KempLab annotation release 2021-11-22. Do not assume a Vadar_g... identifier occurs verbatim in the GenBank GFF3; map each published sequence to the current protein/CDS and gene/transcript models, and retain exact, unique, partial, multiple and no-hit outcomes.
 
 ## External reference membership
 
@@ -30,7 +30,24 @@ The target taxon identifier in the existing configuration was 2229202, which doe
 | VdDELLA2 | Vadar_g19556 | 1,746 | 582 | II; clusters with *Solanum lycopersicum* SlDELLA |
 | VdDELLA3 | Vadar_g25664 | 1,626 | 542 | IV; clusters with *Malus domestica* MdRGL3a/b |
 
-The table values are transcribed from the published Table 1. The article's adjacent narrative gives a different protein-length range (541–581 aa), so the sequence records in Supplementary Material 1 must be used to reconcile that discrepancy before final quantitative comparison. The reported lengths are reference expectations, not hard exclusion thresholds for a different annotation release.
+The table values are transcribed from the published Table 1. The article's adjacent narrative gives a protein-length range of 541–581 aa, inconsistent with Table 1's 582-aa value for VdDELLA2. Supplementary Material 1 (Table S1) includes the protein sequences used for the article's phylogeny; derive lengths directly from those sequence records before final quantitative comparison. Treat Table 1 as a published summary, not a hard exclusion threshold for another annotation release.
+
+
+## Published reference method and comparison boundary
+
+The 2024 study's phylogeny contains DELLA proteins from ten species and divides them into four groups of 15, 10, 5 and 8 members. It places VdDELLA1 in Group I with *Lactuca sativa* LsDELLA1/2; VdDELLA2 in Group II with *Solanum lycopersicum* SlDELLA; and VdDELLA3 in Group IV with *Malus domestica* MdRGL3a/b. Its tree was inferred by neighbor-joining in MEGA 7.0 with 1,000 bootstrap replicates. REACTR's configured phylogeny uses IQ-TREE and ultrafast bootstrap replicates. The comparison should therefore focus on broad cluster membership and support patterns, not expect identical branch lengths or exact topology from different alignments, taxa and inference methods.
+
+| Evidence element | Published 2024 study | Planned REACTR output |
+|---|---|---|
+| Query set | Five Arabidopsis DELLA proteins | The same five Arabidopsis DELLA queries already pinned in config |
+| Target candidate screening | BLAST against Phytozome *V. darrowii* database; HMMER 3.0/PF12041; CDD domain confirmation; manual redundancy removal | Target BLASTP and separate HMMER/Pfam domain evidence; candidate filtering must be reported explicitly |
+| Domain architecture | N-terminal DELLA and C-terminal GRAS | HMMER domain hits plus candidate sequence review |
+| Alignment/tree | Multiple sequence alignment; MEGA 7.0 neighbor-joining; 1,000 bootstrap replicates | REACTR MSA and IQ-TREE phylogeny; report actual aligner, model, bootstrap type and seed/settings from outputs |
+| Chromosome distribution | VdDELLA loci on chromosomes 2, 7 and 8 | GenBank GFF3 coordinate mapping and chromosome-context plot after locus crosswalk |
+| Gene structure | Protein/CDS and gene-family characterization in published figures | REACTR gene-structure outputs mapped to the current NCBI annotation |
+| Functional expression | qRT-PCR in leaves, stems, flowers and fruit; article Figure 6 specifies three-year-old ‘O’Neal’ plants | Not reproduced by this computational case study; do not imply that REACTR validates expression or cultivar-level function |
+
+**Plant-material distinction:** the article's gene-family identification is based on the *V. darrowii* genome resource. Its tissue-expression section separately identifies three-year-old ‘O’Neal’ plants as the qRT-PCR material. This case study compares reference gene/protein sequences and computational annotations; it does not treat those expression data as experimental validation in the NJ8810/NJ8807 reference-genome clone or in the NCBI-predicted loci.
 
 ## Planned analyses and acceptance evidence
 
@@ -50,7 +67,7 @@ The three published DELLA loci are a curated, published family-membership refere
 
 ## Running the preflight
 
-The dedicated workflow is `.github/workflows/della-assembly-preflight.yml`. It is an availability and metadata check, not a whole REACTR analysis. **Merging the corrected configuration/workflow to `main` triggers the preflight automatically.** A successful preflight on `main` automatically starts **Test Linux Full Pipeline** on that same source commit; a failed/blocked preflight does not start the biological run. For a repeat availability check, use **Actions → DELLA case-study assembly preflight → Run workflow**. The preflight uses NCBI Datasets CLI 18.44.1 and requests the exact pinned accessions. Its evidence artifact retains package SHA-256 values, byte counts, file-type presence checks, package catalogs and assembly reports; the large downloaded ZIP bundles are removed before upload.
+The dedicated workflow is `.github/workflows/della-assembly-preflight.yml`. It checks input availability and metadata, not biological accuracy. **Merging the corrected configuration/workflows to `main` triggers the preflight automatically.** A passing preflight calls the reusable **Test Linux Full Pipeline** workflow directly from the same `main` commit; a blocked package report fails the gate and prevents the biological run. For repeat availability checks, use **Actions → DELLA case-study assembly preflight → Run workflow**. The preflight uses NCBI Datasets CLI 18.44.1 and requests the exact pinned accessions. Its evidence artifact retains package SHA-256 values, byte counts, file-type presence checks, package catalogs and assembly reports; the large downloaded ZIP bundles are removed before upload.
 
 A **PASS** requires both accessions to provide genome FASTA, protein FASTA and GFF3. A BLOCKED result means the full run must not start against an incomplete NCBI bundle. In that case, a separately sourced annotation/proteome bundle needs a primary-provider URL, release/version, checksum, coordinate compatibility check and license/attribution record.
 
@@ -61,4 +78,4 @@ After a PASS, use the existing **Test Linux Full Pipeline** workflow (manual dis
 
 The first preflight completed with **PASS** on 2026-12-25. The versioned report is in [`preflight/README.md`](preflight/README.md). Run [#51842720447](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51842720447) used NCBI Datasets CLI 18.44.1. The Arabidopsis package (`GCA_000001735.2`) was 67,540,449 bytes with SHA-256 `bdffd3dae64eef4e713a29e35c9fb8f80341c12e73f0075e3823ab4627c5e804`; the *V. darrowii* package (`GCA_020921065.1`) was 197,625,390 bytes with SHA-256 `b7f33c34fbeb33c2d4542b4f358906b8bf0bef3937c480c24d8a53e90c73c11e`. Genome FASTA, protein FASTA and GFF3 were present in both packages.
 
-**Biological identity caveat:** the selected NCBI *V. darrowii* assembly is an F1 hybrid (NJ 8807/NJ 8810), annotated by Hulse-KempLab (annotation release 2021-11-22). The 2024 paper's experimental material was cultivar ‘O’Neal’, while its reported VdDELLA gene IDs are Phytozome-style identifiers. The case study will therefore compare the three published reference proteins to the NCBI bundle by sequence and coordinates, recording exact, unique, partial, multiple and no-hit outcomes. The same-species label is not treated as proof of identical genotype or annotation.
+**Biological identity caveat:** the selected NCBI *V. darrowii* assembly is an F1 hybrid (NJ 8807/NJ 8810), annotated by Hulse-KempLab (annotation release 2021-11-22). The article's qRT-PCR tissue-expression samples were three-year-old ‘O’Neal’ plants; those expression samples are separate from its genome-based gene-family identification. The NCBI reference assembly is clone NJ8810/NJ8807, so expression findings are not transferred to that clone. The case study will compare the three published gene-family protein sequences to the GenBank NCBI protein/CDS/GFF3 models by sequence and coordinates, recording exact, unique, partial, multiple and no-hit outcomes.
