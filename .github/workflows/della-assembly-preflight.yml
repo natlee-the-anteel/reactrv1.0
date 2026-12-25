@@ -115,7 +115,10 @@ jobs:
                   (root / f"{'arabidopsis' if label == 'Arabidopsis' else 'vaccinium_darrowii'}_assembly_report.jsonl").write_text(
                       "\n".join(reports), encoding="utf-8"
                   )
-              ok = archive.is_file() and all(found.values())
+              # Keep package checksum and metadata; do not upload full genome ZIPs.
+              if was_downloaded:
+                  archive.unlink()
+              ok = was_downloaded and all(found.values())
               overall = overall and ok
               report.append(
                   f"| {label} ({accession}) | {'yes' if was_downloaded else 'no'} | "
