@@ -407,7 +407,7 @@ jobs:
 
           path = Path("preflight/literature/12864_2024_10721_MOESM1_ESM.xlsx")
           with path.open("rb") as handle:
-              if handle.read(4) != b"PK\\x03\\x04":
+              if handle.read(4) != bytes.fromhex("504b0304"):
                   raise SystemExit("Supplement response is not a valid XLSX ZIP container")
           digest = hashlib.sha256(path.read_bytes()).hexdigest()
           workbook = load_workbook(path, read_only=True, data_only=True)
@@ -418,43 +418,62 @@ jobs:
               f"Sheets: {', '.join(workbook.sheetnames)}",
               "",
           ]
-          hits = 0
-          sequence_rows = []
+          sequence_records = []
+          target_names = {"VdDELLA1", "VdDELLA2", "VdDELLA3"}
           for sheet in workbook.worksheets:
               rows_out.append(f"## Sheet: {sheet.title} ({sheet.max_row} rows x {sheet.max_column} columns)")
               for row_number, row in enumerate(sheet.iter_rows(values_only=True), start=1):
                   values = ["" if value is None else str(value) for value in row]
-                  joined = " | ".join(values)
-                  if row_number <= 5 or any(token in joined for token in ("VdDELLA", "Vadar_g")):
+                  identifier = values[0].strip() if values else ""
+                  if sheet.title == "Table S1" and identifier in target_names:
+                      sequence = "".join(values[1].split()).upper() if len(values) > 1 else ""
+                      record = {
+                          "name": identifier,
+                          "sheet": sheet.title,
+                          "row": row_number,
+                          "length_aa": len(sequence),
+                          "md5": hashlib.md5(sequence.encode("ascii")).hexdigest(),
+                          "sha256": hashlib.sha256(sequence.encode("ascii")).hexdigest(),
+                      }
+                      sequence_records.append(record)
+                      rows_out.append(
+                          f"row {row_number}: {identifier} | [protein sequence omitted; {len(sequence)} aa; SHA-256 {record['sha256']}]"
+                      )
+                  elif row_number <= 5:
                       summarized = [
-                          f"[long cell: {len(value)} characters; starts {value[:45]!r}]"
+                          f"[long cell: {len(value)} characters; content omitted]"
                           if len(value) > 100 else value
                           for value in values
                       ]
                       rows_out.append(f"row {row_number}: " + " | ".join(summarized))
-                  if any(token in joined for token in ("VdDELLA", "Vadar_g")):
-                      hits += 1
-                      sequence_rows.append({"sheet": sheet.title, "row": row_number, "values": values})
               rows_out.append("")
-          rows_out.append(f"Rows containing VdDELLA/Vadar_g identifiers: {hits}")
+          workbook.close()
+          rows_out.append(f"Published VdDELLA protein sequence records: {len(sequence_records)}")
+          if {record["name"] for record in sequence_records} != target_names:
+              raise SystemExit(
+                  "Supplement Table S1 did not provide exactly the three expected VdDELLA identifiers"
+              )
           Path("preflight/literature/workbook-inspection.txt").write_text(
-              "\\n".join(rows_out) + "\\n", encoding="utf-8"
+              "\n".join(rows_out) + "\n", encoding="utf-8"
           )
-          Path("preflight/literature/published-della-rows.json").write_text(
-              json.dumps(sequence_rows, indent=2) + "\\n", encoding="utf-8"
-          )
-          status_path = Path("preflight/literature/status.txt")
-          source_line = status_path.read_text(encoding="utf-8").splitlines()[0]
-          status_path.write_text(
-              source_line + f"\\nSUPPLEMENT_STATUS=downloaded\\nSHA256={digest}\\nBYTES={path.stat().st_size}\\n",
+          Path("preflight/literature/published-della-sequence-manifest.json").write_text(
+              json.dumps(sequence_records, indent=2, sort_keys=True) + "\n",
               encoding="utf-8",
           )
-          print("\\n".join(rows_out))
+          status_path = Path("preflight/literature/status.txt")
+          current_status = status_path.read_text(encoding="utf-8").rstrip()
+          status_path.write_text(
+              current_status
+              + f"\nSUPPLEMENT_STATUS=downloaded\nSHA256={digest}\nBYTES={path.stat().st_size}\n"
+              + f"VdDELLA_SEQUENCE_RECORDS={len(sequence_records)}\n",
+              encoding="utf-8",
+          )
+          print("\n".join(rows_out))
           PY
           then
             echo "SUPPLEMENT_STATUS=downloaded_but_parse_failed" >> preflight/literature/status.txt
-            echo "Valid XLSX was retrieved, but the preflight parser could not inspect it. The crosswalk remains pending." > preflight/literature/workbook-inspection.txt
-            rm -f preflight/literature/published-della-rows.json
+            echo "A valid XLSX was retrieved, but its workbook parser or expected-record validation failed. The sequence crosswalk remains pending." > preflight/literature/workbook-inspection.txt
+            rm -f preflight/literature/published-della-sequence-manifest.json
           fi
       - name: Upload assembly preflight evidence
         if: always()
