@@ -3,6 +3,7 @@ name: DELLA case-study assembly preflight
 on:
   push:
     branches:
+      - main
       - study/della-vaccinium-darrowii-20261225
     paths:
       - .github/workflows/della-assembly-preflight.yml
