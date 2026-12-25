@@ -96,6 +96,7 @@ jobs:
               if was_downloaded:
                   blob = archive.read_bytes()
                   sha = hashlib.sha256(blob).hexdigest()
+                  archive_bytes = len(blob)
                   with zipfile.ZipFile(archive) as zf:
                       for name in zf.namelist():
                           low = name.lower()
