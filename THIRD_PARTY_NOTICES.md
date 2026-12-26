@@ -24,6 +24,12 @@ The image SPDX records 13 JARs in the EMBOSS/JEMBOSS installation. Version-match
 
 JavaMail 1.3.2, SAAJ 1.2, servlet 2.3.1, JEMBOSS.jar and resources.jar remain unresolved at the exact-artifact level. The Sun notice inventory lists JavaMail 1.3, 1.3.1 and 1.3.3 but not 1.3.2; do not assume the adjacent-version terms apply without inspecting the installed JAR. Likewise, licenses for the JAX-RPC and Servlet **specifications** are not substitutes for the binary component terms. Retain this distinction when assembling final notices.
 
+## Additional JEMBOSS dependency findings
+
+In addition to the dual-\`NOASSERTION\` queue, the installed \`lib/axis\` directory includes Commons Discovery 0.2-dev and Commons Logging 1.0.3. Version-matched Oracle third-party inventories list Commons Discovery 0.2 and Commons Logging 1.0.3 under Apache-2.0. Commons Logging's SPDX conclusion remains an opaque \`LicenseRef\`, so reconcile it with the exact installed archive and retain the matching LICENSE/NOTICE text. These two package records are not part of the 96 dual-\`NOASSERTION\` residual. The detailed component-level evidence and limitations are in [the license review](docs/optional_tools_and_licenses.md#additional-embossjemboss-axis-dependencies-outside-the-96-record-noassertion-cohort).
+
+JEMBOSS itself is built from EMBOSS/JEMBOSS source rather than being a third-party Java dependency; the local JAR has a GPL-2 top-level license and sampled source files include both GPL-2-or-later and LGPL-2-or-later headers, so the complete source-level file/notice review remains required. \`resources.jar\` is generated from EMBOSS substitution matrices and needs data-file attribution review. Neither generated artifact should be counted as an independent external Java library. Axis 1.2RC1 and its companion JARs remain subject to exact release archive and embedded notice checks.
+
 ## Still required for a release
 
 - Resolve exact Conda/pip packages for the final release image, including transitive dependencies, package source/channel, license metadata and checksums.
