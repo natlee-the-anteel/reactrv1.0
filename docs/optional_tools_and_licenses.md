@@ -41,29 +41,29 @@ This section maps the residual from the exact SPDX image inventory generated for
 | No-PURL executable detections | 9 | 14 | pip vendored distlib launchers and setuptools entry-point executables under `site-packages` | Trace the six `Simple Launcher` detections to pip's vendored distlib files (`t32.exe`, `t64*.exe`, `w32.exe`, `w64*.exe`) and the eight `cli*`/`gui*` detections to setuptools launchers. Determine the owning package and license from the exact installed package rather than counting each PE launcher as an independent software project. |
 | OCI self-record | 1 | 1 | `pkg:oci/ghcr.io/natlee-the-anteel/reactrv1.0@...` | Retain in the image SBOM for traceability, but exclude the image's own self-record from third-party dependency totals. |
 
-The 17 unique Go identities are repeated once per executable in \`rchive.Linux\`, \`transmute.Linux\` and \`xtract.Linux\`, producing 51 SPDX package records. NCBI's EDirect documentation identifies those three tools as the Go-implemented EDirect utilities. The parent EDirect package is currently described by Bioconda as Public Domain; however, the historical SPDX inventory does not identify the installed EDirect Conda package version/build, so the current recipe's version must not be projected onto the old image. [NCBI EDirect release notes](https://www.ncbi.nlm.nih.gov/sites/books/NBK564895/); [Bioconda EDirect recipe](https://bioconda.github.io/recipes/entrez-direct/README.html).
+The 17 unique Go identities are repeated once per executable in `rchive.Linux`, `transmute.Linux` and `xtract.Linux`, producing 51 SPDX package records. NCBI's EDirect documentation identifies those three tools as the Go-implemented EDirect utilities. The parent EDirect package is currently described by Bioconda as Public Domain; however, the historical SPDX inventory does not identify the installed EDirect Conda package version/build, so the current recipe's version must not be projected onto the old image. [NCBI EDirect release notes](https://www.ncbi.nlm.nih.gov/sites/books/NBK564895/); [Bioconda EDirect recipe](https://bioconda.github.io/recipes/entrez-direct/README.html).
 
-The two own/main-module identities are \`command-line-arguments\` and \`eutils\` (no meaningful version recorded). The remaining 15 identities have these upstream licenses in the exact version/tag/commit LICENSE files linked below. These are license identifications, not proof that the old container retained all required license texts; include the texts in the final SBOM/notice archive.
+The two own/main-module identities are `command-line-arguments` and `eutils` (no meaningful version recorded). The remaining 15 identities have these upstream licenses in the exact version/tag/commit LICENSE files linked below. These are license identifications, not proof that the old container retained all required license texts; include the texts in the final SBOM/notice archive.
 
 | Go module | SBOM version | Upstream LICENSE at the SBOM version/tag/commit |
 | --- | --- | --- |
-| \`github.com/fatih/color\` | \`v1.17.0\` | MIT — [LICENSE.md](https://github.com/fatih/color/blob/v1.17.0/LICENSE.md) |
-| \`github.com/gedex/inflector\` | \`v0.0.0-20170307190818-16278e9db813\` | BSD-2-Clause — [LICENSE.md at commit 16278e9db813](https://github.com/gedex/inflector/blob/16278e9db813/LICENSE.md) |
-| \`github.com/goccy/go-yaml\` | \`v1.11.3\` | MIT — [LICENSE](https://github.com/goccy/go-yaml/blob/v1.11.3/LICENSE) |
-| \`github.com/klauspost/compress\` | \`v1.17.9\` | BSD-3-Clause — [LICENSE](https://github.com/klauspost/compress/blob/v1.17.9/LICENSE) |
-| \`github.com/klauspost/cpuid\` | \`v1.3.1\` | MIT — [LICENSE](https://github.com/klauspost/cpuid/blob/v1.3.1/LICENSE) |
-| \`github.com/klauspost/pgzip\` | \`v1.2.6\` | MIT — [LICENSE](https://github.com/klauspost/pgzip/blob/v1.2.6/LICENSE) |
-| \`github.com/komkom/toml\` | \`v0.1.2\` | MIT — [LICENSE](https://github.com/komkom/toml/blob/v0.1.2/LICENSE) |
-| \`github.com/mattn/go-colorable\` | \`v0.1.13\` | MIT — [LICENSE](https://github.com/mattn/go-colorable/blob/v0.1.13/LICENSE) |
-| \`github.com/mattn/go-isatty\` | \`v0.0.20\` | MIT — [LICENSE](https://github.com/mattn/go-isatty/blob/v0.0.20/LICENSE) |
-| \`github.com/pbnjay/memory\` | \`v0.0.0-20210728143218-7b4eea64cf58\` | BSD-3-Clause — [LICENSE at commit 7b4eea64cf58](https://github.com/pbnjay/memory/blob/7b4eea64cf58/LICENSE) |
-| \`github.com/pkg/errors\` | \`v0.9.1\` | BSD-2-Clause — [LICENSE](https://github.com/pkg/errors/blob/v0.9.1/LICENSE) |
-| \`github.com/surgebase/porter2\` | \`v0.0.0-20150829210152-56e4718818e8\` | Apache-2.0 — [LICENSE at commit 56e4718818e8](https://github.com/surgebase/porter2/blob/56e4718818e8/LICENSE) |
-| \`golang.org/x/sys\` | \`v0.20.0\` | BSD-3-Clause — [LICENSE](https://github.com/golang/sys/blob/v0.20.0/LICENSE) |
-| \`golang.org/x/text\` | \`v0.16.0\` | BSD-3-Clause — [LICENSE](https://github.com/golang/text/blob/v0.16.0/LICENSE) |
-| \`golang.org/x/xerrors\` | \`v0.0.0-20200804184101-5ec99f83aff1\` | BSD-3-Clause — [LICENSE at commit 5ec99f83aff1](https://github.com/golang/xerrors/blob/5ec99f83aff1/LICENSE) |
+| `github.com/fatih/color` | `v1.17.0` | MIT — [LICENSE.md](https://github.com/fatih/color/blob/v1.17.0/LICENSE.md) |
+| `github.com/gedex/inflector` | `v0.0.0-20170307190818-16278e9db813` | BSD-2-Clause — [LICENSE.md at commit 16278e9db813](https://github.com/gedex/inflector/blob/16278e9db813/LICENSE.md) |
+| `github.com/goccy/go-yaml` | `v1.11.3` | MIT — [LICENSE](https://github.com/goccy/go-yaml/blob/v1.11.3/LICENSE) |
+| `github.com/klauspost/compress` | `v1.17.9` | BSD-3-Clause — [LICENSE](https://github.com/klauspost/compress/blob/v1.17.9/LICENSE) |
+| `github.com/klauspost/cpuid` | `v1.3.1` | MIT — [LICENSE](https://github.com/klauspost/cpuid/blob/v1.3.1/LICENSE) |
+| `github.com/klauspost/pgzip` | `v1.2.6` | MIT — [LICENSE](https://github.com/klauspost/pgzip/blob/v1.2.6/LICENSE) |
+| `github.com/komkom/toml` | `v0.1.2` | MIT — [LICENSE](https://github.com/komkom/toml/blob/v0.1.2/LICENSE) |
+| `github.com/mattn/go-colorable` | `v0.1.13` | MIT — [LICENSE](https://github.com/mattn/go-colorable/blob/v0.1.13/LICENSE) |
+| `github.com/mattn/go-isatty` | `v0.0.20` | MIT — [LICENSE](https://github.com/mattn/go-isatty/blob/v0.0.20/LICENSE) |
+| `github.com/pbnjay/memory` | `v0.0.0-20210728143218-7b4eea64cf58` | BSD-3-Clause — [LICENSE at commit 7b4eea64cf58](https://github.com/pbnjay/memory/blob/7b4eea64cf58/LICENSE) |
+| `github.com/pkg/errors` | `v0.9.1` | BSD-2-Clause — [LICENSE](https://github.com/pkg/errors/blob/v0.9.1/LICENSE) |
+| `github.com/surgebase/porter2` | `v0.0.0-20150829210152-56e4718818e8` | Apache-2.0 — [LICENSE at commit 56e4718818e8](https://github.com/surgebase/porter2/blob/56e4718818e8/LICENSE) |
+| `golang.org/x/sys` | `v0.20.0` | BSD-3-Clause — [LICENSE](https://github.com/golang/sys/blob/v0.20.0/LICENSE) |
+| `golang.org/x/text` | `v0.16.0` | BSD-3-Clause — [LICENSE](https://github.com/golang/text/blob/v0.16.0/LICENSE) |
+| `golang.org/x/xerrors` | `v0.0.0-20200804184101-5ec99f83aff1` | BSD-3-Clause — [LICENSE at commit 5ec99f83aff1](https://github.com/golang/xerrors/blob/5ec99f83aff1/LICENSE) |
 
-License-family summary for the 15 third-party module identities: seven MIT, five BSD-3-Clause, two BSD-2-Clause and one Apache-2.0. The SPDX records remain \`NOASSERTION\` because the scanner extracted Go module metadata from the compiled executables rather than finding a package manager's license field. Reconcile these upstream files with the build-time \`go-licenses\` metadata from the matching installed EDirect release before marking the binary's complete notice obligations satisfied.
+License-family summary for the 15 third-party module identities: seven MIT, five BSD-3-Clause, two BSD-2-Clause and one Apache-2.0. The SPDX records remain `NOASSERTION` because the scanner extracted Go module metadata from the compiled executables rather than finding a package manager's license field. Reconcile these upstream files with the build-time `go-licenses` metadata from the matching installed EDirect release before marking the binary's complete notice obligations satisfied.
 
 ### Exact JAR identities and licensing status
 
