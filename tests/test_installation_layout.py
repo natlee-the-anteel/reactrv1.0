@@ -174,3 +174,27 @@ def test_selected_gene_extraction_accepts_empty_gmap_results() -> None:
     assert "awk -F'Name='" in rule
     assert 'grep "Name="' not in rule
     assert 'sort -u > {output.txt}' in rule
+
+
+def test_case_study_runtime_manifest_uses_controller_python() -> None:
+    workflow = (ROOT / ".github" / "workflows" / "test-linux-full-pipeline.yml").read_text()
+    manifest_step = workflow.split(
+        "      - name: Build case-study checksum manifest", 1
+    )[1].split("      - name: Upload DELLA case-study", 1)[0]
+    assert "runtime_versions_path = provenance / \"runtime-versions.txt\"" in manifest_step
+    assert '"python": controller_python' in manifest_step
+    assert '"controller_python": controller_python' in manifest_step
+    assert '"manifest_generator_python": platform.python_version()' in manifest_step
+    assert '"python": platform.python_version()' not in manifest_step
+    assert '"runtime_versions_sha256": sha256(runtime_versions_path)' in manifest_step
+
+
+def test_case_study_runtime_probe_reads_meme_from_annotation_environment() -> None:
+    workflow = (ROOT / ".github" / "workflows" / "test-linux-full-pipeline.yml").read_text()
+    runtime_step = workflow.split(
+        "      - name: Record installed runtime versions", 1
+    )[1].split("      - name: Check available disk space", 1)[0]
+    assert "find .snakemake/conda" in runtime_step
+    assert 'conda list --prefix "$annotation_prefix" --json meme' in runtime_step
+    assert "MEME (annotation rule environment)" in runtime_step
+    assert 'echo "MEME: $(meme --version' not in runtime_step
