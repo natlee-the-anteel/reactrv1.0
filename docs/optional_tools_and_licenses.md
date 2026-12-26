@@ -48,7 +48,7 @@ The two own/main-module identities are `command-line-arguments` and `eutils` (no
 | Go module | SBOM version | Upstream LICENSE at the SBOM version/tag/commit |
 | --- | --- | --- |
 | `github.com/fatih/color` | `v1.17.0` | MIT — [LICENSE.md](https://github.com/fatih/color/blob/v1.17.0/LICENSE.md) |
-| `github.com/gedex/inflector` | `v0.0.0-20170307190818-16278e9db813` | BSD-2-Clause — [LICENSE.md at commit 16278e9db813](https://github.com/gedex/inflector/blob/16278e9db813/LICENSE.md) |
+| `github.com/gedex/inflector` | `v0.0.0-20170307190818-16278e9db813` | BSD-2-Clause — [LICENSE.md at commit 16278e9db813](https://github.com/gedex/inflector/blob/16278e9db813/LICENSE.md); the same release also contains a CakePHP MIT attribution/license file referenced by its BSD-licensed source, which should be retained when redistributing the module ([CakePHP_LICENSE.txt](https://github.com/gedex/inflector/blob/16278e9db813/CakePHP_LICENSE.txt)). |
 | `github.com/goccy/go-yaml` | `v1.11.3` | MIT — [LICENSE](https://github.com/goccy/go-yaml/blob/v1.11.3/LICENSE) |
 | `github.com/klauspost/compress` | `v1.17.9` | BSD-3-Clause — [LICENSE](https://github.com/klauspost/compress/blob/v1.17.9/LICENSE) |
 | `github.com/klauspost/cpuid` | `v1.3.1` | MIT — [LICENSE](https://github.com/klauspost/cpuid/blob/v1.3.1/LICENSE) |
