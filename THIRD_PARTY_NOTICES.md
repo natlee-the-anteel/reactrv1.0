@@ -18,6 +18,18 @@ REACTR's own source code is distributed under the [MIT License](LICENSE). The fo
 | Biopython | 1.85 dependency pin | Biopython License Agreement; some files are dual-licensed BSD-3-Clause. | [Biopython LICENSE](https://github.com/biopython/biopython/blob/master/LICENSE.rst) |
 | DeepLoc2 | Not installed by default; separate access | Separate access/license conditions apply. | Do not bundle weights or credentials without permission. |
 
+## Legacy JEMBOSS Java components detected in the 8136107 image
+
+The image SPDX records 13 JARs in the EMBOSS/JEMBOSS installation. Version-matched third-party evidence currently identifies Activation Framework 1.0.2 under Sun's source/binary redistribution grant (copyright/condition/disclaimer retention and no endorsement), JAX-RPC 1.1 under Apache-2.0, Jakarta Regexp 1.2 under Apache-2.0, and Log4j 1.2.8 under Apache-2.0. WSDL4J 1.5 is provisionally mapped to CPL-1.0 based on the WSDL4J 1.5.1 release family, pending exact archive confirmation. JalviewLite/Applet is described as GPL in the original Jalview 2 paper, but the SBOM has no version for the bundled applet, so its exact GPL version and notice still need confirmation. The exact list, paths, sources and outstanding checks are in [the SPDX trace table](docs/optional_tools_and_licenses.md#exact-jar-identities-and-licensing-status).
+
+JavaMail 1.3.2, SAAJ 1.2, servlet 2.3.1, JEMBOSS.jar and resources.jar remain unresolved at the exact-artifact level. The Sun notice inventory lists JavaMail 1.3, 1.3.1 and 1.3.3 but not 1.3.2; do not assume the adjacent-version terms apply without inspecting the installed JAR. Likewise, licenses for the JAX-RPC and Servlet **specifications** are not substitutes for the binary component terms. Retain this distinction when assembling final notices.
+
+## Additional JEMBOSS dependency findings
+
+In addition to the dual-`NOASSERTION` queue, the installed `lib/axis` directory includes Commons Discovery 0.2-dev and Commons Logging 1.0.3. Version-matched Oracle third-party inventories list Commons Discovery 0.2 and Commons Logging 1.0.3 under Apache-2.0. The installed Commons Discovery metadata says `0.2-dev`, so correspondence to the archived 0.2 release is strong but not yet proven for that development build. Commons Logging's SPDX conclusion remains an opaque `LicenseRef`, so reconcile it with the exact installed archive and retain the matching LICENSE/NOTICE text. These two package records are not part of the 96 dual-`NOASSERTION` residual. The detailed component-level evidence and limitations are in [the license review](docs/optional_tools_and_licenses.md#additional-embossjemboss-axis-dependencies-outside-the-96-record-noassertion-cohort).
+
+JEMBOSS itself is built from EMBOSS/JEMBOSS source rather than being a third-party Java dependency; the local JAR has a GPL-2 top-level license and sampled source files include both GPL-2-or-later and LGPL-2-or-later headers, so the complete source-level file/notice review remains required. `resources.jar` is generated from EMBOSS substitution matrices and needs data-file attribution review. Neither generated artifact should be counted as an independent external Java library. Axis 1.2RC1 and its companion JARs remain subject to exact release archive and embedded notice checks.
+
 ## Still required for a release
 
 - Resolve exact Conda/pip packages for the final release image, including transitive dependencies, package source/channel, license metadata and checksums.
@@ -29,4 +41,12 @@ REACTR's own source code is distributed under the [MIT License](LICENSE). The fo
 - [ ] Preserve these exact SBOM files, source-image digest and build metadata in a durable semantic release before Actions artifact retention expires; rerun for the final semantic-release commit.
 - [ ] Complete the separate optional-tool/database and transitive license review, including all upstream notices and restrictions; SBOM generation is inventory only, not license approval.
 
-The current [optional-tools/license review](docs/optional_tools_and_licenses.md) records the known restrictions and outstanding review work. Licensing is **not yet fully cleared** for a public release.
+## Later image inventory snapshot (source commit 8136107)
+
+A later immutable `linux/amd64` image for source commit `8136107fbe14d758cfaa4f5fefb6045170bc6297` was built and digest-smoke-tested in workflow [#51872826812](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51872826812). Its digest is `sha256:55e35cd9b23d54ad216709f085b31c95a16c8b934fb624fca1143b9a8c980531`. Its SPDX artifact #17882397518 contains 285 package records: 275 `licenseConcluded=NOASSERTION`, 106 `licenseDeclared=NOASSERTION`, and all 285 copyright fields are `NOASSERTION`. The CycloneDX artifact #17882233162 contains 3,151 components, 2,962 without a license field (including file-level components).
+
+The SPDX package-level residual has 96 records in which both license fields are `NOASSERTION`; those reduce to 57 distinct `(name, version, purl)` identities (48 with a PURL and nine without). This residual includes one record for the OCI image itself and several scanner detections of executable files vendored inside installed packages. It is not a count of 57 verified third-party projects. The full source-path trace and grouped review queue are in [the optional-tools/license review](docs/optional_tools_and_licenses.md#spdx-noassertion-trace-8136107).
+
+The digest, SPDX and CycloneDX artifacts for `8136107` are temporary Actions artifacts with expiry 2027-03-26. Their checksums and the source-revision boundary are recorded in `docs/release_provenance_ledger.md`. This is a historical image preceding PR #140; a final-release image/SBOM rebuild is still required. The residual queue is not license clearance.
+
+The current [optional-tools/license review](docs/optional_tools_and_licenses.md) records the known restrictions and outstanding review work. The 713dcd6 and 8136107 SBOMs are historical inventories, not the final release SBOM. Licensing is **not yet fully cleared** for a public release.
