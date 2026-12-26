@@ -94,7 +94,7 @@ if [[ "${REACTR_INSTALL_ASSETS:-1}" == "1" ]]; then
         (cd "$SRC" && make)
         install -m 0755 "$SRC/MCScanX" "$PRESET/MCScanX"
         install -m 0755 "$SRC/duplicate_gene_classifier" "$PRESET/duplicate_gene_classifier"
-        printf '%s\\n' "$MC_BUILD_ID" > "$MC_BUILD_MARKER.tmp"
+        printf '%s\n' "$MC_BUILD_ID" > "$MC_BUILD_MARKER.tmp"
         mv "$MC_BUILD_MARKER.tmp" "$MC_BUILD_MARKER"
         rm -rf "$TMP_DIR"
         trap - EXIT
