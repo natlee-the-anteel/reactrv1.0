@@ -18,6 +18,12 @@ REACTR's own source code is distributed under the [MIT License](LICENSE). The fo
 | Biopython | 1.85 dependency pin | Biopython License Agreement; some files are dual-licensed BSD-3-Clause. | [Biopython LICENSE](https://github.com/biopython/biopython/blob/master/LICENSE.rst) |
 | DeepLoc2 | Not installed by default; separate access | Separate access/license conditions apply. | Do not bundle weights or credentials without permission. |
 
+## Legacy JEMBOSS Java components detected in the 8136107 image
+
+The image SPDX records 13 JARs in the EMBOSS/JEMBOSS installation. Version-matched third-party evidence currently identifies Activation Framework 1.0.2 under Sun's source/binary redistribution grant (copyright/condition/disclaimer retention and no endorsement), JAX-RPC 1.1 under Apache-2.0, Jakarta Regexp 1.2 under Apache-2.0, and Log4j 1.2.8 under Apache-2.0. WSDL4J 1.5 is provisionally mapped to CPL-1.0 based on the WSDL4J 1.5.1 release family, pending exact archive confirmation. JalviewLite/Applet is described as GPL in the original Jalview 2 paper, but the SBOM has no version for the bundled applet, so its exact GPL version and notice still need confirmation. The exact list, paths, sources and outstanding checks are in [the SPDX trace table](docs/optional_tools_and_licenses.md#exact-jar-identities-and-licensing-status).
+
+JavaMail 1.3.2, SAAJ 1.2, servlet 2.3.1, JEMBOSS.jar and resources.jar remain unresolved at the exact-artifact level. The Sun notice inventory lists JavaMail 1.3, 1.3.1 and 1.3.3 but not 1.3.2; do not assume the adjacent-version terms apply without inspecting the installed JAR. Likewise, licenses for the JAX-RPC and Servlet **specifications** are not substitutes for the binary component terms. Retain this distinction when assembling final notices.
+
 ## Still required for a release
 
 - Resolve exact Conda/pip packages for the final release image, including transitive dependencies, package source/channel, license metadata and checksums.
