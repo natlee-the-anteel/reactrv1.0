@@ -58,3 +58,6 @@ def test_published_container_keeps_primersearch_but_excludes_unused_jemboss_java
         assert "share/EMBOSS/jemboss" in recipe
         assert "test ! -e /opt/conda/envs/reactr/share/EMBOSS/jemboss" in recipe
         assert "rm -rf /opt/conda/envs/reactr/share/EMBOSS/jemboss" in recipe
+        assert "share/EMBOSS/jemboss' -prune" in recipe
+        assert "test -z" in recipe
+        assert "find /opt/conda/pkgs" in recipe

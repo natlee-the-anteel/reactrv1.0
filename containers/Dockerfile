@@ -18,7 +18,9 @@ RUN micromamba create --yes --name reactr --file workflow/envs/controller.yaml \
     && micromamba run --name reactr python -m pip install --no-cache-dir -r dev/requirements-dev.txt \
     && test -x /opt/conda/envs/reactr/bin/primersearch \
     && rm -rf /opt/conda/envs/reactr/share/EMBOSS/jemboss \
+    && find /opt/conda/pkgs -type d -path '*/share/EMBOSS/jemboss' -prune -exec rm -rf {} + \
     && test ! -e /opt/conda/envs/reactr/share/EMBOSS/jemboss \
+    && test -z "$(find /opt/conda/pkgs -type d -path '*/share/EMBOSS/jemboss' -print -quit)" \
     && micromamba clean --all --yes
 
 USER $MAMBA_USER

@@ -31,7 +31,9 @@ From: mambaorg/micromamba:2.10.0@sha256:e1476182cd40eb1f7c0cfae4adec9bfd78f3d7f0
     /bin/micromamba run --name reactr python -m pip install --no-cache-dir -r /opt/reactr/dev/requirements-dev.txt
     /bin/test -x /opt/conda/envs/reactr/bin/primersearch
     /bin/rm -rf /opt/conda/envs/reactr/share/EMBOSS/jemboss
+    /usr/bin/find /opt/conda/pkgs -type d -path '*/share/EMBOSS/jemboss' -prune -exec /bin/rm -rf {} +
     /bin/test ! -e /opt/conda/envs/reactr/share/EMBOSS/jemboss
+    /bin/test -z "$(/usr/bin/find /opt/conda/pkgs -type d -path '*/share/EMBOSS/jemboss' -print -quit)"
     /bin/micromamba clean --all --yes
 
 %environment
@@ -52,6 +54,7 @@ From: mambaorg/micromamba:2.10.0@sha256:e1476182cd40eb1f7c0cfae4adec9bfd78f3d7f0
     python -c "import snakemake, yaml, pytest; assert snakemake.__version__ == '8.25.5'"
     test -x /opt/conda/envs/reactr/bin/primersearch
     test ! -e /opt/conda/envs/reactr/share/EMBOSS/jemboss
+    test -z "$(/usr/bin/find /opt/conda/pkgs -type d -path '*/share/EMBOSS/jemboss' -print -quit)"
     cp -a /opt/reactr /tmp/reactr-smoke
     cd /tmp/reactr-smoke
     python bin/validate_reactr.py --profile quick --output-dir /tmp/reactr-validation
