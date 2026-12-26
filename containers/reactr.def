@@ -50,6 +50,8 @@ From: mambaorg/micromamba:2.10.0@sha256:e1476182cd40eb1f7c0cfae4adec9bfd78f3d7f0
 %test
     python --version
     python -c "import snakemake, yaml, pytest; assert snakemake.__version__ == '8.25.5'"
+    test -x /opt/conda/envs/reactr/bin/primersearch
+    test ! -e /opt/conda/envs/reactr/share/EMBOSS/jemboss
     cp -a /opt/reactr /tmp/reactr-smoke
     cd /tmp/reactr-smoke
     python bin/validate_reactr.py --profile quick --output-dir /tmp/reactr-validation
