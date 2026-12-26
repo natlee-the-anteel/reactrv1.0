@@ -9,6 +9,21 @@ This page maps manuscript claims to the exact result packages. It is a navigatio
 - Frozen accessions: Arabidopsis base/reference GCF_000001735.4; rice target GCF_001433935.1.
 - Manifests: `study/manifests/datasets.yaml` and `study/manifests/checksums.sha256`.
 
+## DELLA / blueberry case-study diagnostic evidence
+
+- Main-branch assembly/supplement preflight and reusable full-pipeline attempt: [workflow #51868740379](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51868740379), source commit `417255a4cda1caf65e6188cf030ad0fef655ac0a`. Both assemblies supplied genome FASTA, protein FASTA and GFF3; Supplementary Material 1 from PMC article version `PMC11360860.1` was retrieved and parsed.
+- Preflight artifact: [#17881395575](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51868740379/artifacts/17881395575). Supplement XLSX: 19,888 bytes; MD5 `d1d59ab93b7b574dab328d89912562a0`; SHA-256 `d2d909e3e45b890b3111c301b34e700a38d4e515b41975d72e928111d08efd9c`.
+- Automated published-protein crosswalk: **PASS**, three Table S1 proteins each matched one exact unique target proteome entry at 100% identity and query/subject coverage, and each mapped to one unique gene in the target GFF3:
+  - VdDELLA1 → `KAH7834344.1` → `gene-Vadar_015073`, `CM037152.1:8,550,901–8,552,586 (+)`.
+  - VdDELLA2 → `KAH7851477.1` → `gene-Vadar_012174`, `CM037158.1:2,310,817–2,312,562 (+)`.
+  - VdDELLA3 → `KAH7850284.1` → `gene-Vadar_030397`, `CM037157.1:34,175,947–34,177,572 (−)`.
+- Target protein FASTA SHA-256: `56fd558e696244be4c70a3963e5ff86eee8d766aaf38fde53ef7e845c7100eb7`; target GFF3 SHA-256: `731074b6abe8abc7cce72358d63864aa1f04a4e56603963a0f3155df42324cdb`.
+- The full loader stopped after 24/40 tasks at `make_proteome_db`: BLAST+ 2.16.0 rejected the unsupported `-num_threads` option passed to `makeblastdb`. MainPipeline passes 1 and 2 were skipped; no downstream candidate/domain/alignment/tree/synteny/gene-structure results should be inferred from this run. See [Issue #141 / PR #142](https://github.com/natlee-the-anteel/reactrv1.0/pull/142).
+- Diagnostic artifact: [#17884635545](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51868740379/artifacts/17884635545), 289,123,853 bytes, ZIP SHA-256 `6a8a856ac45502b75ce9ede57686daafa5e7b4a533fde8756ff5f609e68bf6d2`, temporary Actions retention through 2027-03-26. It contains run inputs/provenance, checksums, CDS conflict reports, crosswalk TSV/JSON/status and logs; it is not a permanent Release archive.
+- Runtime-version attribution in the run manifest is under correction: the manifest reported runner Python 3.14.4 while controller runtime log records Python 3.12.10; MEME was probed in the wrong environment although the annotation rule environment pins 5.5.9. See [Issue #143 / PR #144](https://github.com/natlee-the-anteel/reactrv1.0/pull/144).
+
+This evidence confirms the identity and unique NCBI locus mapping of the three published proteins. It does **not** establish end-to-end REACTR family recovery, orthology, domain architecture, phylogenetic placement, synteny, gene structure, or experimental function.
+
 ## OrthoDB v11 pilot
 
 The original raw-response transport artifact came from [live-freeze workflow #50894982008](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/50894982008), artifact [#17481835466](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/50894982008/artifacts/17481835466). The permanent [raw-response Release `reactr-orthodb-v11-raw-51658154662-1`](https://github.com/natlee-the-anteel/reactrv1.0/releases/tag/reactr-orthodb-v11-raw-51658154662-1) was produced by archive workflow [#51658154662](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51658154662), which verified 61/61 payloads (6,886,219 bytes) against the manifest. The `.tar.zst` asset is 592,887 bytes, SHA-256 `1cf7635a889aef11d6e890183a958921fbf7032267d6a8f1424082e78abc17cd`; its `.sha256` sidecar is included in the Release. The original inner tar.gz was 8,147,792 bytes, SHA-256 `5a30e3ff08ff2006aa8cb948d2e694913544b8b3db05f34f7ab6056299894ee2`. The compact evaluation archive below is separate from this raw API-response archive.
