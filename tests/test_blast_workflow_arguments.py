@@ -2,18 +2,39 @@
 from pathlib import Path
 import unittest
 
-MODULE = Path(__file__).resolve().parents[1] / "modules" / "02_query_filtering.smk"
+ROOT = Path(__file__).resolve().parents[1]
+MODULE = ROOT / "modules" / "02_query_filtering.smk"
 
 
 class BlastWorkflowRegressionTests(unittest.TestCase):
-    def test_makeblastdb_does_not_use_blastp_thread_option(self):
-        lines = MODULE.read_text().splitlines()
-        commands = [line for line in lines if "makeblastdb -in" in line]
-        self.assertEqual(len(commands), 2)
-        for command in commands:
-            self.assertNotIn("-num_threads", command)
-        self.assertTrue(any("blastp -query" in line and "-num_threads" in line
-                            for line in lines))
+    def test_makeblastdb_commands_do_not_use_blastp_thread_option(self):
+        workflow_files = sorted(
+            set(ROOT.rglob("*.smk")) | set(ROOT.rglob("Snakefile"))
+        )
+        commands = []
+        for path in workflow_files:
+            for line_number, line in enumerate(path.read_text().splitlines(), 1):
+                if "makeblastdb" in line and not line.lstrip().startswith("#"):
+                    commands.append((path, line_number, line))
+
+        self.assertTrue(commands, "No makeblastdb invocation found in workflow files")
+        unsupported = [
+            (path, line_number, line)
+            for path, line_number, line in commands
+            if "-num_threads" in line
+        ]
+        self.assertEqual(
+            unsupported,
+            [],
+            "makeblastdb does not accept BLASTP's -num_threads option",
+        )
+
+        # The threading option remains on the BLASTP search executable itself.
+        module_lines = MODULE.read_text().splitlines()
+        self.assertTrue(
+            any("blastp -query" in line and "-num_threads" in line
+                for line in module_lines)
+        )
 
     def test_target_rows_use_real_tab_and_newline_delimiters(self):
         text = MODULE.read_text()

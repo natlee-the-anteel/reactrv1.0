@@ -6,10 +6,9 @@ rule make_proteome_db:
     """Create BLAST protein database from proteome FASTA."""
     input: config["proteome_group"]
     output: config["protein_db_group"]
-    threads: 4
     shell:
         """
-        makeblastdb -in {input} -dbtype prot -out data/proteome/{wildcards.group}/proteins -num_threads {threads}
+        makeblastdb -in {input} -dbtype prot -out data/proteome/{wildcards.group}/proteins
         touch {output}
         """
 
