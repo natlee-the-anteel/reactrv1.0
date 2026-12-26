@@ -30,6 +30,12 @@ In addition to the dual-`NOASSERTION` queue, the installed `lib/axis` directory 
 
 JEMBOSS itself is built from EMBOSS/JEMBOSS source rather than being a third-party Java dependency; the local JAR has a GPL-2 top-level license and sampled source files include both GPL-2-or-later and LGPL-2-or-later headers, so the complete source-level file/notice review remains required. `resources.jar` is generated from EMBOSS substitution matrices and needs data-file attribution review. Neither generated artifact should be counted as an independent external Java library. Axis 1.2RC1 and its companion JARs remain subject to exact release archive and embedded notice checks.
 
+## EMBOSS 6.6.0 package and JavaMail component boundary
+
+The pinned Bioconda EMBOSS 6.6.0 recipe declares the parent package as GPL-2.0-only and pins the EMBOSS 6.6.0 source archive SHA-256 \`7184a763d39ad96bb598bfd531628a34aa53e474db9e7cac4416c2a40ab10c6e\`. Its source tree also installs a JEMBOSS Java client and separately bundled JARs. The EMBOSS 6.6.0 JEMBOSS library README identifies \`mail.jar\` as JavaMail 1.3.2. The Sun JavaMail 1.3.2 supplemental binary terms constrain redistribution to an unmodified binary bundled solely to run a qualifying Java application and impose additional notice/license/indemnity conditions; source is not freely redistributable under those terms. See [the detailed exact-source/license audit](docs/optional_tools_and_licenses.md#exact-emboss-660-conda-source-and-included-java-payload) and the [version-specific Sun notice](https://websites.umich.edu/danno/symantec/NetBackup_3rdpartyattributions.pdf#page=182).
+
+REACTR uses the EMBOSS \`primersearch\` CLI, not JEMBOSS/JavaMail. [PR #149](https://github.com/natlee-the-anteel/reactrv1.0/pull/149) proposes to omit the unused JEMBOSS directory from OCI/Apptainer builds while keeping the CLI. Until that PR passes and a fresh SBOM verifies the result, do not state that the released image excludes those JARs. Native Conda installations continue to obtain the upstream EMBOSS package separately and are not changed by the container-only proposal. This is a redistribution risk assessment, not a finding that the upstream package is unlawful.
+
 ## Still required for a release
 
 - Resolve exact Conda/pip packages for the final release image, including transitive dependencies, package source/channel, license metadata and checksums.
