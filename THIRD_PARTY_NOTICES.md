@@ -29,4 +29,12 @@ REACTR's own source code is distributed under the [MIT License](LICENSE). The fo
 - [ ] Preserve these exact SBOM files, source-image digest and build metadata in a durable semantic release before Actions artifact retention expires; rerun for the final semantic-release commit.
 - [ ] Complete the separate optional-tool/database and transitive license review, including all upstream notices and restrictions; SBOM generation is inventory only, not license approval.
 
+## Later image inventory snapshot (source commit 8136107)
+
+A later immutable `linux/amd64` image for source commit `8136107fbe14d758cfaa4f5fefb6045170bc6297` was built and digest-smoke-tested in workflow [#51872826812](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51872826812). Its digest is `sha256:55e35cd9b23d54ad216709f085b31c95a16c8b934fb624fca1143b9a8c980531`. Its SPDX artifact #17882397518 contains 285 package records: 275 `licenseConcluded=NOASSERTION`, 106 `licenseDeclared=NOASSERTION`, and all 285 copyright fields are `NOASSERTION`. The CycloneDX artifact #17882233162 contains 3,151 components, 2,962 without a license field (including file-level components).
+
+The SPDX package-level residual has 96 records in which both license fields are `NOASSERTION`; those reduce to 57 distinct `(name, version, purl)` identities (48 with a PURL and nine without). This residual includes one record for the OCI image itself and several scanner detections of executable files vendored inside installed packages. It is not a count of 57 verified third-party projects. The full source-path trace and grouped review queue are in [the optional-tools/license review](docs/optional_tools_and_licenses.md#spdx-noassertion-trace-8136107).
+
+The digest, SPDX and CycloneDX artifacts for `8136107` are temporary Actions artifacts with expiry 2027-03-26. Their checksums and the source-revision boundary are recorded in `docs/release_provenance_ledger.md`. This is a historical image preceding PR #140; a final-release image/SBOM rebuild is still required. The residual queue is not license clearance.
+
 The current [optional-tools/license review](docs/optional_tools_and_licenses.md) records the known restrictions and outstanding review work. Licensing is **not yet fully cleared** for a public release.
