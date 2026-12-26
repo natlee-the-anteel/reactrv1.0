@@ -18,6 +18,7 @@ A checked item means the stated evidence or operation exists for the named sourc
 - [x] Preserve the prior journal-neutral research-article draft separately; reframe the active manuscript as a Computer Note.
 - [x] Add a standalone user manual and maintain deterministic test data/fixtures in the public source repository.
 - [x] Record the maintainer's decision not to commission an independent audit. No independent audit/report exists; this remains an explicit limitation.
+- [x] Pass the main-branch NCBI assembly/supplement preflight and automated exact-sequence/GFF3 crosswalk for all three published *V. darrowii* DELLA proteins (workflow #51868740379; diagnostic artifact #17884635545). The subsequent full run is **not** complete: dataset loading stopped at `make_proteome_db` before MainPipeline; see the remaining scientific-evaluation gate below.
 
 ## Previous verified container build (historical pre-Computer-Note revision)
 
@@ -45,18 +46,31 @@ A checked item means the stated evidence or operation exists for the named sourc
 - [ ] Preserve the digest manifest and SBOM artifacts in a durable release/archive before Actions artifact retention expires (2027-03-25).
 - [ ] Repeat build and SBOM generation after the remaining biological case-study and provenance documentation PRs are merged, then bind that final digest to the new semantic software release.
 
-**Important revision boundary:** this successful build is for the PR #131 merge commit only. It is not the image for subsequent PR #133 or #134, and it is not yet a final semantic software release. SBOMs are inventories, not license clearance.
+**Important revision boundary:** this successful build is for the PR #131 merge commit only. It is not the image for subsequent changes, is not current main, and is not a final semantic software release. SBOMs are inventories, not license clearance.
+
+## Verified later container build (source commit after PR #138; before PR #140)
+
+**Source commit:** `8136107fbe14d758cfaa4f5fefb6045170bc6297`
+
+- [x] Container build and digest-based smoke test passed in [workflow #51872826812](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51872826812).
+- [x] Immutable Linux/amd64 image: `ghcr.io/natlee-the-anteel/reactrv1.0@sha256:55e35cd9b23d54ad216709f085b31c95a16c8b934fb624fca1143b9a8c980531`.
+- [x] Digest manifest artifact #17881639664; ZIP SHA-256 `3a707efd63d804a60737bdc1034c4cf51e43c02a7f5c28dcbd1042abb43113f1`; contained `image-digest.json` SHA-256 `68a05709a7f2e49bacf5899012b9fd37164b18e598c1e6f04342129336ab208b`.
+- [x] SPDX artifact #17882397518; ZIP SHA-256 `20f84554c8f7938e06a6be22947a649a82d3185d89531f123ab0f5e3904e53af`; payload SHA-256 `dfcee1e1703883319019ff8379dc837c01af046783478de93a4feaeaa3b173b7`; 285 package records, 275 `licenseConcluded=NOASSERTION`.
+- [x] CycloneDX artifact #17882233162; ZIP SHA-256 `cee0276cf9be5759a9bef46e80392f9a86bc6265fd09a36411afd08e9dc686da`; payload SHA-256 `5e4344fe38f8b7eef76a10a0214fb189efb20cd31a652f32ea68f11707a7d43d`; 3,151 components, 2,962 without license fields.
+- [ ] Preserve these Actions artifacts in a durable archive before expiry (2027-03-26), or regenerate a final set after source freeze.
+
+**Revision boundary:** this is the latest image with a verified digest in this checklist, but it predates merged PR #140 and current main commit `86e37e4`. It is not the final software release image. The SPDX unresolved identities and CycloneDX missing license entries remain to be audited; SBOM generation is not license clearance.
 
 ## Verified version and archive inventory
 
-- [x] Inspect current GitHub tags/releases: the published semantic version is `v1.0.0` (tag commit `c3488876f21627c69ed835a97d08080d1099fafb`, 2026-01-19); it has no manually attached assets and predates `CITATION.cff`. The current source has moved to main commit `713dcd6d5b19afcba165cce6740f6b1554201630` after PR #131.
+- [x] Inspect current GitHub tags/releases: the published semantic version is `v1.0.0` (tag commit `c3488876f21627c69ed835a97d08080d1099fafb`, 2026-01-19); it has no manually attached assets and predates `CITATION.cff`. At this evidence snapshot, main is `86e37e40d4907c8124e09098f07b757e43fc2660`, including merged PRs #137 (CDS quarantine), #138 (provenance ledger) and #140 (MCScanX marker); corrective PR #142 (makeblastdb loader) and PR #144 (runtime-version attribution) are open and unmerged.
 - [x] Create a release provenance ledger that separates workflow source revisions, full-study/evaluation/benchmark data releases, OCI images and semantic software tags.
 - [x] Reconcile the benchmark release asset checksum: the Release asset SHA-256 is `d5d38e37c8b3304cecae1dde22eecb1407a51048a6aa778534ede7444c1ccd4a`; `fb7f46...` is the large-replicate-3 Actions artifact ZIP checksum, not the combined Release asset checksum.
 - [x] Point the supplementary-materials map at the later OrthoDB evaluation release attempt `51473356590`, preserving the earlier attempts as historical archives.
 
 ## Remaining before public software release
 
-- [ ] Complete component-level license and attribution review for the actual enabled tools, optional tools, external databases/assets, and resolved/transitive dependencies. The SPDX inventory records `licenseConcluded: NOASSERTION` for 273/283 package records; SBOM generation is not license clearance.
+- [ ] Complete component-level license and attribution review for the actual enabled tools, optional tools, external databases/assets, and resolved/transitive dependencies. The newer verified SPDX inventory for source commit `8136107` records `licenseConcluded: NOASSERTION` for 275/285 package records; the CycloneDX file has 2,962/3,151 components without license fields. SBOM generation is not license clearance.
 - [ ] Reconcile both DOI identifiers seen in repository history (`10.5281/zenodo.18306541` in current `CITATION.cff`; `10.5281/zenodo.21432121` in an older README snapshot). Inspect live Zenodo record metadata, DOI type (concept/version), archived source revision, files, checksums and license. Do not assume either ID is the correct version DOI until verified.
 - [ ] Generate the final revision's immutable OCI digest and fresh SBOMs after the final manuscript/evidence changes merge.
 - [ ] Reconcile the final Git commit, DOI/Zenodo record, release archive, image digest, license notices and citation metadata.
@@ -65,7 +79,7 @@ A checked item means the stated evidence or operation exists for the named sourc
 
 ## Additional scientific evaluation still required
 
-- [ ] Complete one curated, literature-backed gene-family case study through executed REACTR MSA, phylogeny, MCScanX synteny/duplication and gene-structure outputs, then compare membership and topology/context with published sources.
+- [ ] Complete the *Arabidopsis thaliana* → *Vaccinium darrowii* DELLA case study through executed REACTR candidate recovery (BLASTP/HMMER), domain architecture, MSA, IQ-TREE phylogeny, MCScanX synteny/duplication and gene-structure outputs, then compare membership/topology/context with the published study. The preflight and automated exact protein/GFF3 crosswalk passed in run #51868740379, but dataset loading stopped after 24/40 tasks at `make_proteome_db` because `makeblastdb` received unsupported `-num_threads`. [PR #142](https://github.com/natlee-the-anteel/reactrv1.0/pull/142) removes the invalid flag; do not check off the curated-family analysis until a complete rerun reaches MainPipeline and all expected artifacts are audited.
 - [ ] Run a larger, randomly sampled OrthoDB group evaluation with a recorded seed and a separate comparator (for example OrthoFinder, or a prespecified BLASTP baseline distinct from the current target-BLASTP-only screen).
 - [ ] If claiming advantage over named software, perform a head-to-head run of REACTR and available comparators on a common pinned dataset and harmonized resource limits. The current manuscript comparison is a literature/documentation feature matrix, not a performance benchmark.
 - [ ] Validate promoter, primer, CRISPR and synteny outputs against suitable independent or published expectations, or narrow those module claims further.
