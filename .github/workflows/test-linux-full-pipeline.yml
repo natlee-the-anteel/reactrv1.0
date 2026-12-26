@@ -103,7 +103,7 @@ jobs:
           # MEME is installed in the annotation rule environment, not the controller.
           annotation_meme_bin="$(find .snakemake/conda -mindepth 3 -maxdepth 3 -type f -path '*/bin/meme' -print -quit 2>/dev/null || true)"
           if [[ -n "$annotation_meme_bin" ]]; then
-            annotation_prefix="\${annotation_meme_bin%/bin/meme}"
+            annotation_prefix="$(dirname "$(dirname "$annotation_meme_bin")")"
             meme_package="$(conda list --prefix "$annotation_prefix" --json meme | python -c 'import json,sys; p=json.load(sys.stdin); x=next((x for x in p if x["name"]=="meme"), {}); print("{} (build {})".format(x.get("version","NOT_FOUND"), x.get("build_string","unknown")))')"
             echo "MEME (annotation rule environment): $meme_package" | tee -a case-study-provenance/runtime-versions.txt
           else
