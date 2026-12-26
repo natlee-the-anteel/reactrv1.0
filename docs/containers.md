@@ -33,6 +33,10 @@ NCBI genomes or Pfam and does not run a production biological analysis. The
 bind-mounted checkout must be writable for Snakemake's local fixture/cache
 files; the validation report directory must also be writable.
 
+## EMBOSS CLI scope in distributed images
+
+The OCI and Apptainer recipes retain EMBOSS command-line tools used by REACTR, including `primersearch`, but remove the unused `share/EMBOSS/jemboss` Java client directory after the Conda environment is installed. REACTR calls the Primersearch CLI; it does not invoke JEMBOSS or its bundled JavaMail client. This keeps the published images from carrying unrelated legacy Java archives with separate Sun binary-license conditions. Native Conda installations created by `setup.sh` continue to use the unmodified EMBOSS package from the configured Conda channel; that upstream package has its own license/notice obligations. See [the license review](optional_tools_and_licenses.md) for the component-level assessment.
+
 ## Build and run with Apptainer/Singularity
 
 On a Linux host with Apptainer installed:
