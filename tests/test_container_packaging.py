@@ -48,3 +48,13 @@ def test_container_environment_is_aligned_with_controller_runtime():
     deps = {str(dep).split("=")[0]: str(dep) for dep in env["dependencies"] if isinstance(dep, str)}
     assert deps["python"] == "python=3.12.10"
     assert deps["snakemake"] == "snakemake=8.25.5"
+
+
+def test_published_container_keeps_primersearch_but_excludes_unused_jemboss_java_bundle():
+    dockerfile = (ROOT / "containers" / "Dockerfile").read_text()
+    definition = (ROOT / "containers" / "reactr.def").read_text()
+    for recipe in (dockerfile, definition):
+        assert "primersearch" in recipe
+        assert "share/EMBOSS/jemboss" in recipe
+        assert "test ! -e /opt/conda/envs/reactr/share/EMBOSS/jemboss" in recipe
+        assert "rm -rf /opt/conda/envs/reactr/share/EMBOSS/jemboss" in recipe
