@@ -199,3 +199,24 @@ def test_case_study_runtime_probe_reads_meme_from_annotation_environment() -> No
     assert 'conda list --prefix "$annotation_prefix" --json meme' in runtime_step
     assert "MEME (annotation rule environment)" in runtime_step
     assert 'echo "MEME: $(meme --version' not in runtime_step
+
+
+def test_della_preflight_push_filters_track_analysis_inputs_not_readme() -> None:
+    workflow = (ROOT / ".github" / "workflows" / "della-assembly-preflight.yml").read_text()
+    paths = workflow.split("    paths:", 1)[1].split("  workflow_dispatch:", 1)[0]
+    expected = {
+        ".github/workflows/della-assembly-preflight.yml",
+        ".github/workflows/test-linux-full-pipeline.yml",
+        "LoadDatasets.smk",
+        "LoadDatasets_modules/**/*.smk",
+        "modules/**/*.smk",
+        "scripts/**/*.smk",
+        "scripts/**/*.py",
+        "bin/**/*.py",
+        "workflow/envs/*.yaml",
+        "setup.sh",
+        "scripts/setup.sh",
+    }
+    for path in expected:
+        assert f"      - {path}" in paths
+    assert "study/case_studies/vaccinium_darrowii_della/README.md" not in paths
