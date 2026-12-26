@@ -195,6 +195,7 @@ def test_case_study_runtime_probe_reads_meme_from_annotation_environment() -> No
         "      - name: Record installed runtime versions", 1
     )[1].split("      - name: Check available disk space", 1)[0]
     assert "find .snakemake/conda" in runtime_step
+    assert "-path '*/bin/meme' -executable" in runtime_step
     assert 'conda list --prefix "$annotation_prefix" --json meme' in runtime_step
     assert "MEME (annotation rule environment)" in runtime_step
     assert 'echo "MEME: $(meme --version' not in runtime_step
