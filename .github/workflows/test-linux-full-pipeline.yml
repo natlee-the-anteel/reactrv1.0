@@ -98,8 +98,17 @@ jobs:
             echo "HMMER: $(hmmscan -h 2>&1 | head -n 1)"
             echo "IQ-TREE: $(iqtree3 -version 2>&1 | head -n 1)"
             echo "MUSCLE: $(muscle -version 2>&1 | head -n 1)"
-            echo "MEME: $(meme --version 2>&1 | head -n 1 || true)"
           } | tee case-study-provenance/runtime-versions.txt
+
+          # MEME is installed in the annotation rule environment, not the controller.
+          annotation_meme_bin="$(find .snakemake/conda -mindepth 3 -maxdepth 3 -path '*/bin/meme' -executable -print -quit 2>/dev/null || true)"
+          if [[ -n "$annotation_meme_bin" ]]; then
+            annotation_prefix="$(dirname "$(dirname "$annotation_meme_bin")")"
+            meme_package="$(conda list --prefix "$annotation_prefix" --json meme | python -c 'import json,sys; p=json.load(sys.stdin); x=next((x for x in p if x["name"]=="meme"), {}); print("{} (build {})".format(x.get("version","NOT_FOUND"), x.get("build_string","unknown")))')"
+            echo "MEME (annotation rule environment): $meme_package" | tee -a case-study-provenance/runtime-versions.txt
+          else
+            echo "MEME (annotation rule environment): NOT_FOUND" | tee -a case-study-provenance/runtime-versions.txt
+          fi
 
       - name: Check available disk space before dataset download
         run: df -h
@@ -236,8 +245,22 @@ jobs:
                           "sha256": sha256(path),
                       }
 
+          runtime_versions_path = provenance / "runtime-versions.txt"
+          runtime_versions = {}
+          if runtime_versions_path.is_file():
+              for line in runtime_versions_path.read_text(encoding="utf-8").splitlines():
+                  if ":" in line:
+                      key, value = line.split(":", 1)
+                      runtime_versions[key.strip()] = value.strip()
+          controller_python_banner = runtime_versions.get("Python", "")
+          controller_python = (
+              controller_python_banner.removeprefix("Python ").strip()
+              if controller_python_banner.startswith("Python ")
+              else controller_python_banner or None
+          )
+
           metadata = {
-              "schema_version": "1.0.0",
+              "schema_version": "1.1.0",
               "created_at_utc": datetime.now(timezone.utc).isoformat(),
               "source_commit": subprocess.run(
                   ["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True
@@ -245,7 +268,11 @@ jobs:
               "workflow_run_id": os.environ.get("GITHUB_RUN_ID"),
               "preflight_run_id": os.environ.get("PREFLIGHT_RUN_ID"),
               "platform": platform.platform(),
-              "python": platform.python_version(),
+              "python": controller_python,
+              "controller_python": controller_python,
+              "manifest_generator_python": platform.python_version(),
+              "runtime_versions": runtime_versions,
+              "runtime_versions_sha256": sha256(runtime_versions_path) if runtime_versions_path.is_file() else None,
               "inputs": inputs,
               "cds_reconstruction_reports": cds_reconstruction_reports,
               "crosswalk_outputs": crosswalk_outputs,
