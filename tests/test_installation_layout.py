@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import re
+import subprocess
 
 import yaml
 
@@ -118,6 +119,35 @@ def test_installer_bootstraps_conda_and_creates_rule_envs() -> None:
     assert "--conda-create-envs-only" in script
     assert '>> "$HOME/.bashrc"' not in script
     assert '>> "$HOME/.zshrc"' not in script
+
+
+def test_mcscanx_build_marker_uses_a_real_newline(tmp_path: Path) -> None:
+    script = (ROOT / "scripts" / "setup.sh").read_text()
+    marker_line = re.search(
+        r"""^\s*printf '([^']+)' "\\$MC_BUILD_ID" > "\\$MC_BUILD_MARKER\\.tmp"$""",
+        script,
+        re.MULTILINE,
+    )
+    assert marker_line is not None, "installer must write the MCScanX build marker atomically"
+
+    build_id = "80282092163088f1315e5bc9d45707771f30287d:dag-score-vector-bounds-v1"
+    marker = tmp_path / "MCScanX.buildinfo"
+    completed = subprocess.run(
+        [
+            "bash",
+            "-c",
+            'printf "$1" "$2" > "$3"; test "$(cat "$3")" = "$2"',
+            "bash",
+            marker_line.group(1),
+            build_id,
+            str(marker),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert marker.read_bytes() == (build_id + "\n").encode("utf-8")
 
 
 def test_development_and_runtime_snakemake_versions_match() -> None:
