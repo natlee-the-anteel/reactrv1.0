@@ -1,7 +1,7 @@
 # REACTR version and archive provenance ledger
 
 **Audit snapshot:** 2026-12-25  
-**Repository revision inspected:** 713dcd6d5b19afcba165cce6740f6b1554201630 (merge of PR #131)  
+**Repository revision inspected:** 60f1aee84ec9d4975ff8383df476506293c659ea (merge of PR #136; DELLA PR #137 is still open and unmerged)  
 **Purpose:** distinguish the software version tag, historical workflow source revisions, result archives, container image/SBOMs and Zenodo citation records. Matching filenames or DOI strings do not prove that artifacts represent the same source revision.
 
 ## Version status
@@ -17,7 +17,7 @@
 | Current CFF release date | 2026-01-19 | This matches the GitHub v1.0.0 release date, but does not demonstrate that the live Zenodo record contains that tag or commit. |
 | Second cited DOI | 10.5281/zenodo.21432121 | It is mentioned in current documentation as coming from a 23 October README snapshot. No corresponding 23 October README commit was found in the default-branch README path history; the snapshot's file hash, source commit and DOI role are not currently recorded. |
 | v2 draft release entry | Draft entry titled reactrv1.2, no assets; no Git ref refs/tags/v2 exists | It is not a published semantic version and must not be cited as one. |
-| Current reviewed main | 713dcd6d5b19afcba165cce6740f6b1554201630 | Post-PR #131 source revision; it is not identified by the existing v1.0.0 tag. |
+| Current main at audit | 60f1aee84ec9d4975ff8383df476506293c659ea | Includes PR #136; the pending DELLA changes in PR #137 are not part of this main revision. It is not identified by the existing v1.0.0 tag. |
 
 The CFF DOI was corrected from 10.5281/zenodo.1830654 to 10.5281/zenodo.18306541 in commit [c2c5210](https://github.com/natlee-the-anteel/reactrv1.0/commit/c2c521065437849ba659a52c605c2b1c8e3b4a0d). This establishes what the repository changed, not that the destination record corresponds to the exact source archive. The live Zenodo API metadata could not be retrieved in this audit environment. The maintainer has reported that the DOI resolves; the archive metadata and content still need to be matched.
 
@@ -41,10 +41,15 @@ The ZIP checksum fb7f46bbbe9fea9fa5b8f4868033f5341c7ba2abec7d1f3ce5e6278edf0d873
 
 ## Container and software inventory provenance
 
-- The previously verified OCI image is for commit b2146a3f294e603ed59ca55b7d66eecb26dc31ff, digest sha256:1f614ca9ae9d7f4b1c127d11985ed7144b87103a1101c6374a8b84a82d7fb6d6. It is a historical pre-Computer-Note revision and must not be cited as an image for main 713dcd6.
-- Its SPDX inventory has 283 package records, 273 with licenseConcluded: NOASSERTION; its CycloneDX inventory has 3,141 components. These SBOMs do not constitute license clearance.
-- After PR #131 merged, fast validation passed on main commit 713dcd6 in run #51840633814. Container workflow #51840633775 had not yet completed when this ledger was prepared; no digest or SBOM for 713dcd6 is recorded here.
-- Observed full-study versions include Python 3.12.10, Snakemake 8.25.5, HMMER 3.4 and DIAMOND 2.1.12.166. The full-study manifest reports NCBI Datasets CLI 18.30.1, whereas separate dataset specification/later retrieval records 18.44.1. The historical MEME executable version was not captured; 5.5.9 is a declared pin, not proof of the version actually run.
+- The historical pre-Computer-Note OCI image was built from commit `b2146a3f294e603ed59ca55b7d66eecb26dc31ff`, digest `sha256:1f614ca9ae9d7f4b1c127d11985ed7144b87103a1101c6374a8b84a82d7fb6d6`. It remains a historical image and must not be cited as an image for main `713dcd6` or the later main revision `60f1aee`.
+- The post-PR #131 main-branch container workflow **did complete successfully** for source commit `713dcd6d5b19afcba165cce6740f6b1554201630` in run [#51840633775](https://github.com/natlee-the-anteel/reactrv1.0/actions/runs/51840633775). The immutable image is `ghcr.io/natlee-the-anteel/reactrv1.0@sha256:135852e1e8d3d5752e19fdd7633bc92f6d817464a978780abf0f844c44b5c04f`, for `linux/amd64`. This is not the current main image and does not include PR #136 or pending PR #137.
+- The digest manifest is artifact #17870276887 (ZIP SHA-256 `12bace08e1f45e1d2ce4e64e219abc213d0e20b69542b816e2292b0269ae2acb`; contained `image-digest.json` SHA-256 `74c2ccaf249a4afca4b02c950c50a73a141328db7c6b68f77841997cfcaaa31b`).
+- SPDX 2.3 is artifact #17869852737 (ZIP SHA-256 `b661b92b8e0949abcecdc0bc8624a5f5fe80af3d864f376b14684de457458fce`; 4,103,927-byte JSON payload SHA-256 `27990da71a2a6bbb63ea64f091c4599923514cd3fb071b46a6b5b8259a4772ac`). It contains 283 package records. `licenseConcluded=NOASSERTION` for 273/283; `licenseDeclared=NOASSERTION` for 106/283; 96 records have both fields `NOASSERTION`. The other 177 records have a non-`NOASSERTION` declared-license expression, but these expressions include broad/multiple alternatives and non-SPDX `LicenseRef` terms, so they are evidence for review rather than license clearance. All 283 package records have `copyrightText=NOASSERTION` and `downloadLocation=NOASSERTION`.
+- CycloneDX 1.6 is artifact #17868954904 (ZIP SHA-256 `8dbf56e512368a5a6b1225fadd543988c2ae844403b3ee130792352ca8b81050`; 1,621,547-byte JSON payload SHA-256 `26f59330dd930b44062b2e86fc5967421f9a5e29c093c787b871cd89a4d71aa2`). It contains 3,141 components; 2,954 have no `licenses` field. This includes file-level components and should not be compared directly with the SPDX package count.
+- All three workflow artifacts are temporary GitHub Actions artifacts, currently scheduled to expire on **2027-03-25**. They are not a durable software release archive. Preserve the original files and build metadata in a versioned release package after the final source revision is fixed; do not substitute these older artifacts for SBOMs generated from the final commit.
+- The SPDX and CycloneDX inventories are image scans, not complete inventories of optional tools, external datasets/databases, or assets installed separately. The 273 SPDX `licenseConcluded` values do not mean 273 packages have no declared-license metadata; conversely, the declared-license expressions do not constitute a completed legal compatibility review.
+
+Observed full-study versions include Python 3.12.10, Snakemake 8.25.5, HMMER 3.4 and DIAMOND 2.1.12. The historical full-study manifest reports NCBI Datasets CLI 18.30.1; the current controller environment pins 18.44.1, and the 2026-12-25 study-branch assembly preflight reports 18.44.1. Treat 18.30.1 as the version recorded for that historical study run, not as the current controller pin. The historical MEME executable version was not captured; 5.5.9 is a declared pin, not proof of the version actually run.
 
 ## Remaining release gates
 
