@@ -171,14 +171,25 @@ jobs:
           source "$CONDA_BASE/etc/profile.d/conda.sh"
           conda activate reactr
           export PATH="$GITHUB_WORKSPACE/bin:$GITHUB_WORKSPACE/preset:$PATH"
-          snakemake -s scripts/MainPipeline.smk --use-conda --conda-frontend mamba --cores 4
+          snakemake -s scripts/MainPipeline.smk --use-conda --conda-frontend mamba --cores 4 all
+
+      - name: Assert representative DELLA analysis outputs exist
+        run: |
+          test -s output/DELLA/.setup_done
+          test -s output/DELLA/true_query.fasta
+          test -f output/DELLA/blast/base_blastp.tsv
+          test -f output/DELLA/blast/target_blastp.tsv
+          test -f output/DELLA/hmmer/hmmer_scan.txt
+          test -f output/DELLA/hmmer/domains/.done
+          test -f output/DELLA/.domain_analysis_done
+          test -f output/DELLA/.pair_analysis_done
 
       - name: Run MainPipeline.smk (pass 2 — verify outputs are up to date)
         run: |
           source "$CONDA_BASE/etc/profile.d/conda.sh"
           conda activate reactr
           export PATH="$GITHUB_WORKSPACE/bin:$GITHUB_WORKSPACE/preset:$PATH"
-          snakemake -s scripts/MainPipeline.smk --use-conda --conda-frontend mamba --cores 4
+          snakemake -s scripts/MainPipeline.smk --use-conda --conda-frontend mamba --cores 4 all
 
       - name: Build case-study checksum manifest
         if: always()

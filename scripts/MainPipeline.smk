@@ -76,4 +76,6 @@ rule all:
         # Global, species-scoped duplication analyses (independent of query families).
         expand(config["within_species_pairs"], genome=GROUPS),
         expand(config["gene_type"], genome=GROUPS),
-        
+
+    # This rule must be the default even though aggregation helpers are defined above it.
+    default_target: True
