@@ -123,12 +123,15 @@ def test_installer_bootstraps_conda_and_creates_rule_envs() -> None:
 
 def test_mcscanx_build_marker_uses_a_real_newline(tmp_path: Path) -> None:
     script = (ROOT / "scripts" / "setup.sh").read_text()
-    marker_line = re.search(
-        r"""^\s*printf '([^']+)' "\\$MC_BUILD_ID" > "\\$MC_BUILD_MARKER\\.tmp"$""",
-        script,
-        re.MULTILINE,
-    )
-    assert marker_line is not None, "installer must write the MCScanX build marker atomically"
+    marker_lines = [
+        line.strip()
+        for line in script.splitlines()
+        if line.strip().startswith("printf '")
+        and '"$MC_BUILD_ID"' in line
+        and '"$MC_BUILD_MARKER.tmp"' in line
+    ]
+    assert len(marker_lines) == 1, "installer must write the MCScanX build marker atomically"
+    format_string = marker_lines[0].split("'", 2)[1]
 
     build_id = "80282092163088f1315e5bc9d45707771f30287d:dag-score-vector-bounds-v1"
     marker = tmp_path / "MCScanX.buildinfo"
@@ -138,7 +141,7 @@ def test_mcscanx_build_marker_uses_a_real_newline(tmp_path: Path) -> None:
             "-c",
             'printf "$1" "$2" > "$3"; test "$(cat "$3")" = "$2"',
             "bash",
-            marker_line.group(1),
+            format_string,
             build_id,
             str(marker),
         ],
