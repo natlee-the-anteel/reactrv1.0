@@ -37,4 +37,4 @@ The SPDX package-level residual has 96 records in which both license fields are 
 
 The digest, SPDX and CycloneDX artifacts for `8136107` are temporary Actions artifacts with expiry 2027-03-26. Their checksums and the source-revision boundary are recorded in `docs/release_provenance_ledger.md`. This is a historical image preceding PR #140; a final-release image/SBOM rebuild is still required. The residual queue is not license clearance.
 
-The current [optional-tools/license review](docs/optional_tools_and_licenses.md) records the known restrictions and outstanding review work. Licensing is **not yet fully cleared** for a public release.
+The current [optional-tools/license review](docs/optional_tools_and_licenses.md) records the known restrictions and outstanding review work. The 713dcd6 and 8136107 SBOMs are historical inventories, not the final release SBOM. Licensing is **not yet fully cleared** for a public release.
