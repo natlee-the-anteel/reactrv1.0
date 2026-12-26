@@ -29,6 +29,9 @@ From: mambaorg/micromamba:2.10.0@sha256:e1476182cd40eb1f7c0cfae4adec9bfd78f3d7f0
     export MAMBA_ROOT_PREFIX=/opt/conda
     /bin/micromamba create --yes --name reactr --file /opt/reactr/workflow/envs/controller.yaml
     /bin/micromamba run --name reactr python -m pip install --no-cache-dir -r /opt/reactr/dev/requirements-dev.txt
+    /bin/test -x /opt/conda/envs/reactr/bin/primersearch
+    /bin/rm -rf /opt/conda/envs/reactr/share/EMBOSS/jemboss
+    /bin/test ! -e /opt/conda/envs/reactr/share/EMBOSS/jemboss
     /bin/micromamba clean --all --yes
 
 %environment
