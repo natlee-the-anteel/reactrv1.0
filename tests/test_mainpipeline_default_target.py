@@ -11,11 +11,11 @@ def test_mainpipeline_all_is_declared_as_the_default_target() -> None:
     """A plain MainPipeline invocation must execute the aggregation DAG."""
     snakefile = (ROOT / "scripts" / "MainPipeline.smk").read_text(encoding="utf-8")
     match = re.search(
-        r"(?ms)^rule all:\n(?P<body>.*?)(?=^rule [A-Za-z_][A-Za-z0-9_]*:\n|\\Z)",
+        r"(?ms)^rule all:\n(?P<body>.*?)(?=^rule [A-Za-z_][A-Za-z0-9_]*:\n|\Z)",
         snakefile,
     )
     assert match is not None, "MainPipeline.smk must define rule all"
-    assert re.search(r"(?m)^    default_target:\\s*True\\s*$", match.group("body")), (
+    assert re.search(r"(?m)^    default_target:\s*True\s*$", match.group("body")), (
         "rule all must be explicitly marked as the default target; it is not the "
         "first rule in MainPipeline.smk"
     )
@@ -27,10 +27,10 @@ def test_full_della_ci_requests_all_in_both_mainpipeline_passes() -> None:
         ROOT / ".github" / "workflows" / "test-linux-full-pipeline.yml"
     ).read_text(encoding="utf-8")
     commands = re.findall(
-        r"(?m)^\\s+snakemake -s scripts/MainPipeline\\.smk .*?$", workflow
+        r"(?m)^\s+snakemake -s scripts/MainPipeline\.smk .*?$", workflow
     )
     assert len(commands) == 2, "Expected separate execute and idempotence passes"
-    assert all(re.search(r"\\ball$", command) for command in commands), (
+    assert all(re.search(r"\ball$", command) for command in commands), (
         "Both MainPipeline passes must explicitly request the all target"
     )
 
